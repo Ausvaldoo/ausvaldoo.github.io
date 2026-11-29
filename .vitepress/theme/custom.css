@@ -924,3 +924,36 @@ body:has(> .VPLocalSearchBox) {
     display: none;
   }
 }
+
+/* =========================================================
+   ⑬ 断言块 = 签名式排版的一等公民（2026-11-30 落地）
+   ─────────────────────────────────────────────────────────
+   母本 §3.5：全站 407 处 `> **…**` 单句断言（每篇 4.8 个），
+   此前与普通引文逐值相同，混成一种「杂志拉引」，签名失效。
+
+   走结构判据 `:has(> p > strong:only-child)`，85 篇 Markdown 零改动。
+   普通引用块观感必须零变化（仍是 15px / 软底 / 淡墨字）。
+
+   ⚠️ 字号守铁律 §3.0：不写字面 px，按语义用 --fs-lead（20px 导语档，
+   母本原写 21px，真博客无该档且不新造档）。rust 只给 2px 左边线，
+   文字保持 --ink 墨色——上了 rust 就是满屏橙，强调色失效（母本实测）。
+   ========================================================= */
+.vp-doc blockquote:has(> p > strong:only-child) {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  margin: 2.1em 0;
+  padding: 2px 0 2px 24px;
+  border-left: 2px solid var(--rust);
+  background: transparent;
+  color: var(--ink);
+}
+.vp-doc blockquote:has(> p > strong:only-child) > p {
+  font-size: 1em;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.vp-doc blockquote:has(> p > strong:only-child) strong {
+  font-weight: 400;
+  color: var(--ink);
+}
