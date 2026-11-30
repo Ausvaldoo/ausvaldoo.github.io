@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content'
 import Garden from '../../layouts/Garden.astro'
-import Footer from '../../components/Footer.astro'
 import '../../styles/article.css'
 import { getPosts } from '../../lib/posts'
 
@@ -84,7 +83,6 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
     </nav>
   </main>
 
-  <Footer />
 
 <script>
   /* 目录随滚动高亮：照原型 article.js 的判据 ——
