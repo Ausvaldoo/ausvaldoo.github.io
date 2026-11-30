@@ -1,13 +1,28 @@
 <script setup>
 import DefaultTheme from 'vitepress/theme'
 import { useData } from 'vitepress'
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import ViewCount from './ViewCount.vue'
 import SeriesNav from './SeriesNav.vue'
 import SeriesPager from './SeriesPager.vue'
+import HomeLinear from './HomeLinear.vue'
+import GardenHome from './GardenHome.vue'
 
 const { Layout } = DefaultTheme
 const { frontmatter } = useData()
+
+// 首页：两种可选外壳
+//   layout: garden      → 数字花园（现行方向，Maggie Appleton 模型）
+//   layout: home-linear → 旧版 Linear 试验，保留但不再使用
+const isGarden = computed(() => frontmatter.value.layout === 'garden')
+const isLinearHome = computed(() => frontmatter.value.layout === 'home-linear')
+
+// 花园页面要藏掉 VitePress 自带的外壳（自己带了顶栏和页脚）。
+// 用 body class 而不是 :has() —— 降级不会出现「两层导航叠着」。
+watchEffect(() => {
+  if (typeof document === 'undefined') return
+  document.body.classList.toggle('garden-on', isGarden.value)
+})
 
 // 分类一篇只有一个（归属）；标签可以多个（浏览入口）。两者在这里都做成链接，
 // 点击跳到「分类与标签」页的对应锚点，读者才能顺着一个词继续往下逛。
@@ -20,7 +35,9 @@ const tags = computed(() =>
 </script>
 
 <template>
-  <Layout>
+  <GardenHome v-if="isGarden" />
+  <HomeLinear v-else-if="isLinearHome" />
+  <Layout v-else>
     <!-- 文章正文上方：系列条在阅读次数之上 —— 它决定「你要按第几篇往下读」，
          是导航性信息，优先级高于统计数字。没有声明 series 的文章不渲染。 -->
     <template #doc-before>

@@ -2,6 +2,8 @@ import DefaultTheme from 'vitepress/theme'
 import MyLayout from './MyLayout.vue'
 import Lenis from './vendor/lenis.mjs'
 import './custom.css'
+// 33 套强调色板（每篇按 pal-XX 取一套）与花园令牌
+import './garden/palettes.css'
 
 /* 模块级状态：记录「诗句是否已经升起过」。
    为什么不用 document.documentElement.dataset：

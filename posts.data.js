@@ -60,7 +60,12 @@ export default createContentLoader('posts/*.md', {
       // 归档页 posts/index.md 本身也会被 glob 命中，必须排除，
       // 否则它会把自己当成一篇文章列进列表，且「共 N 篇」多算一条
       .filter(({ url }) => !/^\/posts\/?$/.test(url))
-      .map(({ url, frontmatter, html }) => {
+      // 先按日期排序，再分配色号 —— 否则 pal 按「文件枚举顺序」发，
+      // 最新一篇拿到的可能是 pal-30，相邻两篇还可能撞色。
+      .sort((a, b) =>
+        String(fmtDate(b.frontmatter.date)).localeCompare(String(fmtDate(a.frontmatter.date)))
+      )
+      .map(({ url, frontmatter, html }, i) => {
         // 正文优先（长，能触发卡片折叠+悬停展开）；description 兜底
         // （作者手写摘要，同时仍被 VitePress 用于 <meta>/og 描述）。
         // 只有 description 基本为空才丢弃，其余让"更长者胜"自然决定。
@@ -76,9 +81,29 @@ export default createContentLoader('posts/*.md', {
           // tags:     多值 —— 提供多个浏览入口（标签页）。
           category: toList(frontmatter.categories)[0] || '',
           tags: toList(frontmatter.tags),
+          // series: 花园化新增。同一篇可属于多个系列，取首个用于「文章归属」显示，
+          // 全量列表供 /series 页分组。旧文章不用改，没有就是空串。
+          series: toList(frontmatter.series)[0] || '',
+          seriesOrder: Number(frontmatter.seriesOrder) || 0,
+          // type / growth：数字花园的两个维度，来自 Maggie Appleton 的模型。
+          // 默认值让 107 篇旧文零迁移即可用：全都是 essay，且都已成文（evergreen）。
+          // 想标成笔记/碎片/种子，只需在某篇 frontmatter 里加一行。
+          type: String(frontmatter.type || 'essay').toLowerCase().trim(),
+          growth: String(frontmatter.growth || 'evergreen').toLowerCase().trim(),
+          // 字数：给「阅读时长」和「碎片的门槛判断」用（不用再读一遍正文）
+          words: htmlToPlain(html).length,
+          // palette：每篇一个强调色（pal-00 ~ pal-32 共 33 套，见 garden/palettes.css）。
+          // 默认按日期序轮转，保证相邻两篇不同色；想固定某篇就在 frontmatter 加
+          //   palette: 07
+          // 覆盖它。33 色是「装饰 + 文字 + 浅底」四件套，内部仍是双强调色结构
+          // （--accent 装饰 / --accent-text 文字加深 / --accent-2 第二色）。
+          palette: 'pal-' + String(
+            Number.isFinite(Number(frontmatter.palette))
+              ? Number(frontmatter.palette)
+              : i % 33
+          ).padStart(2, '0'),
           excerpt: text.length > MAX ? text.slice(0, MAX) + '…' : text
         }
       })
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)))
   }
 })

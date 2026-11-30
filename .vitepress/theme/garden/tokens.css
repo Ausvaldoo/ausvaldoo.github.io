@@ -1,0 +1,448 @@
+/* ============================================================
+   花园外观 · 令牌与骨架
+   ─────────────────────────────────────────────────────────
+   令牌来源：Maggie Appleton 原站 src/global.css 实测值
+   （cream #f6f5f1 / black #353534 / bright-crimson #960462 / sea-blue #04a5bb）
+   放在 .g-root 上而非 :root —— 本站 custom.css 已有 --ink-* 一套，
+   两套令牌必须互不污染，谁都不许改对方的变量。
+   字号沿用 8 档整数 px 纪律（见 AGENTS.md 3.0），不做小数。
+   ============================================================ */
+
+.g-root {
+  /* 纸与墨 */
+  --bg: #f6f5f1;
+  --surface: #fcfbf7;
+  --surface-warm: #e6e3e1;
+  --ink: #353534;
+  --ink-soft: #4a4a46;
+  --ink-faint: #73706d;
+  --border: #e3e3e0;
+
+  /* 双强调色：crimson 管身份，sea-blue 管交互 */
+  --accent: #960462;
+  --accent-2: #04a5bb;
+  --accent-text: #960462;
+  --accent-soft: #f4dced;
+
+  /* 三字体分工：衬线读 · 无衬线用 · 等宽标 */
+  --font-display: "Noto Serif SC", Georgia, "Songti SC", serif;
+  --font-body: "Noto Serif SC", Georgia, "Songti SC", serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  /* 8 档字号，全部整数 */
+  --fs-micro: 11px;
+  --fs-label: 12px;
+  --fs-small: 14px;
+  --fs-body: 17px;
+  --fs-lead: 20px;
+  --fs-h3: 24px;
+  --fs-h2: 32px;
+  --fs-display: clamp(40px, 6vw, 72px);
+
+  --pad: clamp(24px, 6vw, 80px);
+  --max: 1080px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+.g-root * {
+  box-sizing: border-box;
+}
+.g-root a {
+  color: inherit;
+  text-decoration: none;
+}
+.g-root a:hover {
+  color: var(--accent-text);
+}
+.g-root :focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* 暗色：原型没有，本站有开关，必须补。
+   纸换成深墨，墨换成米白；双强调色各自提亮到暗底可读（≥4.5 折损后）。 */
+html.dark .g-root {
+  --bg: #16151a;
+  --surface: #1d1c22;
+  --surface-warm: #24232a;
+  --ink: #e8e6e1;
+  --ink-soft: #c2bfb8;
+  --ink-faint: #918d86;
+  --border: #322f38;
+  --accent: #e86aa8;
+  --accent-2: #45c6d8;
+  --accent-text: #e86aa8;
+  --accent-soft: #3a1f2e;
+}
+
+.g-wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding-inline: var(--pad);
+  width: 100%;
+}
+.g-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   顶栏
+   ============================================================ */
+.g-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.g-nav .g-wrap {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.g-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.g-brand:hover {
+  color: inherit;
+}
+.g-brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  flex: none;
+}
+/* 逐字抬起：只抬半像素，靠错峰出节奏，不做花活 */
+.g-brand .w {
+  display: inline-block;
+  transition: transform 0.28s var(--ease-out);
+  transition-delay: calc(var(--i) * 26ms);
+}
+.g-brand:hover .w {
+  transform: translateY(-2px);
+}
+
+.g-nav .g-right {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 26px);
+}
+
+/* 变形下划线（照 Maggie 的 UnderlineHoverLink：clip-path 从左翻开） */
+.g-ul {
+  position: relative;
+  white-space: nowrap;
+  padding-bottom: 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+}
+.g-ul span {
+  display: inline-block;
+  transition: transform 0.24s var(--ease-out), color 0.18s ease;
+}
+.g-ul::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  top: 95%;
+  left: 0;
+  background: var(--accent);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition: clip-path 0.24s ease, transform 0.24s var(--ease-out);
+  clip-path: polygon(
+    0 0, 0 100%, 0 100%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%, 100% 100%, 100% 0
+  );
+}
+.g-ul:hover span,
+.g-ul:focus-visible span {
+  color: var(--accent-text);
+  transform: translateY(-1px);
+}
+.g-ul:hover::before,
+.g-ul:focus-visible::before {
+  transform: translate3d(0, 2px, 0) scale3d(1, 2, 1);
+  clip-path: polygon(
+    0 0, 0 100%, 100% 100%, 50% 0, 50% 0, 50% 100%, 50% 100%, 0 100%, 100% 100%, 100% 0
+  );
+}
+
+/* 花园下拉：一个箭头按钮开目录，文字本身是链接（照 Maggie 的 MainNavLinks） */
+.g-pop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.g-pop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 24px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink-soft);
+  padding: 0;
+  transition: color 0.18s ease, transform 0.24s var(--ease-out);
+}
+.g-pop-btn:hover {
+  color: var(--accent-text);
+}
+.g-pop-btn[aria-expanded="true"] {
+  transform: rotate(180deg);
+}
+
+/* 主题开关：原 VitePress 顶栏被移除后补回的入口 */
+.g-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+.g-theme:hover {
+  color: var(--accent-text);
+  background: var(--surface-warm);
+}
+
+.g-mega {
+  position: absolute;
+  top: calc(100% + 18px);
+  right: 0;
+  width: min(560px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 26px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 28px;
+  transform-origin: top right;
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.28);
+  /* 进场：绕上沿翻下来（rotateX 90→0），Maggie 的 megamenu 同款 */
+  transform: rotateX(90deg) scale(0.95);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease, visibility 0.25s;
+}
+.g-mega.open {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+/* 分组标签：类型和主题是两个维度，混在一个网格里读者分不清 */
+.g-mega-group {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 8px 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+}
+.g-mega-group:first-child {
+  padding-top: 0;
+}
+.g-mega a {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 0 10px;
+  padding: 12px 8px;
+  border-radius: 4px;
+  transition: background 0.16s ease;
+}
+.g-mega a:hover {
+  background: var(--surface-warm);
+  color: inherit;
+}
+.g-mega .ic {
+  grid-row: span 2;
+  font-size: var(--fs-small);
+  color: var(--accent);
+  line-height: 1.5;
+  text-align: center;
+}
+.g-mega .tt {
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.g-mega .ds {
+  font-size: var(--fs-label);
+  color: var(--ink-faint);
+  line-height: 1.5;
+  font-family: var(--font-ui);
+}
+
+/* 移动端：汉堡 + 抽屉 */
+.g-burger {
+  display: none;
+  background: none;
+  border: 0;
+  padding: 6px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.g-drawer {
+  display: none;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: 8px 0 16px;
+}
+.g-drawer a {
+  display: block;
+  padding: 12px var(--pad);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  border-bottom: 1px solid var(--border);
+}
+.g-drawer a:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 860px) {
+  .g-nav .g-right > .g-ul,
+  .g-nav .g-pop {
+    display: none;
+  }
+  .g-burger {
+    display: inline-flex;
+  }
+  .g-drawer.open {
+    display: block;
+  }
+}
+
+/* ============================================================
+   页脚
+   ============================================================ */
+.g-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 48px 0 40px;
+  font-family: var(--font-ui);
+}
+.g-footer .g-wrap {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.g-footer .fb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  align-items: baseline;
+}
+.g-footer .fb a {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.g-footer .fb a:hover {
+  color: var(--accent-text);
+}
+.g-footer .fn {
+  font-size: var(--fs-label);
+  color: var(--ink-faint);
+  line-height: 1.8;
+}
+.g-footer .fc {
+  font-size: var(--fs-label);
+  color: var(--ink-faint);
+  line-height: 1.8;
+}
+.g-footer .fc strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--fs-small);
+  display: block;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 860px) {
+  .g-footer .g-wrap {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+/* ============================================================
+   接管 VitePress 外壳
+   ─────────────────────────────────────────────────────────
+   花园页面自带顶栏与页脚，原生外壳必须让位。
+   用 body.garden-on（由 MyLayout 的 watchEffect 切换）而不是 :has()：
+   SPA 切页时 class 会跟着变，且旧浏览器降级时只是「多一层导航」，
+   不会像 :has() 失效那样两层叠在一起互相遮挡。
+   ============================================================ */
+body.garden-on {
+  background: #f6f5f1;
+  margin: 0;
+  overflow-x: hidden;
+}
+html.dark body.garden-on {
+  background: #16151a;
+}
+body.garden-on .VPNav,
+body.garden-on .VPFooter,
+body.garden-on .VPSidebar,
+body.garden-on .VPLocalNav,
+body.garden-on .VPBackdrop,
+body.garden-on .VPContent ~ * {
+  display: none !important;
+}
+body.garden-on .VPContent {
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+body.garden-on .VPPage {
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body.garden-on .vp-doc {
+  padding: 0 !important;
+  max-width: none !important;
+}
