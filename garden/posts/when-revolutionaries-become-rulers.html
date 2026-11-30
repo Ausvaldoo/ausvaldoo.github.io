@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>当革命者成为统治者：理想为什么会输给统治逻辑 · 牧神的花园</title>
+  <link rel="stylesheet" href="../palettes.css" />
+  <link rel="stylesheet" href="../nav.css" />
+  <link rel="stylesheet" href="../footer.css" />
+  <style>
+    /* 架构照抄 Maggie 文章页：窄栏 + 目录 + 引文展台 + 边注 + 图片位。
+       保留用户资产：系列导航 / 断言块 / 等宽元信息 / rust 强调。
+       顺滑滚动 = vendored Lenis；神奇移动 = 原生 View Transitions。 */
+    :root {
+      /* A 方案：Maggie 原站真实令牌（src/global.css 实测） */
+      --bg: #f6f5f1; --surface: #fcfbf7; --surface-warm: #e6e3e1;
+      --ink: #353534; --ink-soft: #4a4a46; --ink-faint: #73706d;
+      --accent: #960462; --accent-2: #04a5bb; --accent-text: #960462; --accent-soft: #f4dced; --border: #e3e3e0;
+      /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
+      --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --fs-micro: 11px; --fs-label: 12px; --fs-small: 14px; --fs-body: 17px;
+      --fs-lead: 20px; --fs-h3: 24px; --fs-h2: 30px; --fs-title: clamp(32px, 4.4vw, 52px);
+      --pad: clamp(24px, 6vw, 80px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.8; }
+    a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+    a:hover { color: var(--accent-text); text-decoration-color: var(--accent-text); }
+    :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding-inline: var(--pad); }
+    .mono { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); letter-spacing: 0.02em; }
+
+    .progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent-2); z-index: 60; }
+
+    /* 顶栏样式见 nav.css */
+    .brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--surface); flex: none; }
+
+    /* 系列条：保留用户资产 */
+    .series-strip { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .series-strip .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px; }
+    .series-strip .name { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .series-strip .idx { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); }
+    .series-strip .all { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-decoration: none; }
+
+    /* 文章头 */
+    .article-head { padding: clamp(48px, 7vw, 92px) 0 36px; }
+    .article-head h1 { font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.18; letter-spacing: -0.02em; font-weight: 600; max-width: 22ch; view-transition-name: site-title; }
+    .article-head .sub { margin-top: 18px; font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); color: var(--ink-soft); line-height: 1.5; }
+    .article-head .meta { margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); }
+
+    /* 三列布局：左目录 / 中正文 / 右边注预留 */
+    .reading { display: grid; grid-template-columns: 200px minmax(0, 660px) 200px; gap: 40px; padding-top: 40px; border-top: 1px solid var(--border); justify-content: center; }
+    .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 60px); overflow: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-faint); margin-bottom: 14px; }
+    .toc a { display: block; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; padding: 5px 0; line-height: 1.5; }
+    .toc a:hover { color: var(--accent-text); }
+    .toc a.active { color: var(--accent-2); font-weight: 600; }
+
+    .prose { font-size: var(--fs-body); line-height: 1.8; }
+    .prose p { margin-bottom: 22px; }
+    .prose h2 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; margin: 56px 0 20px; line-height: 1.3; }
+    .prose h3 { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; margin: 36px 0 16px; }
+    .prose strong { font-weight: 700; }
+    .prose a { color: var(--accent-text); text-decoration-color: var(--accent-soft); }
+
+    /* 引文展台：照抄 Maggie 的"证据卡片"（引文 + 出处 + 年份） */
+    .exhibit { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 6px; padding: 22px 24px; margin: 32px 0; }
+    .exhibit .label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    .exhibit blockquote { font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink); }
+    .exhibit .cite { margin-top: 14px; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); line-height: 1.6; }
+
+    /* 断言块：保留用户签名式排版 */
+    .claim { font-family: var(--font-display); font-size: var(--fs-lead); line-height: 1.55; border-left: 2px solid var(--accent); background: transparent; padding: 2px 0 2px 20px; margin: 30px 0; color: var(--ink); }
+    .claim strong { font-weight: 400; color: var(--ink); }
+
+    /* 图片位：Maggie 的证据图预留 */
+    .figure { margin: 34px 0; }
+    .figure .ph { aspect-ratio: 16/9; background: var(--surface-warm); border: 1px dashed var(--border); border-radius: 6px; display: grid; place-items: center; font-family: var(--font-display); font-size: 40px; color: var(--accent-soft); }
+    .figure figcaption { margin-top: 10px; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-align: center; }
+
+    /* 边注：右侧栏 */
+    .margin-note { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; padding-left: 14px; border-left: 1px solid var(--border); }
+    .margin-note .mn-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 6px; }
+
+    .prose ol, .prose ul { margin-bottom: 22px; padding-left: 24px; }
+    .prose li { margin-bottom: 8px; }
+
+    .assumed { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 18px 22px; margin: 0 0 36px; }
+    .assumed .a-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; }
+    .assumed p { margin-top: 8px; font-size: var(--fs-small); color: var(--ink-soft); }
+
+    /* 文末尾注 + 系列上下篇（保留用户资产） */
+    .endnotes { margin-top: 56px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .endnotes .en-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-bottom: 12px; }
+    .endnotes ol { padding-left: 22px; font-size: var(--fs-small); color: var(--ink-soft); }
+    .pager { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .pager .pg-dir { display: block; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); margin-bottom: 6px; }
+    .pager .pg-title { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .pager .next { text-align: right; }
+    .postscript { margin-top: 48px; font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }
+
+    /* 页脚样式见 footer.css */
+
+    ::view-transition-group(site-title) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+
+    @media (max-width: 1100px) {
+      .reading { grid-template-columns: 170px minmax(0, 660px); }
+      .margin-col { display: none; }
+    }
+    @media (max-width: 760px) {
+      .reading { grid-template-columns: 1fr; }
+      .toc { position: static; max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+      .toc a { display: inline-block; margin-right: 12px; }
+      .pager { grid-template-columns: 1fr; gap: 16px; }
+      .pager .next { text-align: left; }
+      .pal-switcher { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    /* 配色预览切换器（原型评审用） */
+    .pal-switcher { position: fixed; right: 16px; bottom: 16px; z-index: 90; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.12); max-width: 320px; }
+    .pal-switcher .ps-title { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); letter-spacing: 0.06em; margin-bottom: 8px; }
+    .pal-switcher .ps-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pal-switcher button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; position: relative; }
+    .pal-switcher button[aria-pressed="true"] { border-color: var(--ink); transform: scale(1.15); }
+    .pal-switcher button span { position: absolute; inset: 2px; border-radius: 50%; }
+    .pal-switcher .ps-note { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); margin-top: 8px; }
+  
+    .prose strong { font-weight: 400; color: var(--ink); border-bottom: 1px solid var(--accent-soft); padding-bottom: 1px; }
+  </style>
+</head>
+<body data-od-id="page-article">
+  <header class="nav" data-od-id="nav">
+    <div class="wrap">
+      <a class="brand" href="../index.html?skip=1" data-od-id="brand"><img class="brand-logo" src="../assets/mouse-logo.jpg" alt="小老鼠 logo" />牧神的花园</a>
+      <div class="right" data-od-id="main-nav">
+        <div class="popover">
+                    <a class="garden-link" href="garden.html">The Garden</a>
+          <button class="popover-button" aria-expanded="false" aria-controls="garden-menu" aria-label="展开花园目录"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="megamenu hidden" id="garden-menu" role="list">
+            <div class="mega-grid">
+              <a class="mega-item" href="../index.html?skip=1#essays" role="listitem"><span class="mega-icon">✎</span><div><p class="mega-title">Essays · 长文</p><p class="mega-desc">有主张的长篇叙事写作</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#notes" role="listitem"><span class="mega-icon">◌</span><div><p class="mega-title">Notes · 笔记</p><p class="mega-desc">还没完全想清楚的东西</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#patterns" role="listitem"><span class="mega-icon">◇</span><div><p class="mega-title">Patterns · 模式</p><p class="mega-desc">反复出现的思考骨架</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#smidgeons" role="listitem"><span class="mega-icon">⁘</span><div><p class="mega-title">Smidgeons · 碎片</p><p class="mega-desc">有趣的链接、论文与小念头</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#library" role="listitem"><span class="mega-icon">▤</span><div><p class="mega-title">Library · 书库</p><p class="mega-desc">读过并推荐的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#antilibrary" role="listitem"><span class="mega-icon">◫</span><div><p class="mega-title">Antilibrary · 想读</p><p class="mega-desc">想读、或假装读过的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#now" role="listitem"><span class="mega-icon">↗</span><div><p class="mega-title">Now · 近况</p><p class="mega-desc">此刻正在做的事</p></div></a>
+            </div>
+          </div>
+        </div>
+        <a class="ul-link random-link" href="../article.html" data-random><span>随机读一篇</span></a>
+        <a class="ul-link" href="../about.html"><span>About</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="切换菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="menu-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" data-od-id="mobile-menu">
+      <a href="../index.html?skip=1#essays">Essays</a><a href="../index.html?skip=1#notes">Notes</a><a href="../index.html?skip=1#patterns">Patterns</a><a href="../index.html?skip=1#smidgeons">Smidgeons</a><a href="../index.html?skip=1#library">Library</a><a href="../index.html?skip=1#antilibrary">Antilibrary</a><a href="../index.html?skip=1#now">Now</a><a href="../article.html" class="random-link" data-random>随机读一篇</a>
+    </div>
+  </header>
+  <div class="series-strip" data-od-id="series-strip"><div class="wrap"><span class="name">在野与在位</span><span class="idx">连载</span><a class="all" href="index.html#essays">查看整个系列 →</a></div></div>
+  <main class="wrap">
+    <header class="article-head" data-od-id="article-head">
+      <h1>当革命者成为统治者：理想为什么会输给统治逻辑</h1>
+      <p class="sub">一个政党在夺取政权之前，究竟会是什么样？ 它可能有宏大的理想，要求平等，要求解放，要求人民当家作主，要求消灭特权，要求建立一个比旧制度更加公正的社会。 而当它真正成为统治者之后，为什么却常常会发生令人惊讶的变化？ 昨天，它还在质问： 为…</p>
+      <div class="meta">
+        <span>Planted 2026.11.24</span>
+        <span>Essay · 权力与制度</span>
+      </div>
+    </header>
+    <div class="reading">
+      <aside class="toc" aria-label="本文目录" data-od-id="table-of-contents">
+        <p class="toc-title">目录 / Contents</p>
+        <a href="#s1">一、两本账</a>
+<a href="#s2">二、夺取权力与维持权力，是两种完全不同的政治工作</a>
+<a href="#s3">三、统治者不需要让所有人满意</a>
+<a href="#s4">三条反直觉的推论</a>
+<a href="#s5">腐败是工具，不是 bug</a>
+<a href="#s6">四、为什么普通人往往不是统治者最优先考虑的对象</a>
+<a href="#s7">更深的一层：组织靠什么存活</a>
+<a href="#s8">涵盖利益与狭隘利益：一个必要的纠正</a>
+<a href="#s9">分利联盟与制度僵化</a>
+<a href="#s10">五、坐寇的账本</a>
+<a href="#s11">最低稳定水平</a>
+<a href="#s12">一个自己跟自己打架的地方</a>
+      </aside>
+      <article class="prose" data-od-id="article-body">
+        <p>一个政党在夺取政权之前，究竟会是什么样？</p>
+        <p>它可能有宏大的理想，要求平等，要求解放，要求人民当家作主，要求消灭特权，要求建立一个比旧制度更加公正的社会。</p>
+        <p>而当它真正成为统治者之后，为什么却常常会发生令人惊讶的变化？</p>
+        <p>昨天，它还在质问：</p>
+        <p>为什么权力不能被约束？</p>
+        <p>为什么人民不能真正参与政治？</p>
+        <p>为什么少数人可以决定多数人的命运？</p>
+        <p>为什么旧统治集团可以利用国家机器维护自己的利益？</p>
+        <p>而到了今天，它却开始首先考虑：</p>
+        <p>谁可能威胁我的统治？</p>
+        <p>谁掌握军队？</p>
+        <p>谁控制财政？</p>
+        <p>谁能让官僚系统倒戈？</p>
+        <p>谁能够组织起来反对我？</p>
+        <p>谁值得拉拢？</p>
+        <p>谁必须防范？</p>
+        <p>普通人应该得到多少福利，才能维持稳定？</p>
+        <p>这时候，一个非常值得认真对待的问题就出现了：</p>
+        <p><strong>到底是这些人变坏了，还是他们所处的位置变了？</strong></p>
+        <p>如果只是把一切解释成"理想主义者腐化了"，我们就只能得到道德故事。</p>
+        <p>但如果换一种方式，把社会当作一台待调试的设备，去观察一个组织在不同位置上受到什么激励、面对什么威胁、依赖什么资源，那么事情会变得清晰得多。</p>
+        <p>也许真正发生变化的，不是某一个人的性格。</p>
+        <p>而是<strong>一个组织从"挑战者"变成"统治者"之后，它的目标函数发生了变化。</strong></p>
+        <p>---</p>
+        <h2 id="s1">一、两本账</h2>
+        <p>每个政权都有两本账。</p>
+        <p>一本印在广场的标语上，字很大，谁都看得见：人民、劳动者、解放、共同富裕。另一本在深夜的会议室里念到名字，字很小，没有几个人在场——它不写这些词，它写的是<strong>谁不能得罪</strong>。</p>
+        <p>前一本决定这个政权怎么说自己。后一本决定它怎么花钱，危机时先救谁，谁的损失被全社会消化，谁的错误被内部消化。</p>
+        <p>我把第一本叫<strong>招牌</strong>，第二本叫<strong>账单</strong>。</p>
+        <blockquote><strong>账单从不问招牌。</strong>不管一个政权宣称代表谁，资源都会流向有政治杀伤力的人——那些一旦翻脸就能让它下台的人。</blockquote>
+        <p>这里最容易被误读的地方是：人们总以为账单变了，是因为招牌被撕了。其实招牌一直挂在那里，擦得比谁都亮。它只是换了一份工作。</p>
+        <p>而且这件事不需要任何人变坏：</p>
+        <blockquote><strong>一个组织不必先背叛自己的理想，才会产生统治逻辑；它只需要先成为统治者。</strong></blockquote>
+        <p>招牌不变，账单换人。后面会专门讲那份新工作是什么——<strong>招牌不但不阻止账单，它替账单挡住所有追问。</strong></p>
+        <p>---</p>
+        <h2 id="s2">二、夺取权力与维持权力，是两种完全不同的政治工作</h2>
+        <p>一个反对党和一个执政党，表面上可能拥有同样的旗帜、同样的组织名称，甚至还是同一批人，但它们面对的问题已经完全不同。</p>
+        <p>反对者面对的问题是：<strong>怎样扩大支持者？</strong></p>
+        <p>统治者面对的问题则是：<strong>怎样保证自己不会被替代？</strong></p>
+        <p>这两个问题虽然只差几个字，背后的政治逻辑却完全不同。</p>
+        <p>作为反对者，你需要证明现状是错误的。因此你会强调不平等、腐败、特权、压迫、制度缺陷。你会告诉普通人："你们为什么得不到本来应该属于你们的东西？"于是你需要尽可能扩大联盟——工人、农民、中产阶级、知识分子、青年、少数群体，只要能够被动员，就可能成为你的支持者。</p>
+        <p>但一旦你掌握国家机器，问题马上变了。</p>
+        <p>现在你不需要解释"为什么我要推翻政府"，而必须解释：<strong>"为什么我应该继续统治？"</strong></p>
+        <p>更重要的是，你必须判断：<strong>到底是谁真的能够把我赶下台？</strong></p>
+        <p>一个普通人即便非常不满，他可能什么也做不了。而一个高级军官、一个掌握财政命脉的官员、一个控制大型组织的政治人物，甚至一个能够整合几十名核心人物的集团，却可能真正改变政权的命运。</p>
+        <p>于是政治世界出现了一种非常重要的不对称：</p>
+        <p><strong>不是所有人的意见，在决定统治者生死这件事情上，都拥有相同的权重。</strong></p>
+        <p>这正是布鲁诺·德·梅斯基塔等人在《独裁者手册》以及更学术性的《政治生存的逻辑》中所强调的核心问题：统治者首先必须维持一个能够让自己继续掌权的<strong>胜利联盟</strong>。</p>
+        <p>政治不是简单地问"什么政策对社会最好"，而是首先问：<strong>"什么政策能让我活下去？"</strong></p>
+        <p>这里最需要修正一个常识：关键变量从来不是"有钱"，而是<strong>有政治杀伤力</strong>。</p>
+        <p>通常的说法是"权贵资本天然受益"。方向对，但"资本"太窄。真正的问题不是谁有钱，而是谁有能力改变统治者的政治生存概率。所以我把这个概念从"权贵资本"改成：</p>
+        <blockquote><strong>统治联盟中的关键资源控制者。</strong></blockquote>
+        <p>这样适用范围一下就扩大了——它可以解释君主制下的贵族、苏联的党国官僚、军人政权下的军官团，也能解释民主制下有组织的行业协会。<strong>形态完全不同，机制完全一致。</strong></p>
+        <p>---</p>
+        <h2 id="s3">三、统治者不需要让所有人满意</h2>
+        <p>假设一个统治者只需要得到一百个人的关键支持。</p>
+        <p>那么，他最理性的做法是什么？</p>
+        <p>把巨额资源平均分给全国一亿人，每个人得到一点？</p>
+        <p>还是给那一百个真正决定自己政治命运的人巨大的私人利益？</p>
+        <p>从政治生存的角度看，答案并不难。给普通人口大量公共福利，需要付出巨大的财政成本；而给少数核心人物职位、金钱、特权、政策优惠、资源配置权，往往成本小得多，却能直接换来政治忠诚。</p>
+        <p>于是，一个非常反直觉的现象出现了：</p>
+        <blockquote><strong>越小的统治联盟，统治者越有动力用私人利益收买核心成员；越大的统治联盟，统治者越有动力提供公共品。</strong></blockquote>
+        <p>这正是《独裁者手册》最值得重视的地方。它让我们看到，很多政治现象未必首先来自统治者的道德品质，而可能来自统治联盟的结构。</p>
+        <p>如果一百个人可以决定你能不能继续执政，你就会高度重视这一百个人。如果一千万、一亿人都必须成为你的政治支持基础，那么你就不能仅仅依靠给少数人好处——你必须建设学校、医院、道路、电网，必须让经济增长，必须维持基本秩序。</p>
+        <p>所以，政治制度的差异，不只是"谁更高尚"。更深层的问题是：<strong>一个统治者究竟需要依赖多少人，才能继续统治？</strong></p>
+        <h2 id="s4">三条反直觉的推论</h2>
+        <p>这套理论还有三条推论，每一条都解释了一类常见却难解的现象。</p>
+        <p><strong>其一，忠诚比：为什么独裁者爱搞选举。</strong></p>
+        <p>真正决定统治者安全感的，不是一个绝对人数，而是<strong>胜利联盟与可参与者的比值</strong>（W/S）。比值越小，现任者越安全：因为可选的替代者越多，每一个联盟成员的位置就越不保险，他就越忠诚。</p>
+        <p>由此推出一个极其重要的结论：</p>
+        <blockquote><strong>扩大名义参与——搞可控的选举、拉高投票率、让更多人"形式上"有份——反而巩固独裁。</strong></blockquote>
+        <p>因为分母变大而分子不变，比值下降，挑战者更难凑够人。</p>
+        <p>但这个推论有一个必须写明的前提，否则它会被历史反复证伪：<strong>名义参与的增加不产生真实的协调能力。</strong>形式参与——选举、公投、群众组织、官方许可的集会——在某些条件下会溢出为真实动员：1986 年菲律宾、1989 年东欧，都是名义参与渠道被反向使用的例子。溢出是否发生，取决于参与者能否把"我一个人不满"变成"我们都知道彼此都不满"（即后文所说的共同知识）。所以准确的表述是：<strong>扩大名义参与在通常条件下巩固独裁，在共同知识形成的临界点上反转。</strong>至于临界点在哪，没有人能事先知道。</p>
+        <p>这就是为什么当代威权国家普遍热衷于举行"高投票率的选举"。<strong>选举不是为了授权，是为了稀释。</strong>一个 90% 投票率的选举，在账单的意义上，比没有选举更能保护统治者。</p>
+        <p><strong>其二，公共品的"漏出"效应：为什么富国独裁仍缺公共服务。</strong></p>
+        <p>不只是因为舍不得。更关键的是：公共品会<strong>惠及所有人，包括那些不在联盟里的人</strong>。一份给联盟成员的私人物品，收买效率是 100%；一份修给全国的路，"漏"给非联盟成员的部分就是纯粹的浪费。</p>
+        <blockquote><strong>公共品之所以被避开，不是因为它贵，而是因为它漏。</strong></blockquote>
+        <p>这解释了为什么资源型富国可以一边拥有巨额收入，一边让普通人缺乏基本公共服务——在收买的算术里，那不是最优解。</p>
+        <p><strong>其三，清洗的周期性。</strong></p>
+        <p>统治者会周期性地换掉联盟成员。这不是反腐败，而是<strong>提高剩余成员的忠诚度</strong>——你被替换的风险越高，你就越忠诚。清洗是忠诚度的维持机制，不是治理手段。</p>
+        <h2 id="s5">腐败是工具，不是 bug</h2>
+        <p>这一条最冷酷，也最容易被误解。</p>
+        <p>通常认为腐败是治理失败——统治者想反腐但反不干净。选择者理论给出相反的答案：</p>
+        <blockquote><strong>在联盟体制下，腐败不是需要消除的故障，而是统治者用来绑定联盟的工具。</strong></blockquote>
+        <p>它有两个功能。</p>
+        <p>第一，贪腐是收买的一种形式，而且比公开发钱便宜。直接给联盟成员发津贴，要走预算、要公开、要接受审计；允许他们在自己的位置上捞钱，则不需要财政支出，且账面上不出现。<strong>腐败是一种没有账目的转移支付。</strong></p>
+        <p>第二，也是更重要的：<strong>贪腐记录是把柄。</strong>你捞了钱，我就有你的材料。这些材料使你在任何时刻的背叛都变得极其昂贵——<strong>忠诚不是靠信念维持的，是靠把柄维持的。</strong></p>
+        <p>由此推出一个可观察的判断标准：</p>
+        <blockquote><strong>反腐如果不是普遍的、制度性的，而是一次次的、有选择的，那么它的真实功能不是治理，而是清洗。</strong></blockquote>
+        <p>看反腐的落点是否与政治站队重合。如果落点总是"站错队的人"而从不触及"站对队的人"，那么这就是清洗。</p>
+        <p>这一条也让"廉洁承诺"变得可疑：一个统治者真心反腐，等于主动放弃自己手里最有效的忠诚工具。<strong>所以反腐在联盟体制里天然是选择性的，而且必然如此。</strong></p>
+        <p>---</p>
+        <h2 id="s6">四、为什么普通人往往不是统治者最优先考虑的对象</h2>
+        <p>统治者当然怕人民。但问题是：<strong>"怕人民"与"必须让人民拥有最大的政治权重"，不是一回事。</strong></p>
+        <p>一个庞大的普通人口，如果没有形成持续的组织能力，那么他们虽然人数巨大，但政治力量可能非常分散。每个人都知道自己过得不好，但每个人也可能认为："我一个人什么也改变不了。"</p>
+        <p>于是，一亿人的不满可能仍然无法转化成一股有效的政治力量。相反，几十个具有明确利益、密切联系和组织能力的人，却可能非常强大。</p>
+        <p>曼瑟·奥尔森在《集体行动的逻辑》中讨论的正是这个不对称：一个群体人数越多、利益越分散，成员越容易搭便车，越难为共同利益付出组织成本；而小而利益高度集中的群体更容易组织起来。</p>
+        <p>十个人每个人损失一万元，可能立刻坐下来商量怎么办；一千万人每个人损失十元，却很难因为这十元组织起来。</p>
+        <p>所以现实政治中经常出现这样的现象：<strong>多数人的损失总量巨大，但少数人的政治影响力却更大。</strong></p>
+        <p>这不是因为多数人愚蠢，而是因为组织成本不对称。</p>
+        <h2 id="s7">更深的一层：组织靠什么存活</h2>
+        <p>但奥尔森还有一个更狠的推论，通常被忽略——<strong>副产品理论</strong>。</p>
+        <p>他说的是：大群体无法通过"共同利益"自动组织起来。一个工会能存在，靠的不是工人的阶级意识，而是它向成员提供了<strong>只有成员才能得到的私人物品</strong>——职业介绍、保险、纠纷代理、社交网络。共同利益是副产品，选择性激励才是主产品。</p>
+        <p>这个推论一旦成立，会改写我们对"压制"这件事的理解：</p>
+        <blockquote><strong>工人的组织不是被"禁止"才消失的，而是被"断供"才消失的。</strong></blockquote>
+        <p>如果一个政权垄断了所有私人物品的发放渠道——工作、住房、医疗、子女教育、出行许可——那么它就<strong>切断了一切独立组织赖以存在的物质基础</strong>。你不需要取缔工会，你只需要让工会无法向成员提供任何东西。</p>
+        <p>一个不能给成员任何好处的组织，在奥尔森的框架里根本无法存在。</p>
+        <h2 id="s8">涵盖利益与狭隘利益：一个必要的纠正</h2>
+        <p>但奥尔森不是简单的"利益集团有害论"。他做了一个关键区分：<strong>涵盖性利益</strong>与<strong>狭隘利益</strong>。</p>
+        <p>一个覆盖面极广的组织——比如覆盖全社会的全国性工会——它的利益与社会整体繁荣高度重合。如果社会垮了，它也垮了。所以<strong>涵盖性组织反而会倾向于促进增长、克制自己的掠夺</strong>。这就是为什么北欧的全国性工会能与高增长并存，而碎片化的行会性集团往往阻碍增长。</p>
+        <blockquote><strong>问题不在于有没有利益集团，而在于利益集团的覆盖面。</strong></blockquote>
+        <p>这一条极其重要，因为它直接接上了联盟规模：<strong>联盟小 = 狭隘利益；联盟大 = 涵盖利益。</strong>决定一个政权行为的不是有没有利益集团，而是它的利益与社会的利益重合多少。</p>
+        <p>这给"大联盟更好"提供了比"民主更道德"更硬的理由——不是因为它善良，而是因为它的算术不同。</p>
+        <h2 id="s9">分利联盟与制度僵化</h2>
+        <p>《国家的兴衰》给出了时间维度：一个社会稳定得越久，有组织的分利联盟就越密集，它们互相纠缠、互相否决，决策越来越慢，资源配置越来越僵化，增长率越来越低。</p>
+        <p>由此推出一个高度反直觉的推论：<strong>战争和革命打碎了分利联盟，反而可能带来增长。</strong>二战后德国、日本的增长奇迹，部分原因正是旧的利益网络被彻底摧毁。</p>
+        <p>这解释了为什么"改革"在稳定体制中如此困难：你要动的不是某个政策，而是一整张已经长成、彼此咬合的利益网络。</p>
+        <p>---</p>
+        <h2 id="s10">五、坐寇的账本</h2>
+        <p>奥尔森有个著名的比喻：流寇抢完这个村明天就走，所以抢得越干净越好；坐寇决定"这块地方以后都是我的"，就得留着羊，明年还能剪毛。</p>
+        <p><strong>变善良的不是人，是收益函数。</strong>他昨天抢一次，今天抢一次；现在他准备长期收租，那么让经济继续运转就是理性的。</p>
+        <p>所以一个稳定统治未必追求"全民最大幸福"，它追求的是<strong>可持续的秩序与可持续的提取</strong>：人民不能富裕到轻易形成独立政治力量，也不能贫困到普遍绝望；社会必须持续生产，但关键资源必须留在联盟能够控制的范围内。</p>
+        <h2 id="s11">最低稳定水平</h2>
+        <p>这个区间的下限，就是<strong>最低稳定水平</strong>。</p>
+        <p>它不是一个道德判断，而是一个水位：</p>
+        <blockquote><strong>统治者不需要最大化人民福祉，只需要把苦难维持在"不构成政治威胁"的水位以下。</strong></blockquote>
+        <p>阿马蒂亚·森的研究为这个水位提供了一个精确的刻度。他发现，大规模饥荒从未发生在正常运转的多党民主国家；而饥荒的本质往往不是"没粮"，而是<strong>权利短缺</strong>——一部分人的粮食获取能力被切断。更关键的是他的成本估算：预防饥荒所需的资源，通常只占国民收入的很小一部分（量级为个位数百分比；Drèze 与 Sen 原著中并无标准精确区间，故此处只作量级引用）。</p>
+        <p>既然如此之便宜，那么每一次大饥荒在绝大多数情况下都是一次分配选择，而不是一次自然灾害。森有一句话冷得可怕：<strong>"饥荒杀死了数以百万计的人们，但统治者从来不会挨饿。"</strong></p>
+        <p>而森命题最有力的证据，其实不是"民主国家没有饥荒"——一个不存在的东西难以直接证明因果——而是<strong>被避免的饥荒</strong>：1966—67 年印度比哈尔邦遭遇严重旱灾，在竞选政治、报纸与反对派的压力下，政府大规模组织救济，饥荒被避免了。机制在"避免"中比在"缺席"中更容易被观察。</p>
+        <p>（森最初的对照系正是 1959—61 的中国与独立后的印度。同样的灾害，是否被承认为灾害、是否被应对，取决于信息通道与政治激励是否存在。）</p>
+        <p>而最能说明"水位"这件事的，是这个对比：<strong>民主国家不发生饥荒，慢性营养不良却长期存在。</strong></p>
+        <p>原因很直接——<strong>饥荒会引发暴动、会造成政治后果；而营养不良不会。</strong>一个孩子长期营养不良，不会上街，不会推翻政府；但成千上万的人饿死在街头，会。</p>
+        <blockquote><strong>统治者不是防止人民受苦，而是防止人民受苦到会推翻他的程度。</strong></blockquote>
+        <p>这就是"最低稳定水平"的全部含义。</p>
+        <h2 id="s12">一个自己跟自己打架的地方</h2>
+        <p>写到这里，文章得承认它自己跟自己打了一架。</p>
+        <p>第三节说：小联盟政权躲着公共品走，因为它会"漏"给不相干的人，收买效率太低。第五节说：坐寇有涵盖利益，会修路、会办学、会护着产权。</p>
+        <p>两条都从奥尔森来，方向却相反。遇到这种事，最省事的写法是装作没看见，等案例不配合时再临时补一句解释——<strong>那是理论最不体面的死法：永远正确，因为它永远可以改口。</strong></p>
+        <p>所以宁可把话钉死：</p>
+        <blockquote><strong>分界线是：统治者的钱，是不是从大众的劳动里来的。</strong></blockquote>
+        <ul>
+        <li><strong>资源型威权</strong>（石油、矿产、外部租金）：钱不来自本国人的劳动，大众干活与否和国库无关。第三节的"漏出"成立——公共服务压得再低，财源也不疼。</li>
+        <li><strong>发展型威权</strong>（工业化、出口导向、劳动力密集增长）：钱来自税收与增长，大众的生产率直接决定能提取多少。于是扫盲、公共卫生、基础教育不再是恩赐，是投资——<strong>用公共品买默许</strong>。</li>
+        </ul>
+        <p>另外两件事同样要紧：革命威胁离得有多近（越近，默许越贵）；私人物品的渠道能不能低成本铺到大众（能，就不必动用公共品）。</p>
+        <p>于是那句斩钉截铁的话得改一改：</p>
+        <blockquote><strong>小联盟统治者回避的不是公共品，是"不产生生产率回报"的公共品。</strong></blockquote>
+        <p>这一改，就把两个最让人头疼的例子摆上了台面：古巴在联盟很小的情况下维持了高水平的医疗与教育；1978 年后的中国在联盟结构未发生根本变化的同时，完成了大规模的基础设施与教育扩张。它们足以把这个框架逼到墙角，也值得各自单独写一篇。这里只把它们标出来，不替它们下结论。</p>
+        <p>---</p>
+        <h2 id="s13">六、最值得警惕的不是某个坏人，而是"利益联盟"的形成</h2>
+        <p>如果只把问题理解成腐败，那么解决办法似乎很简单：换一个清廉的人。</p>
+        <p>可是政治问题远远没有这么简单。因为只要这个人的生存依赖于同一套利益结构，那么即便他本人非常清廉，他也会面对同样的约束。</p>
+        <p>比如，一个人拥有巨大的权力，同时又控制人事、财政、司法、信息和组织体系。即使他个人完全不贪钱，他也必须不断问：<strong>谁忠于我？谁会背叛我？谁掌握资源？谁可能成为潜在竞争者？</strong></p>
+        <p>于是，权力会天然产生一种倾向：把忠诚度高的人放进关键位置，把资源配置给可靠的人，把潜在挑战者隔离出去。长期之后，围绕权力就可能形成一个特殊利益集团。</p>
+        <p>这正是罗伯特·米歇尔斯所谓"寡头统治铁律"最值得注意的地方。他在 1911 年的《政党论》里给出的不是"领导人品德不好"，而是四条具体机制：</p>
+        <p>1. <strong>技术必要性</strong>：大型组织无法事事公投，必须委托代表和专家。</p>
+        <p>2. <strong>代表专业化</strong>：一旦有了专职领导，他们就掌握了信息、技能、议程控制权，普通成员无法与之竞争。</p>
+        <p>3. <strong>大众的依赖与感激</strong>：成员在心理上需要被领导，且往往对领导人产生盲从。</p>
+        <p>4. <strong>领导层的自我维系</strong>：他们控制着组织的资源、职位、晋升通道，能培养接班人、排斥挑战者。</p>
+        <p>于是<strong>"谁说组织，谁就说寡头"</strong>。</p>
+        <p>这里最值得注意的是：米歇尔斯本人是社会主义者，他写这本书恰恰是为了解释<strong>德国社会民主党为什么背叛了革命</strong>。这是内部人的绝望之作，不是敌人的攻击。这使它的证词格外有分量。</p>
+        <p>还需要补充两点，否则引用不完整：米歇尔斯本人在 1920 年代转向法西斯主义。这一轨迹一方面使他的"内部人证词"更有分量——他确实经历了理想的系统性破灭；另一方面也提示，"寡头铁律"这一框架可能混入了个人幻灭的投射，其普适性主张应当打折使用。</p>
+        <p>而米歇尔斯最狠的一条观察是：</p>
+        <blockquote><strong>组织从手段变成了目的。</strong></blockquote>
+        <p>领袖的利益不再是"实现纲领"，而是"保住组织"。而保住组织的最优策略，往往是与既有体制妥协。</p>
+        <p>安杰洛·帕内比安科在《政党：组织与权力》里把这一点现代化了。他直接区分<strong>反对党</strong>与<strong>政府党</strong>——它们的最优行为不是同一个目标函数：反对党需要扩大支持、动员群众、批判现状；政府党需要维持联盟、控制组织、防止分裂、管理资源。</p>
+        <p>他还有两个更精细的工具：</p>
+        <p><strong>主导联盟</strong>：党内谁控制关键资源，谁就决定路线。<strong>组织的变革取决于主导联盟的更替，而不是纲领的更新。</strong>所以你会看到一个党换了纲领却没换行为——因为主导联盟没变。</p>
+        <p><strong>激励的替换</strong>：党员的留任动力从"实现理想"（集体性激励）变成"党内晋升"（组织性激励）。<strong>党的目标被替换为党本身的延续。</strong></p>
+        <p>这两条合起来解释了一件常见却难解的事：<strong>为什么一个组织可以完整地保留它的语言、它的旗帜、它的纪念日，同时完全改变它的行为。</strong>因为变的不是招牌，是激励结构。</p>
+        <p>---</p>
+        <h2 id="s14">七、革命组织最特殊的悖论：它必须建立一个强大的组织来消灭旧的统治组织</h2>
+        <p>这是理解很多革命政权时，一个经常被忽视的问题。</p>
+        <p>一个革命组织为什么能推翻旧制度？因为它通常具有高度组织能力——纪律、宣传、动员、地下组织、干部体系、统一指挥、强大的执行能力。没有这些东西，一场革命很可能根本成功不了。</p>
+        <p>可是问题也恰恰出在这里：</p>
+        <blockquote><strong>为了消灭旧的权力集团，你必须建立一个比旧权力集团更有效率的组织。</strong></blockquote>
+        <p>而当革命成功之后，这个组织并不会自动消失。它已经掌握了军队、官僚机构、财政、人事任命、信息系统。它突然发现：<strong>自己已经成为国家权力的实际载体。</strong></p>
+        <p>于是，那个原本用来"夺取权力"的组织，现在必须开始处理"如何不失去权力"的问题。</p>
+        <p>这就是最关键的一道分水岭：</p>
+        <blockquote>昨天：<strong>组织是实现理想的工具。</strong> 今天：<strong>组织本身成为需要被保存的对象。</strong></blockquote>
+        <p>而当组织生存与理想发生冲突时，究竟谁应该让路？这才是真正困难的问题。</p>
+        <p>---</p>
+        <h2 id="s15">八、苏联：账单是一份写下来的名册</h2>
+        <p>苏联共产党是这个问题最典型的案例，而且它有一个别的样本没有的优点：<strong>极端清晰</strong>。</p>
+        <p>其他地方，这个机制常被复杂性掩盖——多党竞争、资本流动、宗教传统都会模糊账单。而苏联把它展示得近乎透明。</p>
+        <h2 id="s16">nomenklatura：账单的物理形态</h2>
+        <p>苏联的统治精英有个专有名词：<strong>nomenklatura</strong>。</p>
+        <p>这个词在俄语里的本意就是——<strong>名册</strong>。它指的是一份由党委掌握的重要职位清单：清单上的职位，必须由党的相应机构任命。</p>
+        <blockquote><strong>别的国家，账单是一份看不见的名单；苏联的账单，就是一份名册。</strong></blockquote>
+        <p>而这份名册对应的资源是具体的：特供商店、专门的医院、别墅、子女教育、出国机会。</p>
+        <p>米洛万·吉拉斯描述过这个阶层的日常：国家大事"都是在亲密交谈的晚餐中、狩猎中以及两三个人的交谈中决定的……召开（党和政府）会议的目的只是用来确认在亲密的厨房中早已烹调好的食物"。</p>
+        <p>这句话几乎就是"联盟"这个概念的经验描述：<strong>真正的决策发生在联盟内部，正式机构只是追认。</strong></p>
+        <h2 id="s17">吉拉斯的两个更狠的观察</h2>
+        <p>吉拉斯在《新阶级》里的论证是：罗马法意义上的所有权，是对物质资料的"使用、享受和分配"。苏联官僚虽然不拥有生产资料，但他们<strong>实际使用、管理并控制着国有化的财产</strong>——这就是所有权，而所有权是判定阶级的标准。</p>
+        <p>所以结论是：<strong>一场以取消阶级为号召的革命，最后造成了一个握有空前绝对权威的新阶级。</strong></p>
+        <p>他有两条观察比这个结论本身更狠。</p>
+        <p><strong>其一，关于批评。</strong>吉拉斯指出，新阶级"对于批评之敏感，是他们的统治与行使权力的态度造成的"——因为<strong>批评其对财产的垄断，足以使它产生失去权势的恐慌</strong>。</p>
+        <p>这推出一个<strong>待检验的假说</strong>而非规律：<strong>意识形态管控的强度，与特权规模正相关。</strong>越需要掩护的账单，越需要严厉的招牌保卫。之所以只能作为假说，是因为管控强度同时受威胁感知驱动，二者难以分离；也因为吉拉斯本人是被清洗者，其判断带有立场，引用时应当折扣。</p>
+        <p><strong>其二，关于新阶级为什么可能比资产阶级更糟。</strong>资产阶级通过市场竞争获得财产，因此形成了积累的纪律；而新阶级的财产来自权力授予，没有经过市场检验，因此<strong>"贪婪而不能满足"，没有积累的纪律，只有消耗的逻辑</strong>。但这个比较有漏洞：新阶级同样面临组织内的晋升竞争与清洗风险，那也是一种纪律——只是更残酷、更短期，且指向向上负责而非向下负责。所以更准确的说法不是"没有纪律"，而是<strong>纪律的方向不同</strong>。</p>
+        <p>（方法论上的诚实：吉拉斯的《新阶级》在冷战语境下出版，其成书过程与西方情报机构有过关联。这不影响它的分析价值，但引用时应标注背景。）</p>
+        <h2 id="s18">两个数字</h2>
+        <p><strong>账单的人数</strong>：1964 年 10 月，苏共中央主席团（十余名正式委员，另有候补委员与列席者）作出撤换赫鲁晓夫的决定，随后由中央全会追认。<strong>账单：十余人的核心。招牌：全体劳动人民。</strong>（具体参会人数在不同记述中出入较大，且"主席团"与"中央全会"常被混淆，故这里只采用"由极少数核心成员决定"这一结构判断，不采用精确人数。）</p>
+        <p><strong>契约的内容</strong>：中央向工人承诺有保障的工作、稳定的物价、不断提高的生活水平；作为回报，工人让渡在工厂、社区及其他社会组织中的<strong>决策权</strong>。</p>
+        <p>请注意这个交易的措辞——它不是"剥夺"，是<strong>交换</strong>。所以它长期稳定：两边都不觉得自己吃了亏。直到付不起为止。</p>
+        <blockquote>招牌上写着"全体劳动人民"，付款时只念十几个名字。这不是虚伪，是分工。</blockquote>
+        <p>---</p>
+        <h2 id="s19">理论没有消失，它换了用途</h2>
+        <p>现在回到苏联，可以看清那个最关键的变化。</p>
+        <p>在成为统治者之前，布尔什维克是革命组织。它需要推翻旧制度，需要动员工人和士兵，需要争取群众。它所使用的政治语言，自然是革命的语言：解放、平等、阶级、人民、社会主义。</p>
+        <p>但是 1917 年之后，情况发生了根本变化。党不再只是问"旧秩序为什么应该被推翻"，而必须回答"新秩序为什么必须由我们来维持"。</p>
+        <p>于是一个很容易被忽略的变化发生了：<strong>马克思主义没有消失，但它的功能发生了变化。</strong></p>
+        <p>它不再只是批判旧秩序的理论，也逐渐成为新国家证明自身合法性的语言。"无产阶级专政"不再只是革命时期对未来的政治设想，而成为现实国家结构的一部分；"社会主义"不再只是需要争取的目标，也成为国家身份的一部分；"党的领导"也不再是一种夺取政权的策略，而成为整个国家组织体系的核心。</p>
+        <p>于是，理论出现了一个非常有意思的功能转换：</p>
+        <blockquote><strong>革命者用理论夺取权力；统治者又用理论解释自己为什么有权继续掌权。</strong></blockquote>
+        <p>这并不意味着马克思主义所有内容都被抛弃了。真正发生变化的是：<strong>理论开始与国家生存、组织稳定和权力延续绑定在一起。</strong></p>
+        <p>因此，判断一种思想，不应该只看它在书里写了什么，还要看：<strong>掌握这些思想的人，在现实制度中究竟拥有什么位置。</strong></p>
+        <p>---</p>
+        <h2 id="s20">九、朝鲜：招牌最"人民"，账单最"血统"</h2>
+        <p>如果说苏联是清晰的样本，朝鲜是<strong>最极端</strong>的样本——因为它把招牌与账单的分离推到了逻辑尽头。</p>
+        <h2 id="s21">招牌：史上最彻底的"人民"</h2>
+        <p>国名是"朝鲜民主主义人民共和国"——"民主"和"人民"都在国名里。官方意识形态主体思想宣称"<strong>人是一切的主人</strong>"，即人民群众是一切的主人，一切都为人民群众服务。</p>
+        <p>在招牌的意义上，这几乎是人类政治史上最彻底的人民主权宣言。</p>
+        <h2 id="s22">账单：一份血统名册</h2>
+        <p>而账单是一套叫<strong>出身成分</strong>（성분, songbun）的制度。</p>
+        <p>据韩国及脱北者研究，这套制度把公民按"对金氏家族的忠诚度"分为三大阶级、约 51 种成分：核心阶级（约 13 种）、动摇阶级（约 27 种）、敌对阶级（约 11 种）。划分标准<strong>上溯三代</strong>——查你的祖辈三代对政权的态度。核心阶级中地位最高的，是金日成在中国东北抗日时的战友及其后代。</p>
+        <p>比例估计为核心约 28%、动摇约 45%、敌对约 27%（不同来源差异较大，脱北者研究难以精确核实，但制度本身的存在与基本结构是公认的）。</p>
+        <p>这个制度决定什么？教育、就业、居住地点、配给等级、能否入党、能否住在平壤。</p>
+        <p><strong>而它是世袭的。</strong></p>
+        <blockquote><strong>这是人类政治史上最纯粹的"名义主权者 / 实际主权者"分离：</strong> <strong>招牌上写着"人民是一切的主人"；账单上写着"你的曾祖父是谁"。</strong></blockquote>
+        <p>苏联的 nomenklatura 好歹还是一份"职位名册"，理论上你还能凭本事挤进去；朝鲜的成分是<strong>血统名册</strong>——它用生物学的方式把联盟固化了，连流动的假象都不需要维持。</p>
+        <h2 id="s23">苦难行军：极端状态下的显影</h2>
+        <p>1994—1998 年的"苦难行军"提供了这套账单最残酷的显影。</p>
+        <p>这里必须先说明方法论上的取舍。关于这一时期流传着大量来自韩媒与脱北者的具体数字（军队人数、配给规模、死亡规模），它们无法独立核实，且彼此出入很大。<strong>这里不采用这些数字</strong>，只采用三类<strong>结构性证据</strong>——它们不依赖精确统计：</p>
+        <p><strong>其一，军队配给渠道的独立存在。</strong>朝鲜的配给体系中，军队拥有独立于地方行政的供应渠道。这条渠道本身就是优先级排序的制度证据：在总量不足时，它保证了一部分人先于另一部分人被供应。</p>
+        <p><strong>其二，首都与地方、城市与农村的配给差序。</strong>据多方记述，1994 年秋至次年春，连平壤的国家配给都一度中断，米价大幅上涨并超过当时的工资水平；而首都之外的处境远为恶劣。差序本身说明分配不是按需要，而是按等级。</p>
+        <p><strong>其三，成分等级与配给等级的绑定。</strong>出身成分不只决定政治身份，也直接决定居住地与配给等级——这意味着在饥荒中，生存次序部分是世袭的。</p>
+        <p>按森的标准，这首先是一次<strong>权利配置的失败</strong>：在粮食短缺的某个区间，这个体系按政治权重而非按需要分配生存权。</p>
+        <p>有一则证词可以说明账单的形状，但它只是个体经验而非统计：一位叛逃的人民军飞行员提到，在最困难的年代，"连战斗机飞行员一年也只能领到两双脚套和两双袜子"。连处在优先序列中的军人尚且如此，序列之外的人的处境只能由上述结构性证据推断——<strong>不能由这则证词推断</strong>，所以它只是一则证词，不是一根柱子。</p>
+        <p>所以更准确的说法是：<strong>这不是一场纯粹的"自然灾害"。</strong></p>
+        <h2 id="s24">平壤户口：账单的地理形态</h2>
+        <p>朝鲜人衡量一份工作好不好，标准有两条：<strong>单位在不在平壤，以及在国家机器的权力序列上排第几。</strong></p>
+        <p>平壤户口是最高等级的私人物品。有平壤户口，意味着配给、住房、医疗，以及按岗位重要程度发放的实物奖励（在重大节日，从被褥到冰箱彩电）。而"成分不好是不可能落户的"。</p>
+        <p>于是出现了一句流传的说法：<strong>"金贵银贵不如平壤户口贵。"</strong></p>
+        <blockquote><strong>账单在这里有了地理形态：它是一座城市的边界。</strong></blockquote>
+        <h2 id="s25">先军政治：优先级的最赤裸表达</h2>
+        <p>还有一个更能说明优先级的观察：在资源极度匮乏、民众大量营养不良的年代，政权持续把资源投入军队与核武器开发。</p>
+        <p>这在"为人民服务"的招牌下不可理解，在账单下完全合理：<strong>军队是联盟的核心，而核武器是政权生存的最终保险。</strong></p>
+        <blockquote><strong>在资源最紧张时，一个政权把什么排在最后，它就是为谁服务的反面；</strong> <strong>它把什么排在最前，那个东西就是它的账单本身。</strong></blockquote>
+        <p>---</p>
+        <h2 id="s26">十、南非：当机制只被部分约束时</h2>
+        <h2 id="s27">先承认一件事：前两个案例是在因变量上选样</h2>
+        <p>苏联与朝鲜都是"招牌／账单分离最彻底"的政权。用最极端的分离案例去检验"革命政权会产生分离"，在逻辑上并不成立——这是<strong>在因变量上选样</strong>。</p>
+        <p>挑最听话的例子来证明自己的道理，是写作者最舒服、也最不老实的一种偷懒：它使机制显得清晰，也使机制显得必然，而这两点都不是证据能支持的。这里跳过了三类更难、也更有价值的案例——森命题的原生对照（1959—61 的中国与印度）、对这套框架压力最大的案例（1978 年后的中国，已在上文标注为未检验），以及部分受约束的案例。第三类在这里补上。</p>
+        <h2 id="s28">非国大：解放运动掌权，同时保留普选</h2>
+        <p>南非非洲人国民大会（ANC）是最能展示机制在"部分约束"下形态的案例。</p>
+        <p>一边是标准的解放运动招牌：革命、解放、人民、种族压迫的历史记忆。它的合法性叙事与苏共、朝鲜同源，都建立在"我们代表被压迫者夺回权力"之上。</p>
+        <p>一边是真实的庇护网络。祖马时期的"国家俘获"（state capture）争论——围绕古普塔家族与国有企业的任命与合同分配——在 2022 年宗多委员会的报告中有系统记录。这类现象在这套框架内完全可预期：解放运动一旦长期执政，账单就开始围绕党内与国家机关的关键位置组织起来。</p>
+        <p>但另一边，约束是真实的：宪法法院可以强制执行（恩坎德拉案、祖马因藐视法庭被判监）；媒体与公民组织可以诉讼并获胜（治疗行动运动通过诉讼迫使政府推行阻断母婴传播的用药方案）；党内机制可以换帅（2018 年非国大全国执行委员会召回祖马）；而 2024 年大选中非国大得票率跌至约 40%、失去议会多数，被迫组建民族团结政府。</p>
+        <blockquote><strong>于是账单处于拉锯之中：庇护网络仍在，但撤换者部分是社会。</strong></blockquote>
+        <p>这类案例的价值在于，它把这篇文章从"极端案例的必然性"降级为"连续谱上的机制"——<strong>分离不是有无问题，是程度问题；而程度由"谁在撤换他"决定。</strong></p>
+        <p>（这些多为公开记录，但"国家俘获"的程度与责任归属在南非国内仍有政治争议。这里只取它的制度性存在，不替谁定罪。）</p>
+        <p>---</p>
+        <h2 id="s29">十一、招牌的真正功能：不是障碍，是掩护</h2>
+        <p>到这里必须处理一个误会。</p>
+        <p>很多人以为：一个真心信仰"为人民服务"的政权，应该会抵抗这种流向；<strong>如果它没有抵抗，说明它背叛了信仰。</strong></p>
+        <p>这个想象是错的，而且错得关键。</p>
+        <blockquote><strong>意识形态招牌不但不阻止账单，它掩护账单。</strong></blockquote>
+        <p>它至少有三种功能，每一种都在帮助而非阻碍资源流向联盟。</p>
+        <h2 id="s30">功能一：降低收买的成本</h2>
+        <p>给联盟成员发特权，直接说"这是给你的报酬"，成本很高——会激起羞耻、质疑和抵制。但如果说"这是革命需要""这是为了稳定""这是发展阶段必然的代价"，同样的特权就变得可以接受。</p>
+        <p><strong>招牌把分赃变成牺牲。</strong></p>
+        <p>一个干部住进特供别墅，如果理由是"他配得上"，会引起不满；如果理由是"他承担重任，必须保障工作条件"，就成了组织关怀。<strong>越是高尚的招牌，越能廉价地掩护分赃。</strong></p>
+        <h2 id="s31">功能二：把对账单的质疑，转化为对招牌的攻击</h2>
+        <p>这是最关键的一种。</p>
+        <p>当你指出"资源流向了联盟而非大众"，统治者不需要回应这个指控本身。他只需要反问：</p>
+        <blockquote><strong>"你反对这个分配，是不是反对人民？"</strong></blockquote>
+        <p>于是对账单的质疑，被转换成对招牌的攻击。质疑者从"揭发者"变成了"破坏者"。</p>
+        <p>在社会主义国家，对特权阶层的批评可以随时被定性为"反社会主义"；在民族主义政权，对寡头的批评可以被定性为"损害国家竞争力"；在宗教政权，对腐败的批评可以被定性为"挑战信仰秩序"。</p>
+        <p><strong>招牌越神圣，这道转换越有效。招牌越亮，账单越暗。</strong></p>
+        <h2 id="s32">功能三：提供无法被证伪的合法性</h2>
+        <p>如果统治者说"我因为能力强所以有权"，这个说法是可证伪的——经济下滑就打脸。</p>
+        <p>但如果他说"我代表人民""我代表历史方向""我代表神意"，这个说法就不可证伪了，因为<strong>判据由被判者提供</strong>：</p>
+        <blockquote>我代表人民。 怎么知道你代表人民？ 因为我掌握马克思主义。 马克思主义说了什么？ 我确定的路线。</blockquote>
+        <p>这是一个自我认证循环。它不依赖绩效，因此绩效失败不会自动动摇合法性。</p>
+        <p>由此可以推出一个可观察的规律，我称之为<strong>招牌的通货膨胀</strong>：</p>
+        <blockquote><strong>招牌喊得越响、越频繁、越绝对，往往说明名义主权者与实际主权者的距离越大。</strong></blockquote>
+        <p>因为你需要更多的合法性投入，来弥补更少的实际交付。<strong>合法性投入与实际交付成反比。</strong></p>
+        <p>但这条同样只能作为<strong>待检验的假说</strong>。它至少有三个可操作化的代理指标：官方媒体中核心意识形态词汇的出现频率；政治学习与仪式性活动的强制投入量；对偏离官方表述的惩罚力度。</p>
+        <p>同时存在一个同样强的<strong>竞争性假说</strong>：宣传强度追踪的可能是<strong>感知到的威胁</strong>，而不是交付缺口。高绩效且高强度宣传的政权存在，低宣传且低交付的失败国家也存在。要区分二者，需要测量"宣传强度上升"与"实际交付下降"在时间上是否同步。这一步没有做，所以只能算假说。</p>
+        <p>---</p>
+        <h2 id="s33">十二、不要把"统治逻辑"简单等同于"背叛理想"</h2>
+        <p>如果我们说"共产党一掌权就背叛马克思"，这个结论虽然听起来尖锐，但其实并没有解释什么。因为它没有回答：<strong>为什么背叛几乎如此容易发生？</strong></p>
+        <p>如果我们改成：</p>
+        <blockquote><strong>一个革命组织一旦成为国家权力的承担者，它就进入了一套过去作为反对者时并不需要面对的激励结构。</strong></blockquote>
+        <p>事情立刻清楚了。</p>
+        <p>作为反对者，它可以把权力当作问题；作为统治者，它必须把权力当作资源。</p>
+        <p>作为反对者，它强调竞争；作为统治者，它天然会警惕竞争。</p>
+        <p>作为反对者，它要求开放；作为统治者，它必须考虑开放会不会产生挑战者。</p>
+        <p>作为反对者，它希望人们质疑权威；作为统治者，它又必须考虑：如果人们真的开始持续、公开、组织化地质疑权威怎么办？</p>
+        <p>于是，一个极其讽刺的悖论产生了：</p>
+        <blockquote><strong>一个组织曾经因为要求人们不要盲从而获得力量；当它成为统治者以后，却可能发现，自己最害怕的正是人们不再盲从。</strong></blockquote>
+        <p>这不是某一种意识形态独有的问题。它是权力结构的问题。</p>
+        <p>这不是给谁开脱。恰恰相反。</p>
+        <p>如果问题出在人品，那么换一批好人就好了——这反倒是个让人安心的结论。可如果问题出在位置，那么换谁坐上去都一样。<strong>把"背叛"改写成"结构"，不是替掌权者减轻责任，是取消了我们最容易抓住的那根稻草：以为只要找对人，事情就会好。</strong></p>
+        <p>这才是真正让人不舒服的地方。</p>
+        <p>---</p>
+        <h2 id="s34">十三、"谁能威胁统治"往往比"谁最需要帮助"更能决定资源流向</h2>
+        <p>这是整套理论中，我认为最值得记住的一句话。</p>
+        <p>现实中的资源分配，并不总是按照"谁最贫困 → 谁得到最多"，也不总是按照"谁贡献最大 → 谁得到最多"。</p>
+        <p>在政治体系中，还存在第三条线：</p>
+        <blockquote><strong>谁对统治者的政治生存最重要？</strong></blockquote>
+        <p>于是资源分配就可能出现一种奇特结构：一些普通人非常贫困，却没有组织能力；另一些人已经非常富裕，但拥有强大的政治关系；一些人根本不掌握国家资源，另一些人却可以决定资源如何分配。</p>
+        <p>当第二类人的政治权重远远高于第一类人时，资源就会出现系统性的倾斜。</p>
+        <p>这时候，我们看到的"特权""寻租""裙带关系""权贵资本"，就不再只是一些人的贪婪。它们可能是：<strong>政治联盟的制度化结果。</strong></p>
+        <p>资本一旦进入统治联盟，就不再只是资本；官员一旦掌握资源配置权，也不只是一个领取工资的人；军队一旦成为统治的重要支柱，也就不仅仅是一个国家机构。它们都可能逐渐变成：<strong>统治结构中的利益节点。</strong></p>
+        <p>因此，与其问"为什么权贵总能得到更多"，不如问：</p>
+        <blockquote><strong>"一个政治系统究竟把哪些人纳入了决定统治者生存的核心联盟？"</strong></blockquote>
+        <p>这个问题比"谁更坏"重要得多。</p>
+        <p>---</p>
+        <h2 id="s35">十四、"人民"这个词本身并不能证明人民拥有权力</h2>
+        <p>这也是政治语言里一个非常容易令人误判的地方。</p>
+        <p>一个制度可以不断地说：人民、工人、劳动者、社会主义、公平、共同富裕、人民民主。</p>
+        <p>但这些词语本身并不能告诉我们：<strong>谁真正可以撤换掌权者？</strong>谁可以否决权力？谁能够挑战权力？谁能够在法律上要求国家解释自己的行为？谁拥有独立组织的能力？谁能够把权利变成可执行的权利？谁能够让一个不受欢迎的统治者和平离开？</p>
+        <p>这些问题，比旗帜上的词汇更接近政治制度的真实结构。</p>
+        <p>因为一个制度真正的本质，往往不是"它声称把权力交给谁"，而是：</p>
+        <blockquote><strong>"谁能够在必要的时候把权力从谁手里拿回来？"</strong></blockquote>
+        <h2 id="s36">一个必须补上的修正：可撤换性是向量，不是标量</h2>
+        <p>这也是为什么"可撤换性"如此重要。但这里有一个容易犯的错误，值得单独说明。</p>
+        <p>人们通常把可撤换性理解成一个<strong>标量</strong>：一个统治者有多大的可能被换掉？多大？</p>
+        <p>但真正决定政治后果的不是这个，而是：</p>
+        <blockquote><strong>不是"会不会被换掉"，而是"被谁换掉"。</strong></blockquote>
+        <p>1964 年，苏共中央主席团以十余名核心成员开会的方式决定撤换赫鲁晓夫，再由中央全会追认。如果"不可撤换"是苏共的病症，那么一个能如此干净地换掉自己最高领导人的组织，怎么会是"不可撤换"的？</p>
+        <p>答案是：<strong>它可撤换，但不是被社会撤换。</strong></p>
+        <p>| | 胜利联盟 W 小 | 胜利联盟 W 大 | |---|---|---| | <strong>高可撤换性</strong> | <strong>宫廷政治</strong>：领导人频繁被换，但社会被忽视 | 民主回应性 | | <strong>低可撤换性</strong> | 稳固的寡头独裁 | 罕见；多数"长期执政"实为 W 中等、S 大的中间组合 |</p>
+        <p>这里必须严格区分两个概念：<strong>联盟指的是胜利联盟 W（真正能撤换他的人），不是选择人团 S（名义上有份的人）。</strong>支配型政党——日本自民党 1955—1993、墨西哥革命制度党、新加坡人民行动党——都属于 W 中等而 S 大的中间组合；它们长期执政却最终失去权力，恰恰说明"大 S + 小 W"不是稳定解。左上格才是真正要看的那一格。</p>
+        <blockquote><strong>宫廷政变的频繁，恰恰是社会不可撤换的症状，而不是它的反证。</strong></blockquote>
+        <p>所以正确的公式是：</p>
+        <p>需要说明：这两个变量并不独立——可撤换性部分内生于联盟规模（联盟越小，撤换越容易在内部完成）。所以这里不给出乘积形式的"公式"，那是伪精确。准确的表述是：</p>
+        <blockquote><strong>联盟规模决定"谁能撤换他"，可撤换性决定"他是否真的会被撤换"；前者决定方向，后者决定强度。</strong></blockquote>
+        <p>单独的可撤换性什么也不保证。它只保证领导人会紧张，<strong>不保证他紧张的是谁</strong>。</p>
+        <p>这也解释了第三节那个"忠诚比"推论的内在机制：<strong>扩大名义参与之所以巩固独裁，正是因为它增大了分母、稀释了真实的撤换力量，却让"可撤换"这件事看起来依然存在。</strong></p>
+        <p>---</p>
+        <h2 id="s37">十五、真正的问题不是"怎样找到永远高尚的统治者"</h2>
+        <p>这是我觉得比"领导人好不好"更重要的政治问题。</p>
+        <p>因为任何制度如果要依赖"这个人必须永远高尚"，那它实际上就把国家稳定建立在一个无法验证的私人品德上。人会变化，组织会变化，环境会变化。最重要的是：<strong>权力本身会改变激励。</strong></p>
+        <p>所以成熟的制度设计并不是假设"统治者不会追求自己的利益"。恰恰相反，它首先假设：</p>
+        <blockquote><strong>统治者会追求自己的利益。</strong></blockquote>
+        <p>然后设计制度，让这种自利行为被迫与公众利益发生某种重叠。</p>
+        <p>选举是如此，权力制衡是如此，独立司法是如此，新闻监督是如此，公开透明是如此，财产与利益申报是如此，党内竞争也是如此，地方自治也是如此。</p>
+        <p>真正的制度智慧，不是寻找圣人，而是：</p>
+        <blockquote><strong>让普通人不必依赖圣人，也能获得保护。</strong></blockquote>
+        <h2 id="s38">从这个角度看，宪法真正重要的地方也就清楚了</h2>
+        <p>一个值得追问的问题是：<strong>为什么有些国家的宪法不仅仅是政治宣言，而可以真正约束政府？</strong></p>
+        <p>现在可以得到一个更深的答案。</p>
+        <p>因为宪法的意义，并不是告诉政府"你应该是一个好政府"。如果只是这样，那么它实际上只是一份政治宣言——也就是一块<strong>招牌</strong>。</p>
+        <p>真正重要的是：<strong>当政府违背这些原则的时候，谁可以迫使政府停下来？</strong></p>
+        <p>如果一个权利只能写在纸上，却没有办法通过法院、议会、选举、独立组织等机制获得救济，那么这个权利虽然存在于文本中，却未必存在于现实的政治结构中。</p>
+        <p>同样，一个制度写着"人民是国家主人"，并不意味着人民真的拥有统治权。真正的问题仍然是：<strong>如果政府违背人民利益，人民究竟有什么现实机制，可以把政府的行为纠正过来？</strong></p>
+        <p>这就是"宣示"和"约束"的区别，也是"权力属于谁"和"谁能够限制权力"之间的区别。</p>
+        <p>---</p>
+        <h2 id="s39">十六、民主国家也一样——只是账单得念出声</h2>
+        <p>机制是普遍的。但抵抗机制的制度不是普遍的。</p>
+        <p>民主国家同样有账单。农业补贴、行业配额、军工复合体的选区布局，都是同一套算术——分散的多数在集体行动上输给集中的少数，不必枚举。区别只在一个动作：<strong>它得把账单念给选民听，还得在末尾补一句"这是你们选的"。</strong></p>
+        <p>真正的差别有三条，而且都在这个框架内部。</p>
+        <p><strong>其一，联盟规模。</strong>联盟越大，就越接近"涵盖利益"——它的利益与社会繁荣重合度更高，因而有动机克制掠夺、提供公共品。这不是善良，是算术。</p>
+        <p><strong>其二，谁在撤换他。</strong>这是决定性的一条。在联盟足够大的体制里，<strong>撤换统治者的那群人，恰恰就是招牌上写着的那群人</strong>。账单于是被迫向招牌靠拢。用森的话说：民主不是让统治者变好，而是<strong>把饥荒的惩罚传递给统治集团</strong>。</p>
+        <p><strong>其三，信息通道。</strong>森说"出版自由和活跃的反对派是最好的早期警告系统"。这不是道德赞美，是功能描述：<strong>账单可以被看见，才会被约束。</strong></p>
+        <p>所以结论不是"都一样"，而是：</p>
+        <blockquote><strong>压力是普遍的；抵抗压力的制度不是普遍的。这正是制度值得争的原因。</strong></blockquote>
+        <p>---</p>
+        <h2 id="s40">十七、所以最值得警惕的，不是"坏人掌权"</h2>
+        <p>我们很容易把政治理解成人性的故事：好人掌权，就会有好的制度；坏人掌权，就会有坏的制度。</p>
+        <p>但政治制度真正残酷的地方在于：<strong>它可以把一个人的善恶，转化成完全不同的结果。</strong></p>
+        <p>甚至一个人本人并不邪恶，也可能因为制度激励而开始：优先维护组织稳定，优先保护核心联盟，优先防止竞争者出现，优先控制不确定性，优先保障权力体系的连续性。</p>
+        <p>最终，他可能做出了与最初理想完全不同的选择。不是因为他突然不知道理想是什么，而是因为：<strong>理想开始与权力生存发生冲突。</strong></p>
+        <p>如果一个制度允许这种冲突没有代价，那么理想就很容易后退。反过来，如果一个制度能够让权力一旦违背规则就产生真实成本，那么统治者即便很有野心，也必须不断考虑规则。</p>
+        <p>所以真正成熟的问题，从来不是"怎样培养永远不变质的人"，而应该是：</p>
+        <blockquote><strong>"怎样设计一种制度，让掌权者即便为了自己的生存，也必须在相当程度上尊重普通人的权利？"</strong></blockquote>
+        <h2 id="s41">《独裁者手册》真正值得我们学习的地方</h2>
+        <p>它最有价值的地方，并不是教我们识别"独裁者都是坏人"，而是告诉我们：</p>
+        <blockquote><strong>先把道德判断拿开，看权力是如何计算的。</strong></blockquote>
+        <p>一个独裁者为什么给某些人钱？不是因为他特别喜欢这些人，而是因为这些人能帮他掌权。</p>
+        <p>为什么减少某些公共福利？因为这些人的政治权重可能没有那么高。</p>
+        <p>为什么重视军队？因为军队能够改变政权的命运。</p>
+        <p>为什么惧怕独立组织？因为独立组织可能创造新的协调能力。</p>
+        <p>为什么担心"大家都知道大家都知道"？因为分散的不满一旦变成共同知识，就可能突然获得组织能力。</p>
+        <p>你会发现，一旦站在这个角度看，很多看起来杂乱无章的政治现象，会突然变得非常有秩序。</p>
+        <p><strong>感觉负责启动，测量负责定位。</strong>政治也是一样。情绪可以告诉我们哪里出了问题，但只有机制才能告诉我们：<strong>为什么问题会反复出现。</strong></p>
+        <p>---</p>
+        <h2 id="s42">十八、这篇文章切不动什么</h2>
+        <p>恰恰因为工具够锋利，更该说清它切不动什么。</p>
+        <p>它解释的是<strong>压力的方向</strong>，不是结果本身。它不解释联盟最初怎么形成——那要交给革命前的阶级结构与国家机器的旧形状；不解释为什么同样小的联盟，苏联走向恐怖而匈牙利走向"古拉什共产主义"、古巴却维持了高水平的医疗与教育；也不解释一个想供给却供给不了的政权，和一个根本不想供给的政权，在结果上如何区分。意识形态有时确实不只是掩护，国家能力也不完全听命于联盟规模。</p>
+        <p>选择者理论本身也有它的批评者：W/S 怎么测量、它的预测能不能和"权力集中度""资源诅咒""威胁感知"这些替代解释分开，学界并没有共识。而这篇文章没有做过一次真正的测量。</p>
+        <p><strong>它开出的欠条，比它还的债多。</strong></p>
+        <p>所以：</p>
+        <blockquote><strong>这是一个关于"资源流向"的局部理论，不是关于"政权行为"的总体理论。</strong></blockquote>
+        <p>相同压力下会出现不同结果，而那些不同，恰恰由这篇文章排除掉的东西决定。诚实地说出来，比假装没看见好；但欠条总归是欠条。</p>
+        <p>---</p>
+        <h2 id="s43">结语：账单从不问招牌</h2>
+        <p>革命者可能真诚，理想可能真诚，一个政党最初的承诺也可能真诚。</p>
+        <p>但一旦组织进入权力位置，它就会面对一个过去没有面对的问题：<strong>如何继续存在。</strong></p>
+        <p>于是"改变世界"慢慢和"保存自己"缠在一起。当保存自己成了最高目标，昨天的理想可能被重新解释，昨天的敌人可能成为今天的盟友，昨天反对的权力技术可能成为今天维护秩序的工具。</p>
+        <p>这不是因为历史上所有革命者都是骗子。恰恰相反——</p>
+        <blockquote><strong>真正可怕的地方在于，一个人即使曾经真诚，也可能在一套新的激励结构中，做出与自己最初信念完全相反的选择。</strong></blockquote>
+        <p>所以判断一个政权，不要从它的招牌开始，从它的账单开始。我给过一个可操作的法子，叫<strong>紧缩测试</strong>：</p>
+        <blockquote><strong>不要看它说什么，也不要看繁荣时期谁得了好处；要看资源最紧张的时刻，它先保护谁、先牺牲谁。</strong></blockquote>
+        <p>资源充足时人人都能分到一点，账单不显影；只有必须取舍时，真实的次序才露出来。这个法子在数据封闭的地方只能给出<strong>次序</strong>，给不出<strong>规模</strong>——它依赖逃出来的人、卫星拍到的夜间灯光、以及少数没被拦下的报道。这些证据各有各的偏向，用的时候得记着。</p>
+        <h2 id="s44">这篇文章站在哪一边</h2>
+        <p>到这里该把话说白了。</p>
+        <p>前面十几节把道德判断拿开，看起来像是不肯站队。其实不是。把"背叛"改写成"结构"，不是为了替谁开脱，而是为了指出一件更冷的事：<strong>如果问题出在位置，那么换谁坐上去都一样。</strong>这比"坏人掌权"更让人绝望，也更不容许我们躲在一句"他们变坏了"后面，什么都不做。</p>
+        <p>这篇文章站在那个说<strong>"我想自己组织起来"</strong>的人一边。</p>
+        <p>不是因为他一定正确，而是因为整套逻辑里，他是唯一一个从来没被算进账单、却始终被写进招牌的人。人民人数最多，却最无法自己组织起来；人民拥有一切权力，却只能通过别人来拥有它。这个倒置，是所有招牌共同遮住的东西。</p>
+        <h2 id="s45">一个没有答案的问题</h2>
+        <p>最后一句本来想写："账单从不问招牌，但制度可以让它们对齐。"</p>
+        <p>可这篇文章刚用十几节证明了：在小联盟的均衡里，在位者建立大联盟规则的动机是<strong>负的</strong>——扩大联盟等于稀释自己的收买效率，等于提高自己被换掉的风险。那么，<strong>谁有激励去建立那个"对齐"的制度？</strong></p>
+        <p>文献里有三条路径：革命威胁下的承诺（Acemoglu 与 Robinson）、从限入秩序走向开放准入秩序（North、Wallis 与 Weingast）、以及最锋利的一条——民主的本质是一种可置信的承诺装置，各方接受"结果不确定"，因为谁也不能保证自己下次一定赢（Przeworski）。列出这些不是回答。</p>
+        <p>零件其实都在手上：革命威胁、共同知识、以及那个谁也不肯先认输的僵局。把它们装起来是另一篇文章的事。这里只说一句不带文献的话：</p>
+        <blockquote><strong>所有让账单向招牌靠拢的时刻，都不是统治者忽然良心发现，而是有人让他相信：不这么做，他会下台。</strong></blockquote>
+        <p>所以"制度可以让它们对齐"，说到底不是一句关于制度的话，是一句关于人的话。</p>
+        <p>一个真正成熟的社会，不该问"我们能不能找到一个永远不会变质的统治者"，而该问：<strong>即使统治者改变了，我们还能不能正常运转？</strong></p>
+        <p>因为真正可靠的制度，不建立在对人的幻想之上，而建立在对人的清醒认识之上——</p>
+        <p><strong>也建立在不肯只被代表的人身上。</strong></p>
+        <p>---</p>
+        <h2 id="s46">附：文献、批评，与一张欠条</h2>
+        <h2 id="s47">主要来源</h2>
+        <ul>
+        <li><strong>选择者理论／胜利联盟</strong>：Bueno de Mesquita、Smith 等，《政治生存的逻辑》及通俗版《独裁者手册》。核心概念：选择人团 S、胜利联盟 W、忠诚比 W/S、私人物品与公共品的替代关系。</li>
+        <li><strong>集体行动与分利联盟</strong>：Olson，《集体行动的逻辑》（副产品理论、选择性激励、涵盖性利益）、《国家的兴衰》（分利联盟与制度僵化）、《权力与繁荣》（流寇—坐寇）。</li>
+        <li><strong>饥荒与权利</strong>：Sen 与 Drèze，《贫困与饥荒》《饥饿与公共行为》（entitlement failure、饥荒与民主、被避免的饥荒）。</li>
+        <li><strong>寡头统治铁律</strong>：Michels，《政党论》（1911）。须注意作者 1920 年代转向法西斯主义的轨迹——这既加重了他的证词，也让"铁律"带上个人幻灭的投射。</li>
+        <li><strong>反对党与政府党</strong>：Panebianco，《政党：组织与权力》（主导联盟、激励的替换）。</li>
+        <li><strong>苏联研究</strong>：Djilas，《新阶级》（须注明其冷战出版背景）；nomenklatura 研究。</li>
+        <li><strong>朝鲜研究</strong>：出身成分（songbun）制度多基于韩国学界与脱北者证词，本文只取制度存在与结构。</li>
+        <li><strong>南非研究</strong>：国家俘获争论与宗多委员会报告，相关事实存在政治争议。</li>
+        </ul>
+        <h2 id="s48">相邻文献（正文为顾及可读性未展开）</h2>
+        <ul>
+        <li><strong>Wintrobe</strong>，《The Political Economy of Dictatorship》：忠诚与压制的替代模型，是"腐败作为把柄／忠诚工具"这一论证的学术源头之一。</li>
+        <li><strong>Svolik</strong>，《The Politics of Authoritarian Rule》：威权体制内的政变风险与权力分享，对应第七、八、十四节。</li>
+        <li><strong>Magaloni</strong>，《Voting for Autocracy》：支配型政党（PRI、自民党）的选举逻辑，对应第十四节表格的中间组合。</li>
+        <li><strong>Gerschewski</strong>：威权稳定的三支柱（合法化—压制—收买），是"招牌掩护账单"最直接的竞争框架。</li>
+        <li><strong>Przeworski</strong> 的 alternation 标准：与"被谁撤换"的判据接近，应视为同一问题而非另起炉灶。</li>
+        </ul>
+        <h2 id="s49">批评与替代解释</h2>
+        <ul>
+        <li>Gallagher 等对选择者理论在威权政体中适用性的批评：W/S 的操作化存在争议，其预测难以与替代假说区分。</li>
+        <li>历史制度主义（Moore、Skocpol）：革命后果的路径依赖。</li>
+        <li>国家能力研究（Fukuyama；Besley 与 Persson）：公共品供给不完全由联盟规模决定，还取决于税收能力与官僚专业化。</li>
+        <li>民主化理论（Acemoglu 与 Robinson；North、Wallis 与 Weingast；Przeworski）：回应结语提出的"谁来建立对齐的制度"。</li>
+        </ul>
+        <h2 id="s50">一张欠条</h2>
+        <p>正文中所有标为"待检验假说"的地方——招牌通货膨胀与实际交付的反比、财源变量对古巴与 1978 年后中国的区分力、紧缩测试的次序产出、W/S 与竞争假说的正面对决——<strong>一个都还没有被执行</strong>。这篇文章把欠条开得清清楚楚，但债总要还，那是下一篇的事。</p>
+        <h2 id="s51">与作者此前文章的关系</h2>
+        <ul>
+        <li>《以人民的名义》：代表为什么会吞掉主体。</li>
+        <li>《在野的马克思》：什么机制能迫使代表重新面对主体。</li>
+        <li>《被谁撤换》：可撤换性是向量不是标量。</li>
+        <li>本文：为什么这个压力普遍存在，与招牌无关；招牌如何掩护账单；以及这篇文章站在哪一边。</li>
+        </ul>
+      </article>
+    </div>
+  </main>
+  <footer class="footer" data-od-id="footer">
+    <div class="footer-content">
+      <div class="rss-feed">
+        <h3>想持续看到更新？</h3>
+        <a class="rss-btn" href="https://ausvaldoo.github.io/feed.xml"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3.5a17 17 0 0 1 16 16M4.5 10a10 10 0 0 1 9.5 9.5M5 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>通过 RSS 订阅</a>
+        <p class="social-label">Elsewhere · 在别处</p>
+        <div class="social">
+          <a href="https://github.com/Ausvaldoo" rel="me" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.zhihu.com/people/Ausvaldoo" rel="me" aria-label="知乎" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 6.3h-3.1V4.2H8.2v2.1H5.1c-.9 0-1.6.7-1.6 1.6v9.5c0 .9.7 1.6 1.6 1.6h13.8c.9 0 1.6-.7 1.6-1.6V7.9c0-.9-.7-1.6-1.6-1.6zM10 16.4H6.9v-1.4H10v1.4zm0-3H6.9v-1.4H10v1.4zm0-3H6.9V9h3.1v1.4zm3.6 5.9h-1.8l-1.6-1.6.9-.9 1.9 1.9h.6v.6zm2-3.1h-4.8v-1.4h4.8v1.4zm0-3h-4.8V9h4.8v1.3z"/></svg></a>
+          <a href="https://www.douyin.com/" rel="me" aria-label="抖音" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 2h-3v12.5a2.5 2.5 0 1 1-2.5-2.5c.3 0 .6.1.9.2V9.1a5.5 5.5 0 1 0 4.6 5.4V8.2a6.4 6.4 0 0 0 3.5 1V6.2A3.6 3.6 0 0 1 16.5 2z"/></svg></a>
+          <a href="https://www.bilibili.com/" rel="me" aria-label="哔哩哔哩" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.3a1.8 1.8 0 0 0-1.3.6 11 11 0 0 0-10 0 1.8 1.8 0 1 0-3.5.5v8.9a1.8 1.8 0 0 0 1.8 1.8h1.4a1.8 1.8 0 0 0 1.3-.5l1.2-1.2h7.8l1.2 1.2a1.8 1.8 0 0 0 1.3.5h1.4a1.8 1.8 0 0 0 1.8-1.8V8.8a1.8 1.8 0 0 0-1.8-.5zM9.5 14.3a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3zm7 0a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3z"/></svg></a>
+          <a href="https://www.xiaohongshu.com/" rel="me" aria-label="小红书" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2.5 3.5v9h2.2v-4.6l2 4.6h1.6l2-4.6v4.6h2.2v-9h-2.5l-1.9 4.4-1.9-4.4H6.5zm11.8 0v2.1h1.9v-2.1h-1.9z"/></svg></a>
+        </div>
+        <span class="copyright">© 2026 牧神的花园</span>
+        <span class="colophon">不过是温柔的疯狂 — 兰波</span>
+      </div>
+      <ul class="sitemap">
+        <li><a class="ul-link" href="../index.html?skip=1#essays"><span>Essays</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#notes"><span>Notes</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#patterns"><span>Patterns</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#smidgeons"><span>Smidgeons</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#library"><span>Library</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#antilibrary"><span>Antilibrary</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#now"><span>Now</span></a></li>
+        <li><a class="ul-link" href="garden.html"><span>Garden</span></a></li>
+        <li><a class="ul-link" href="../about.html"><span>About</span></a></li>
+        <li><a class="ul-link" href="https://ausvaldoo.github.io/posts/"><span>归档</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1"><span>回到花园</span></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../article.js"></script>
+  <script src="../nav.js"></script>
+</body>
+</html>

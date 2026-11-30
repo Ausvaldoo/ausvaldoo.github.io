@@ -1,0 +1,36 @@
+/* ============================================================
+   页脚 · 照搬 Maggie Appleton 的 Footer 结构
+   ─────────────────────────────────────────────────────────
+   两栏：左 RSS 订阅 + 社交图标 + 版权 + 题句；右全站 sitemap。
+   sitemap 链接复用 nav.css 的 .ul-link 变形下划线。
+   ============================================================ */
+
+.footer { padding: clamp(56px, 8vw, 96px) 0; border-top: 1px solid var(--border); margin-top: clamp(72px, 10vw, 130px); z-index: -1; }
+.footer-content { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; max-width: 1320px; margin: 0 auto; padding-inline: var(--pad); }
+
+/* 左栏 */
+.footer .rss h3 { font-family: var(--font-serif); font-size: var(--fs-lead); font-weight: 400; margin-bottom: 14px; }
+.footer .rss-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; background: none; border: 1px solid var(--border); border-radius: 999px; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; transition: color .3s, border-color .3s, box-shadow .3s; }
+.footer .rss-btn:hover { color: var(--accent-text); border-color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+/* 社交图标：统一 26px、currentColor、hover 变强调色（照 Maggie 的 social-media-icons） */
+.footer .social-label { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 12px; }
+.footer .social { display: flex; align-items: center; gap: 16px; margin: 14px 0 18px; flex-wrap: wrap; }
+.footer .social a { display: grid; place-items: center; width: 30px; height: 30px; color: var(--ink-faint); transition: color .3s ease, transform .3s cubic-bezier(.34,1.36,.64,1); }
+.footer .social a svg { width: 24px; height: 24px; fill: currentColor; }
+.footer .social a:hover { color: var(--accent-text); transform: translateY(-2px); }
+.footer .social a.pending { opacity: .45; }
+.footer .social a.pending::after { content: ''; position: absolute; }
+.footer .copyright, .footer .colophon { font-family: var(--font-ui); font-size: var(--fs-label); color: var(--ink-faint); display: block; margin-top: 8px; }
+.footer .colophon { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-body); color: var(--ink-soft); margin-top: 14px; }
+
+/* 右栏 sitemap：两列网格 */
+.footer .sitemap { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; padding: 0; margin: 0; }
+.footer .sitemap li .ul-link span { font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); display: block; }
+.footer .sitemap .ul-link:hover span { color: var(--accent-text); }
+
+@media (max-width: 768px) {
+  .footer-content { grid-template-columns: 1fr; gap: 36px; }
+}
+@media (max-width: 480px) {
+  .footer .sitemap { grid-template-columns: 1fr; }
+}

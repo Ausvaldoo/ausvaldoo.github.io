@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>一个普通人能做什么——当一座城市说“不许拥有”，你的“不”能走多远 · 牧神的花园</title>
+  <link rel="stylesheet" href="../palettes.css" />
+  <link rel="stylesheet" href="../nav.css" />
+  <link rel="stylesheet" href="../footer.css" />
+  <style>
+    /* 架构照抄 Maggie 文章页：窄栏 + 目录 + 引文展台 + 边注 + 图片位。
+       保留用户资产：系列导航 / 断言块 / 等宽元信息 / rust 强调。
+       顺滑滚动 = vendored Lenis；神奇移动 = 原生 View Transitions。 */
+    :root {
+      /* A 方案：Maggie 原站真实令牌（src/global.css 实测） */
+      --bg: #f6f5f1; --surface: #fcfbf7; --surface-warm: #e6e3e1;
+      --ink: #353534; --ink-soft: #4a4a46; --ink-faint: #73706d;
+      --accent: #960462; --accent-2: #04a5bb; --accent-text: #960462; --accent-soft: #f4dced; --border: #e3e3e0;
+      /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
+      --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --fs-micro: 11px; --fs-label: 12px; --fs-small: 14px; --fs-body: 17px;
+      --fs-lead: 20px; --fs-h3: 24px; --fs-h2: 30px; --fs-title: clamp(32px, 4.4vw, 52px);
+      --pad: clamp(24px, 6vw, 80px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.8; }
+    a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+    a:hover { color: var(--accent-text); text-decoration-color: var(--accent-text); }
+    :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding-inline: var(--pad); }
+    .mono { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); letter-spacing: 0.02em; }
+
+    .progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent-2); z-index: 60; }
+
+    /* 顶栏样式见 nav.css */
+    .brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--surface); flex: none; }
+
+    /* 系列条：保留用户资产 */
+    .series-strip { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .series-strip .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px; }
+    .series-strip .name { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .series-strip .idx { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); }
+    .series-strip .all { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-decoration: none; }
+
+    /* 文章头 */
+    .article-head { padding: clamp(48px, 7vw, 92px) 0 36px; }
+    .article-head h1 { font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.18; letter-spacing: -0.02em; font-weight: 600; max-width: 22ch; view-transition-name: site-title; }
+    .article-head .sub { margin-top: 18px; font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); color: var(--ink-soft); line-height: 1.5; }
+    .article-head .meta { margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); }
+
+    /* 三列布局：左目录 / 中正文 / 右边注预留 */
+    .reading { display: grid; grid-template-columns: 200px minmax(0, 660px) 200px; gap: 40px; padding-top: 40px; border-top: 1px solid var(--border); justify-content: center; }
+    .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 60px); overflow: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-faint); margin-bottom: 14px; }
+    .toc a { display: block; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; padding: 5px 0; line-height: 1.5; }
+    .toc a:hover { color: var(--accent-text); }
+    .toc a.active { color: var(--accent-2); font-weight: 600; }
+
+    .prose { font-size: var(--fs-body); line-height: 1.8; }
+    .prose p { margin-bottom: 22px; }
+    .prose h2 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; margin: 56px 0 20px; line-height: 1.3; }
+    .prose h3 { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; margin: 36px 0 16px; }
+    .prose strong { font-weight: 700; }
+    .prose a { color: var(--accent-text); text-decoration-color: var(--accent-soft); }
+
+    /* 引文展台：照抄 Maggie 的"证据卡片"（引文 + 出处 + 年份） */
+    .exhibit { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 6px; padding: 22px 24px; margin: 32px 0; }
+    .exhibit .label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    .exhibit blockquote { font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink); }
+    .exhibit .cite { margin-top: 14px; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); line-height: 1.6; }
+
+    /* 断言块：保留用户签名式排版 */
+    .claim { font-family: var(--font-display); font-size: var(--fs-lead); line-height: 1.55; border-left: 2px solid var(--accent); background: transparent; padding: 2px 0 2px 20px; margin: 30px 0; color: var(--ink); }
+    .claim strong { font-weight: 400; color: var(--ink); }
+
+    /* 图片位：Maggie 的证据图预留 */
+    .figure { margin: 34px 0; }
+    .figure .ph { aspect-ratio: 16/9; background: var(--surface-warm); border: 1px dashed var(--border); border-radius: 6px; display: grid; place-items: center; font-family: var(--font-display); font-size: 40px; color: var(--accent-soft); }
+    .figure figcaption { margin-top: 10px; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-align: center; }
+
+    /* 边注：右侧栏 */
+    .margin-note { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; padding-left: 14px; border-left: 1px solid var(--border); }
+    .margin-note .mn-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 6px; }
+
+    .prose ol, .prose ul { margin-bottom: 22px; padding-left: 24px; }
+    .prose li { margin-bottom: 8px; }
+
+    .assumed { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 18px 22px; margin: 0 0 36px; }
+    .assumed .a-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; }
+    .assumed p { margin-top: 8px; font-size: var(--fs-small); color: var(--ink-soft); }
+
+    /* 文末尾注 + 系列上下篇（保留用户资产） */
+    .endnotes { margin-top: 56px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .endnotes .en-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-bottom: 12px; }
+    .endnotes ol { padding-left: 22px; font-size: var(--fs-small); color: var(--ink-soft); }
+    .pager { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .pager .pg-dir { display: block; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); margin-bottom: 6px; }
+    .pager .pg-title { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .pager .next { text-align: right; }
+    .postscript { margin-top: 48px; font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }
+
+    /* 页脚样式见 footer.css */
+
+    ::view-transition-group(site-title) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+
+    @media (max-width: 1100px) {
+      .reading { grid-template-columns: 170px minmax(0, 660px); }
+      .margin-col { display: none; }
+    }
+    @media (max-width: 760px) {
+      .reading { grid-template-columns: 1fr; }
+      .toc { position: static; max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+      .toc a { display: inline-block; margin-right: 12px; }
+      .pager { grid-template-columns: 1fr; gap: 16px; }
+      .pager .next { text-align: left; }
+      .pal-switcher { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    /* 配色预览切换器（原型评审用） */
+    .pal-switcher { position: fixed; right: 16px; bottom: 16px; z-index: 90; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.12); max-width: 320px; }
+    .pal-switcher .ps-title { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); letter-spacing: 0.06em; margin-bottom: 8px; }
+    .pal-switcher .ps-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pal-switcher button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; position: relative; }
+    .pal-switcher button[aria-pressed="true"] { border-color: var(--ink); transform: scale(1.15); }
+    .pal-switcher button span { position: absolute; inset: 2px; border-radius: 50%; }
+    .pal-switcher .ps-note { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); margin-top: 8px; }
+  
+    .prose strong { font-weight: 400; color: var(--ink); border-bottom: 1px solid var(--accent-soft); padding-bottom: 1px; }
+  </style>
+</head>
+<body data-od-id="page-article">
+  <header class="nav" data-od-id="nav">
+    <div class="wrap">
+      <a class="brand" href="../index.html?skip=1" data-od-id="brand"><img class="brand-logo" src="../assets/mouse-logo.jpg" alt="小老鼠 logo" />牧神的花园</a>
+      <div class="right" data-od-id="main-nav">
+        <div class="popover">
+                    <a class="garden-link" href="garden.html">The Garden</a>
+          <button class="popover-button" aria-expanded="false" aria-controls="garden-menu" aria-label="展开花园目录"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="megamenu hidden" id="garden-menu" role="list">
+            <div class="mega-grid">
+              <a class="mega-item" href="../index.html?skip=1#essays" role="listitem"><span class="mega-icon">✎</span><div><p class="mega-title">Essays · 长文</p><p class="mega-desc">有主张的长篇叙事写作</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#notes" role="listitem"><span class="mega-icon">◌</span><div><p class="mega-title">Notes · 笔记</p><p class="mega-desc">还没完全想清楚的东西</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#patterns" role="listitem"><span class="mega-icon">◇</span><div><p class="mega-title">Patterns · 模式</p><p class="mega-desc">反复出现的思考骨架</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#smidgeons" role="listitem"><span class="mega-icon">⁘</span><div><p class="mega-title">Smidgeons · 碎片</p><p class="mega-desc">有趣的链接、论文与小念头</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#library" role="listitem"><span class="mega-icon">▤</span><div><p class="mega-title">Library · 书库</p><p class="mega-desc">读过并推荐的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#antilibrary" role="listitem"><span class="mega-icon">◫</span><div><p class="mega-title">Antilibrary · 想读</p><p class="mega-desc">想读、或假装读过的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#now" role="listitem"><span class="mega-icon">↗</span><div><p class="mega-title">Now · 近况</p><p class="mega-desc">此刻正在做的事</p></div></a>
+            </div>
+          </div>
+        </div>
+        <a class="ul-link random-link" href="../article.html" data-random><span>随机读一篇</span></a>
+        <a class="ul-link" href="../about.html"><span>About</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="切换菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="menu-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" data-od-id="mobile-menu">
+      <a href="../index.html?skip=1#essays">Essays</a><a href="../index.html?skip=1#notes">Notes</a><a href="../index.html?skip=1#patterns">Patterns</a><a href="../index.html?skip=1#smidgeons">Smidgeons</a><a href="../index.html?skip=1#library">Library</a><a href="../index.html?skip=1#antilibrary">Antilibrary</a><a href="../index.html?skip=1#now">Now</a><a href="../article.html" class="random-link" data-random>随机读一篇</a>
+    </div>
+  </header>
+  <div class="series-strip" data-od-id="series-strip"><div class="wrap"><span class="name">单向生效</span><span class="idx">连载</span><a class="all" href="index.html#essays">查看整个系列 →</a></div></div>
+  <main class="wrap">
+    <header class="article-head" data-od-id="article-head">
+      <h1>一个普通人能做什么——当一座城市说“不许拥有”，你的“不”能走多远</h1>
+      <p class="sub">上一篇留下四个可以测量的参数：什么级别的错误能触发纠错？触发纠错的代价多大？触发靠机制还是运气、运转是自动还是靠外力推？裁决作出之后能不能落地？ 这篇文章要做的是一件更笨的事：找一个真实的、正在发生的具体决定，用这四个参…</p>
+      <div class="meta">
+        <span>Planted 2026.09.21</span>
+        <span>Essay · 宪法与法治</span>
+      </div>
+    </header>
+    <div class="reading">
+      <aside class="toc" aria-label="本文目录" data-od-id="table-of-contents">
+        <p class="toc-title">目录 / Contents</p>
+        <a href="#s1">一、先把事实钉死</a>
+<a href="#s2">时间线</a>
+<a href="#s3">处置渠道与补贴</a>
+<a href="#s4">特殊保障通道</a>
+<a href="#s5">一个必须说明的核查结果</a>
+<a href="#s6">二、为什么选这个案例：因为它的目的是正当的</a>
+<a href="#s7">三、第一参数：这个决定在什么层级</a>
+<a href="#s8">四、第二参数：通道逐条检验</a>
+<a href="#s9">4.1 五条在“具体行政行为”层就封死的通道</a>
+<a href="#s10">还有第三重封闭：个人连申请特殊保障的入口都没有</a>
+<a href="#s11">4.2 唯一能触及法规本身的通道：备案审查</a>
+<a href="#s12">一个必须诚实标注的数据缺口</a>
+      </aside>
+      <article class="prose" data-od-id="article-body">
+        <p>上一篇留下四个可以测量的参数：<strong>什么级别的错误能触发纠错？触发纠错的代价多大？触发靠机制还是运气、运转是自动还是靠外力推？裁决作出之后能不能落地？</strong></p>
+        <p>这篇文章要做的是一件更笨的事：找一个真实的、正在发生的具体决定，用这四个参数去量一遍，把每一条可能走得通的通道逐条写下来，看看它们分别能触及什么，又在哪里停下来。</p>
+        <p>选定的案例是北京。2026年9月11日，北京市十六届人大常委会第二十六次会议修订通过《北京市无人驾驶航空器管理规定》，自2026年11月15日起实施。新规第三条有三句话：</p>
+        <blockquote>禁止在本市行政区域内实施无人驾驶航空器飞行活动。\ 禁止在本市行政区域内持有、存放无人驾驶航空器及其核心部件。\ 禁止运输、携带无人驾驶航空器及其核心部件进入本市行政区域。</blockquote>
+        <p>禁飞、禁存、禁运。这不是“限制飞行行为”，这是把管控从行为推进到了物理存在。</p>
+        <p>本文要做一件事：<strong>假设一个北京市民认为这项规定不当，他能走哪几条路，每条路能走到哪里。</strong></p>
+        <p>先把争议点摆出来，不含糊。</p>
+        <p>上位法《无人驾驶航空器飞行管理暂行条例》第十九条在划设管制空域的同时明确：“管制空域范围以外的空域为微型、轻型、小型无人驾驶航空器的适飞空域。”<strong>也就是说，中央立法预设了“存在可以合法飞的地方”，并把“实名登记+适飞空域+管制空域审批”作为一套完整的行为规制方案。</strong> 而北京新规取消了市域内任何可飞之处，并进一步禁止持有——这不仅抵触上位法对适飞空域的预设，也绕开了上位法已经选定的规制路径：<strong>从管行为，改成消灭物理存在。</strong></p>
+        <p>这不是见仁见智的价值偏好，是一个具体的、可论证的法律问题。</p>
+        <p>而本文真正要测的是下一步：<strong>有理之后会怎样。</strong> 不是“有没有理”，而是“理能不能变成改变”。</p>
+        <h2 id="s1">一、先把事实钉死</h2>
+        <p>在讨论之前，先把可核实的事实摆清楚。以下均据北京市人民政府门户网站、新华社、人民日报、央视网公开报道。</p>
+        <h2 id="s2">时间线</h2>
+        <p>时间事件2026年3月27日市十六届人大常委会第二十三次会议通过《规定》，5月1日施行2026年5月1日原《规定》施行。要求存量设备所有者在施行之日起三个月内配合公安机关完成信息核实2026年7月31日信息核实工作结束2026年9月11日市十六届人大常委会第二十六次会议修订通过，新增“全域禁存”2026年9月12日处置补贴政策开始2026年11月15日修订后《规定》施行请注意中间那两行。<strong>5月要求登记，7月31日登记结束，9月11日宣布禁存。</strong> 这个时序是本文后面要处理的一个核心问题。</p>
+        <h2 id="s3">处置渠道与补贴</h2>
+        <p>除自行携带出京外，官方提供三条渠道：</p>
+        <ul>
+        <li><strong>现场回购</strong>：2026年9月12日至10月31日完成处置的，按回购成交价的30%给予补贴，上限3000元/台；11月1日至11月14日完成处置的，按15%补贴，上限1500元/台。</li>
+        <li><strong>报废回收</strong>：9月12日至10月31日，200元/台；11月1日至11月14日，100元/台。</li>
+        <li><strong>寄递出京</strong>：9月12日至11月14日，通过邮政EMS寄递至京外地址，经核验后免寄递费。</li>
+        </ul>
+        <p>关键限定：补贴仅适用于已在公安机关完成信息核实的个人持有的设备。</p>
+        <h2 id="s4">特殊保障通道</h2>
+        <p>第六条列了三种情形：反恐维稳、抢险救灾、重大活动需要；学校、科研机构、生产企业因教学、技术研发、生产需要；农林业生产需要。经市公安机关会同有关部门安全评估后，按清单化管理予以特殊保障。</p>
+        <p><strong>注意这三条的主体——没有一条是“个人因个人使用”。</strong> 保留的是机构与特许场景。</p>
+        <h2 id="s5">一个必须说明的核查结果</h2>
+        <p>我在检索范围内未能核实到“环京300公里禁飞”这一表述。可核实的官方表述是“北京市行政区域全域为无人驾驶航空器管制空域”以及“禁止运输、携带进入本市行政区域”。本文只使用已核实的表述。</p>
+        <h2 id="s6">二、为什么选这个案例：因为它的目的是正当的</h2>
+        <p>北京的安保需求是真实的。它是首都，重大活动密集，航空枢纽密集，敏感目标密集。低空小型飞行器的风险也是真实的——全国实名登记无人机已突破328万架，“黑飞”干扰航班、闯入军事训练空域的事件近年确有发生。</p>
+        <p>所以本文刻意选了一个<strong>目的正当</strong>的决定。</p>
+        <p>理由不是为了避免争议，是为了站到更有力的位置上：挑一个明显错误的决定来批，最省力，也最没有说服力。<strong>反过来，如果一个目的正当的措施，在手段、程序与救济上都存在这些问题，那才说明问题不在某一个决定的对错，而在机制本身。</strong></p>
+        <p>直奔那个问题：<strong>当一个人认为它不当时，他的“不”能不能进入制度，进去之后能不能改变什么。</strong></p>
+        <p>而且这个案例有一个特别适合测量的结构：受影响的人极多，但每个人受损有限。</p>
+        <p>一台消费级无人机的价格，从几百元到一两万元不等。对任何单个市民而言，损失不是毁灭性的。但要组织起来，成本却极高——飞手、航拍爱好者、测绘从业者、模型爱好者，彼此分散，没有现成的组织载体。</p>
+        <p>这正好命中上一篇五问中的第二问：谁承担组织成本？ 当“受损有限”遇上“组织成本极高”，结果通常不是反抗，而是沉默的处置。</p>
+        <h2 id="s7">三、第一参数：这个决定在什么层级</h2>
+        <p>这意味着：触动它的难度，取决于它在法律体系中的位置。</p>
+        <p>《北京市无人驾驶航空器管理规定》不是某部门的一纸通知，而是<strong>由市人大常委会表决通过的地方性法规</strong>。这是关键的一点，它决定了后面所有通道的走向。</p>
+        <p>按上一篇那组参数的第一项量一遍：</p>
+        <p>什么级别的错误能触发纠错？ 对一个部门通知提出异议，和对一部地方性法规提出异议，是两个量级完全不同的事。后者要触动的不是执行行为，而是<strong>立法行为本身</strong>。</p>
+        <p>这也解释了为什么“找派出所”“打12345”在这个案例上是错位的——它们处理的是执行层级的问题，而问题出在规范层级。</p>
+        <p>于是出现一个必须先回答的前置问题：<strong>谁有权认定它是“错误”？</strong> 这就是上一篇说的第一道锁。</p>
+        <p>一部地方性法规在被有权机关改变或撤销之前，<strong>自带合法推定</strong>。它由地方国家权力机关通过，经过了立法程序。公民认为它有瑕疵，与有权机关认定它有瑕疵，是两件完全不同的事。</p>
+        <h2 id="s8">四、第二参数：通道逐条检验</h2>
+        <p>现在把可能走得通的每条路列出来，逐条看它能触及什么。这是本文的核心。</p>
+        <h2 id="s9">4.1 五条在“具体行政行为”层就封死的通道</h2>
+        <p>通道能不能走能触及什么天花板在哪12345 / 政务热线能政策咨询、反映执行层面的具体困难不审查立法本身信访能反映诉求、请求协调不撤销、不改变地方性法规向公安机关反映能个案处置、执行宽限公安机关是执行机关，无权改变法规行政复议能，但只能针对具体行政行为（如处罚决定）某一个处罚决定是否合法不能审查作为依据的法规本身行政诉讼不能——见下前三条不必多说，它们处理的是诉求表达，不是规范审查。后两条需要展开，因为这里有一个决定性的、且经常被误解的法律事实。</p>
+        <p>《行政诉讼法》第十三条规定，人民法院<strong>不受理</strong>公民、法人或者其他组织对下列事项提起的诉讼：</p>
+        <blockquote>（二）行政法规、规章或者行政机关制定、发布的具有普遍约束力的决定、命令；</blockquote>
+        <p>《行政诉讼法》第五十三条规定了“规范性文件附带审查”：公民认为行政行为所依据的规范性文件不合法，<strong>在对行政行为提起诉讼时，可以一并请求审查</strong>。但同一条紧接着限定：</p>
+        <blockquote>前款规定的规范性文件<strong>不含规章</strong>。</blockquote>
+        <p>最高人民法院在2018年的发布会上对此有过明确说明：可以请求一并审查的规范性文件限于规章以下，<strong>“规章以及规章以上的行政法规都是受《立法法》调整的，属于广义概念上的法律，是一个立法性的行为，而不是具体的行政行为”</strong>。</p>
+        <p>把这两条合起来看，结论很清楚：</p>
+        <blockquote><strong>《北京市无人驾驶航空器管理规定》是市人大常委会通过的地方性法规，位阶高于规章。因此：法院既不能直接受理针对它的诉讼，也不能在诉讼中附带审查它。</strong></blockquote>
+        <p>换句话说——在“这个规定本身是否正当”这个问题上，法院这条通道是关闭的。</p>
+        <p>这不是本文的推测，是法条的直接后果。它意味着：如果一个市民认为规定本身不当，他<strong>无法起诉这部规定本身</strong>；他只能等到自己因持有而被处罚，然后就那个处罚决定起诉——而即使起诉，法院也不能审查作为依据的法规。</p>
+        <h2 id="s10">还有第三重封闭：个人连申请特殊保障的入口都没有</h2>
+        <p>第六条规定了特殊保障，看起来留了口子。但配套的《北京市无人驾驶航空器特殊保障规定（试行）》写明了申请流程：<strong>市属各委、办、局或各区政府负责将通过审核的保障需求汇总，发函商市公安局。</strong></p>
+        <p>也就是说，申请的递交主体是机构，不是个人。<strong>一个普通市民不是“申请会被驳回”——他是根本无法生成一份可被驳回的申请。</strong></p>
+        <p>这一点看似技术，实则致命：行政复议和行政诉讼的对象是<strong>具体行政行为</strong>，而一个从未被受理的申请产生不了任何具体行政行为。<strong>不能起诉法规本身（位阶问题），不能申请特殊保障（主体问题），持有被罚后不能审查依据（第十三条）——三道门是同一把锁的三个侧面。</strong></p>
+        <p>制度对“个人使用”的价值排序，也就在这一行程序里显影：<strong>个人消费性使用，没有被列为需要被考虑的利益。</strong></p>
+        <h2 id="s11">4.2 唯一能触及法规本身的通道：备案审查</h2>
+        <p>那么，一条地方性法规的合法性，由谁来审查？答案是全国人大常委会的<strong>备案审查</strong>制度。法律依据有两处：</p>
+        <p>《立法法》第一百一十条规定：其他国家机关和社会团体、企业事业组织以及<strong>公民</strong>，认为行政法规、地方性法规同宪法或者法律相抵触的，<strong>可以向全国人民代表大会常务委员会书面提出进行审查的建议</strong>，由常务委员会工作机构进行审查；必要时，送有关的专门委员会进行审查、提出意见。</p>
+        <p>《全国人民代表大会常务委员会关于完善和加强备案审查制度的决定》进一步明确：公民依法提出审查建议的，由常务委员会工作机构进行审查；<strong>认为可能存在合宪性、合法性问题的，应当启动审查程序</strong>。</p>
+        <p>关于反馈，《立法法》第一百一十三条规定：审查机关<strong>应当按照规定要求，将审查情况向提出审查建议的公民反馈</strong>，并可以向社会公开。</p>
+        <p>提出方式也是公开的、可操作的：</p>
+        <ul>
+        <li>写信给全国人大常委会法工委；</li>
+        <li>登录中国人大网，首页左侧下方有“审查建议在线提交”入口；</li>
+        <li>通过“国家法律法规数据库”小程序的“审查建议在线提交”功能；</li>
+        <li>关注“全国人大”微信公众号，在菜单栏“参与”一栏中找到“审查建议提交”。</li>
+        </ul>
+        <p>据全国人大网公布，近十年全国人大常委会收到审查建议14000余件，其中书面寄送6000余件、网上提交8000余件。而2025年一年的备案审查工作情况显示：全年主动审查报送备案的法规、司法解释等规范性文件2309件，<strong>研究公民、组织提出的审查建议6705件</strong>。</p>
+        <p>这是本文核查到的唯一一条能够触及地方性法规本身的常规通道。 它是真实存在的制度，不是纸面条款——近年来确有多起公民提出审查建议后推动地方修改法规的实例（如人口与计划生育法规中“超生即开除”“超生即辞退”条款的清理）。</p>
+        <h2 id="s12">一个必须诚实标注的数据缺口</h2>
+        <p>上面这两个数字说明通道是活的，却回答不了最关键的问题：<strong>这6705件审查建议里，有多少件启动了审查程序，多少件最终推动了修改或废止？</strong></p>
+        <p>我检索到的公开材料<strong>没有拆出这两个比例</strong>。这不是疏忽，它恰恰是本文最后那张记录表存在的理由——</p>
+        <blockquote><strong>官方公布总量，未公布转化率；而转化率才是判断通道有效性的唯一指标。</strong> 当这个数字不可得时，唯一的补法就是当事人自己记录：我提交了，然后呢。</blockquote>
+        <h2 id="s13">4.3 其他两条</h2>
+        <p>通道能不能走能触及什么天花板向人大代表反映能形成建议、议案、质询无强制力，不必然启动程序舆论能形成公共压力非常规、不稳定，能否进入制度取决于是否被接住舆论值得单独说一句：它是真实起作用的，但它属于上一篇说的“运气性触发”——它不必然启动程序，能否改变结果取决于是否被有权机关接住。这正是第三问要处理的。</p>
+        <h2 id="s14">4.4 通道清单小结</h2>
+        <p>通道状态112345 / 信访 / 向执行机关反映能提交，不触及规范2行政复议只能针对具体行政行为3行政诉讼不受理（地方性法规不在受案范围）4规范性文件附带审查不适用（限于规章以下）5备案审查建议唯一能触及法规本身的通道6人大代表能反映，无强制力7舆论能形成压力，非常规这份清单本身就是这篇文章的产出之一。它不评判对错，它只回答一个问题：<strong>路在哪，路到哪为止。</strong></p>
+        <h2 id="s15">五、第三、第四参数：靠机制还是靠运气，以及裁决之后</h2>
+        <p>现在可以用第三项量这个案例了。</p>
+        <p>备案审查是机制。 它有法律依据、有明确程序、有提交入口、有反馈义务。这不是运气，这是制度。</p>
+        <p>但它有一个必须说清楚的性质：提出建议 ≠ 启动审查。</p>
+        <p>《备案审查决定》的措辞是：常务委员会工作机构对审查建议进行初步审查，<strong>认为</strong>建议审查的法规可能与宪法或者法律相抵触，或者存在合宪性、合法性问题的，<strong>应当启动审查程序</strong>。</p>
+        <p>请注意“认为”这两个字。判断权在审查机关。这正是上一篇第八节描述的<strong>两道锁</strong>，在这个具体案例上的显影：</p>
+        <ul>
+        <li>第一道锁：认定权。 公民可以提出疑问，但“这个规定是否存在合法性问题”的认定权，不在提出者手里。而地方性法规自带合法推定，这使得认定本身就需要跨过一道门槛。</li>
+        <li>第二道锁：启动权。 即使提出了建议，是否启动审查程序，判断权同样在审查机关。</li>
+        </ul>
+        <p>所以准确的表述是：</p>
+        <blockquote>通道是敞开的，但通道的闸门不在走进通道的人手里。</blockquote>
+        <p>这比“有路”复杂，也比“没路”准确。它不是关闭，它是有条件开启——而条件由被请求的一方掌握。</p>
+        <p>还有一层必须说破的现实：在涉及“首都安全”这类高政治权重的议题上，要求审查机关全盘推翻实体规定，难度是显而易见的。</p>
+        <p><strong>所以更可能被接住的，是补偿标准这一条。但要注意它被接住的原因——不是因为它更温和，而是因为它是技术性的、不需要作出政治判断。</strong> 认定“30%且3000元封顶是否公平合理”，比认定“地方能否禁止持有”要容易得多。</p>
+        <p>这一句本身就说明了纠错机制的运作逻辑：<strong>它优先处理不需要政治判断的部分。</strong> 权限问题不是不重要，而是太硬，硬到机制倾向于绕开它。</p>
+        <p>所以必须写明：补偿标准的纠偏不等于权限疑问的解决。<strong>那是中期目标，不是终点——而且这个“退半步”本身，就是机制边界的又一次显影。</strong></p>
+        <h2 id="s16">第四参数：裁决之后，谁来执行</h2>
+        <p>前面三问都停在“审查机关作出判断”之前。但判断之后还有一环，而这一环的结构值得提前记下来。</p>
+        <p>按《立法法》和《备案审查决定》，审查认为存在合法性问题的，通常先由<strong>制定机关自行修改或废止</strong>；拒不修改的，才由全国人大常委会依法予以撤销。</p>
+        <p>也就是说，<strong>执行的第一责任人是被纠错者自己。</strong></p>
+        <p>这与上一篇里翻异别勘的规则正好相反：那里是原审者强制回避、程序自动移交；这里是请被纠错的一方自己动手改。</p>
+        <p>这一环在本案例上尚未发生，本文不预测它会如何展开。但它的形状值得记下：<strong>当执行依赖于被纠错者自己动手时，执行到什么程度，取决于要求它改的那个压力有多大。</strong></p>
+        <h2 id="s17">六、时序问题：程序的善用义务</h2>
+        <p>现在回到开篇那个时序表。</p>
+        <p>2026年5月1日起，公安机关要求存量设备所有者配合完成信息核实，核实内容包括设备序列号、购买凭证、所有者身份，方式有上门核实、自行前往派出所、电话核实三种。<strong>这项工作于7月31日结束。</strong></p>
+        <p>两个月后，9月11日，修订通过，新增“全域禁存”。这里不需要猜测任何人的内心。<strong>也根本没有人有义务去证明决策者何时起意。</strong></p>
+        <p>判断标准只有一个：客观效果。5月启动信息核实时，程序的功能是“合规确认”——配合登记即是合法持有，公民交出序列号与购买凭证，换取的正是这个预期。两个月后，同一批信息的功能变成“清退名单”。而补贴政策的限定条件恰恰印证了这一点：只有“已完成信息核实的个人持有的设备”才享受补贴——<strong>补贴正是以那份名单为依据发放的。</strong></p>
+        <p><strong>依A目的交出的信息，被用于与A相反的目的。这就是欺骗的效果。</strong></p>
+        <p>要求批评者去证明“政府有欺骗故意”，是举证责任的错置：它把一个可观测的效果问题，偷换成一个不可观测的内心状态问题。内心状态原则上无法证明，而制度效果不因主观状态而改变——无论决策者是何时形成禁存的想法，公民在这两个月里交出信息时所依据的预期，与信息后来的用途，都是不一致的。</p>
+        <p>这在行政法上涉及的，是行政程序自身内含的善用义务：行政机关以某项目的发起程序、收集信息，就不得将该信息用于与该项目相反的方向。它是诚实信用原则（《民法典》第七条）在公法关系中的映射。</p>
+        <h2 id="s18">补贴还是补偿：一个命名决定了一切</h2>
+        <p>这里还有一个更硬的点，它直接对应上一篇的主题。官方文本把这笔钱叫作“补贴”。但叫它什么，法律后果完全不同：</p>
+        <ul>
+        <li>如果叫<strong>补贴</strong>，那是恩赐逻辑——政府给予，给多少、给不给，由政府决定，《民法典》第一百一十七条的“公平、合理”标准不适用于它；</li>
+        <li>如果叫<strong>补偿</strong>，那是权利逻辑——剥夺合法财产必须给对价，而第一百一十七条对征收动产明文要求“公平、合理”。</li>
+        </ul>
+        <p>而按回购成交价的30%、上限3000元/台这个标准看：一台市价万元级的消费级无人机，30%约三千元且被3000元封顶截断；报废回收是200元/台。<strong>这个数字在字面上就难以通过“公平、合理”四个字的检验。</strong></p>
+        <p>这里其实不需要外部参照系，条文内部就有一组更能说明问题的对照：</p>
+        <blockquote><strong>同一台设备，走回购拿成交价的30%，走报废拿200元——相差十几倍。</strong> 这两条路对应的是同一件财产、同一个人、同一次剥夺。价格差异不来自财产本身，只来自你选了哪个窗口。</blockquote>
+        <p>再看时间梯度：10月31日前完成处置按30%，11月1日后降到15%，报废费从200元降到100元。<strong>同一台设备，晚两周处置，补偿直接腰斩。</strong></p>
+        <p>把这两组数字放在一起，定价依据就清楚了：<strong>它不是“这东西值多少”，而是“你多快配合”。</strong> 财产价值被置换成了配合速度的函数——而“公平、合理”要求的恰恰是前者。</p>
+        <p>所以<strong>定性之争本身就是战场</strong>：叫“补贴”就能绕开第一百一十七条，叫“补偿”就必须符合它。而这正是第一篇那个老问题在这个具体案例上的样子——<strong>同一个动作，命名不同，权利的性质就完全不同。</strong> 权利还是恩赐，有时候就差一个字。</p>
+        <h2 id="s19">补偿归补偿，时序归时序</h2>
+        <p>有一种批评说这是“惩罚诚实者、奖励隐瞒者”。这个说法只说对了一半。</p>
+        <p>对的一半：登记的人确实被那份名单锁定了，必须处置。</p>
+        <p>不完整的一半：他同时拿到了一条<strong>有补偿的退出通道</strong>——回购按成交价的30%，报废200元。而没登记的人，设备也许还藏在手里，但补贴一分拿不到，且11月15日之后持有即违法，还要承担被查处的风险。<strong>隐瞒换来的不是奖励，是“拿不到补偿＋一份持续的违法风险”。</strong></p>
+        <p>至于补贴递减（30%→15%，200元→100元），它的功能很直白：用钱降低执行阻力，用递减催人尽早处置。就“让人把设备交出来”这个目标而言，它是有效的——但这只是技术判断，不是价值表扬。</p>
+        <p>现在把两件事分开。</p>
+        <p><strong>这是补偿问题，不是时序问题。</strong> 补偿给得是否合理，是一回事；5月以“合规确认”收集上来的序列号与购买凭证，9月被用作清退名单，是另一回事。<strong>前者再合理，也买不断后者——给钱买不断程序正当性。</strong></p>
+        <h2 id="s20">七、同一时间，两个方向</h2>
+        <p>把镜头拉远一层，会看到一个更值得记录的现象——这件事发生在国家正把同一个产业往上推的时候。</p>
+        <p>低空经济的政策定位在三年里连升三级：2024年首次写入政府工作报告，被定位为“新增长引擎”；2025年明确为重点培育的“新兴产业”；2026年跻身“新兴支柱产业”。“十五五”规划纲要明确提出“加快新能源、新材料、航空航天、低空经济等战略性新兴产业集群发展”。中国民航局预测，2025年我国低空经济市场规模达1.5万亿元，2035年有望突破3.5万亿元。</p>
+        <p>2026年4月17日，国家发展改革委低空经济发展司司长郑剑在国新办发布会上说，将把低空经济作为新兴支柱产业打造，目标是“管得好、飞得稳、用得活”；并强调场景应用坚持“三先三后”——先载货后载人、先隔离后融合、先远郊后城区。</p>
+        <p><strong>“管得好”三个字很关键：它意味着国家层面的方案是“管”，不是“禁”。</strong></p>
+        <p>而北京的方案是：禁飞、禁存、禁售、禁运。第四条（禁止向本市单位和个人销售、出租）尤其值得注意——它连交易环节一并取消了。</p>
+        <p>于是出现一个可以同时被观察到的对照。就在北京全域禁售一周之际，两千公里外的深圳：华强北档口前外国游客排队体验，大疆概念店真机试飞预约爆满，离境退税柜台前的无人机出货量同比翻倍。</p>
+        <p>同一个国家，同一个星期，同一个产业：一座城市把它清零，另一座城市把它卖向全球。</p>
+        <p>这不是要评判谁对谁错。它说明的是另一件事：当一项政策在纵向的政策序列里处于什么位置，决定了它被纠错的难度。 一个与中央产业政策同向的决定出了偏差，容易被视为技术问题；一个与之反向的决定，纠错就要先回答“为什么要反着来”。</p>
+        <p>回到上一篇的参数：这会直接抬高第二项——触发纠错的代价。因为提出审查建议的人，不只是要论证“这不合法”，还要论证“这与上面的方向不一致”。后者才是难的地方。</p>
+        <h2 id="s21">八、这四个参数量出来的结果</h2>
+        <p>把前面的分析收拢到上一篇的四个参数上：</p>
+        <p>参数本案例的测量层级市人大常委会通过的地方性法规。触动它需要立法层级的机制，不是执行层级的诉求表达代价单个市民：一次书面提交或在线填报，成本很低。但——认定权与启动权均不在提出者手中触发与运转备案审查是机制（有法可依、有入口、有反馈义务）；但它能否启动、启动后如何处理，取决于审查机关的判断——机制只解决了“能提交”，没解决“必然被接住”执行若审查认为应当纠正，第一责任人是制定机关自己修改或废止；拒不修改的，才由常委会撤销。执行的第一责任人是被纠错者本人——本案例尚未进入这一环所以完整答案是：</p>
+        <blockquote><strong>通道存在，且是制度性的；但通道的闸门由被请求者掌握。一个普通人能做的，是把“不”提交进去——他无法决定它是否被受理。</strong></blockquote>
+        <p>这句话很难听，但它比“有权申诉”或“申诉无门”都更接近实情。</p>
+        <h2 id="s22">九、一个普通人的通道清单（可操作版）</h2>
+        <p>把上面的分析变成可执行的动作。以下每一条都是公开的、可核实的制度安排。</p>
+        <p><strong>第一条，也是唯一能触及法规本身的：备案审查建议</strong></p>
+        <ul>
+        <li>入口：中国人大网首页“审查建议在线提交”；或“国家法律法规数据库”小程序同功能；或写信至全国人大常委会法工委；或“全国人大”微信公众号菜单栏“参与”—“审查建议提交”。</li>
+        <li>需要实名注册：姓名、身份证号、手机号。</li>
+        <li>需要填写：建议审查的法规名称、建议审查的具体条款、理由。</li>
+        <li>依据：《立法法》第一百一十条、《全国人大常委会关于完善和加强备案审查制度的决定》。</li>
+        <li>反馈：《立法法》第一百一十三条规定，审查机关应按照规定要求向提出建议的公民反馈。</li>
+        </ul>
+        <p>理由怎么写，决定了它会不会被接住。一个可行的写法是收窄到最技术化、最不需要政治判断的一点——例如：回购补贴标准是否构成公平合理补偿（《民法典》第一百一十七条规定征收动产应给予公平、合理的补偿）；地方立法禁止持有，是否超出上位法授权范围（《无人驾驶航空器飞行管理暂行条例》未禁止持有，且明确管制空域以外为适飞空域）。</p>
+        <p><strong>第二条：就具体行政行为走法律程序</strong></p>
+        <p>如果因持有被处罚，可就处罚决定申请行政复议或提起行政诉讼。法院不审查法规本身，但可以审查处罚的事实与程序。</p>
+        <p><strong>第三条：向人大代表反映</strong></p>
+        <p>通过代表联络站、代表之家等渠道反映，形成建议。无强制力，但可以进入体制内议程。</p>
+        <p><strong>第四条：舆论与公共讨论</strong></p>
+        <p>不是制度通道，但它是“运气性触发”的主要来源——很多纠错最终启动，是因为公共讨论把它推成了必须回应的问题。</p>
+        <h2 id="s23">一份待填的记录表</h2>
+        <p>本文能做的是把路标出来。走一遍、并记录结果，这件事我做不了，需要当事人来做。 建议记录以下字段：</p>
+        <p>字段内容提交日期提交渠道是否收到回执/编号首次反馈日期距提交多少天反馈形式书面/电话/短信/无反馈内容是否回应了实质理由结果受理/不予受理/转办/未回应后续是否可再提、是否有下一步<strong>再加一组非正式成本字段。</strong> 通道“名义开放、实质封闭”的证据，往往不在程序节点上，而在这些地方：</p>
+        <p>字段内容累计耗时从准备到收到反馈，一共多少小时往返/联系次数跑了几趟、打了几次电话获取信息的难度该找哪个部门、该填哪张表，花了多久才搞清楚情绪体验沟通过程中是否感到被推诿、被劝退是否因压力放弃如果放弃了，是在哪一步、因为什么最后一栏最重要。<strong>“有人放弃”这个事实本身就是通道真实成本的度量——而它从来不会出现在任何官方统计里。</strong></p>
+        <p>这份表填完，就是“权利硬度”从论证变成数据的一笔实录。制度给了通道，通道跑不跑得通，只能用脚步量。</p>
+        <h2 id="s24">结语：把“不”送进去</h2>
+        <p>回到上一篇留下的两个问题：</p>
+        <blockquote><strong>权利究竟是恩赐，还是可以对抗权力的资格？</strong>\ <strong>当权力自己犯错时，纠错会在多久之后发生、付出多大代价，以及靠机制还是靠运气？</strong></blockquote>
+        <p>这个案例给出的答案，比“有”或“没有”都更复杂：</p>
+        <p>路是有的。 备案审查是真实的制度，有法律依据、有在线入口、有反馈义务，且已有公民建议推动地方修法的先例。它不是纸面装饰。</p>
+        <p>但这条路的性质需要看清楚：它是一条<strong>提请审查</strong>的路，不是一条<strong>要求审查</strong>的路。提出者能决定的是“提交什么、怎么论证”，不能决定“是否启动、如何处理”。</p>
+        <p>也就是说——</p>
+        <blockquote><strong>一个普通人能做的，是把“不”送进制度的门口；而门开不开，不由他决定。</strong></blockquote>
+        <p>这正是“权利”与“恩赐”之间那条最细微、也最重要的界线所在。权利不保证你赢，权利保证的是：<strong>你必须被登记、被研究、被反馈。</strong> 恩赐则连这一步都不保证。</p>
+        <p>所以，衡量一项制度成色的，不是它有没有纠错通道，而是三个更具体的数字：</p>
+        <ul>
+        <li>提交之后多久有回音？</li>
+        <li>反馈是实质回应，还是格式化的收悉？</li>
+        <li>上一次通道真正改变了结果，靠的是程序，还是靠别的什么？</li>
+        </ul>
+        <p>这三个数字，本文给不出来。它们不在条文里，在每一次真实的提交与每一次真实的回复之间。</p>
+        <p>全国实名登记无人机已突破328万架，其中有多少在北京，我没有查到公开数据。但可以确定的是：这项规定改变的人不是个位数。<strong>如果其中一些人真的把“不”送进去，并且把回音记录下来——这份记录，会比任何一篇分析都更有说服力。</strong></p>
+        <p>至于分散的记录能否结构化地汇集起来、从而降低审查机关获取信息的成本，这是一个开放问题，本文不预设答案。<strong>但可以确定的一点是：当总量公布了而转化率没有公布的时候，当事人的自我记录就不是补充，而是唯一的补法。</strong></p>
+        <h2 id="s25">附：本文的边界</h2>
+        <p><strong>能主张的</strong>：</p>
+        <ul>
+        <li>上述政策事实、时间线、处置渠道与补贴标准，均据北京市人民政府门户网站及新华社、人民日报、央视网公开报道；</li>
+        <li>《行政诉讼法》第十三条、第五十三条及最高人民法院相关说明构成明确结论：地方性法规不在行政诉讼受案范围，也不适用规范性文件附带审查；</li>
+        <li>备案审查是本文检索到的唯一能触及地方性法规本身的常规通道，其依据、入口、反馈义务均有明文规定；2025年研究公民、组织审查建议6705件，但公开材料未拆分“启动审查”与“推动纠正”的比例，本文已就此标注数据缺口；</li>
+        <li>《北京市无人驾驶航空器特殊保障规定（试行）》要求申请经市属各委办局或各区政府汇总后发函商市公安局，据此可以主张：个人不具递交申请的程序地位。</li>
+        </ul>
+        <p><strong>不能主张的</strong>：</p>
+        <ul>
+        <li>本文不宣称该规定已被有权机关认定为违法或违宪。本文明确指出争议点所在并给出论证，但“是否抵触上位法”的最终认定权属于有权机关，这本身就是本文讨论的内容；</li>
+        <li>本文不讨论任何人的主观动机。时序与命名问题提出的是客观效果与程序善用义务的问题——<strong>效果不需要动机来成立</strong>；</li>
+        <li>“环京300公里禁飞”未能核实，本文未采用该表述；</li>
+        <li>本文未实测任何一条通道。所有通道的状态描述均据公开制度，实际运行效果有待当事人实测记录。</li>
+        </ul>
+        <p>---</p>
+        <blockquote>本文同步自知乎，[查看原文](https://zhuanlan.zhihu.com/p/2085291776949085467)</blockquote>
+      </article>
+    </div>
+  </main>
+  <footer class="footer" data-od-id="footer">
+    <div class="footer-content">
+      <div class="rss-feed">
+        <h3>想持续看到更新？</h3>
+        <a class="rss-btn" href="https://ausvaldoo.github.io/feed.xml"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3.5a17 17 0 0 1 16 16M4.5 10a10 10 0 0 1 9.5 9.5M5 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>通过 RSS 订阅</a>
+        <p class="social-label">Elsewhere · 在别处</p>
+        <div class="social">
+          <a href="https://github.com/Ausvaldoo" rel="me" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.zhihu.com/people/Ausvaldoo" rel="me" aria-label="知乎" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 6.3h-3.1V4.2H8.2v2.1H5.1c-.9 0-1.6.7-1.6 1.6v9.5c0 .9.7 1.6 1.6 1.6h13.8c.9 0 1.6-.7 1.6-1.6V7.9c0-.9-.7-1.6-1.6-1.6zM10 16.4H6.9v-1.4H10v1.4zm0-3H6.9v-1.4H10v1.4zm0-3H6.9V9h3.1v1.4zm3.6 5.9h-1.8l-1.6-1.6.9-.9 1.9 1.9h.6v.6zm2-3.1h-4.8v-1.4h4.8v1.4zm0-3h-4.8V9h4.8v1.3z"/></svg></a>
+          <a href="https://www.douyin.com/" rel="me" aria-label="抖音" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 2h-3v12.5a2.5 2.5 0 1 1-2.5-2.5c.3 0 .6.1.9.2V9.1a5.5 5.5 0 1 0 4.6 5.4V8.2a6.4 6.4 0 0 0 3.5 1V6.2A3.6 3.6 0 0 1 16.5 2z"/></svg></a>
+          <a href="https://www.bilibili.com/" rel="me" aria-label="哔哩哔哩" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.3a1.8 1.8 0 0 0-1.3.6 11 11 0 0 0-10 0 1.8 1.8 0 1 0-3.5.5v8.9a1.8 1.8 0 0 0 1.8 1.8h1.4a1.8 1.8 0 0 0 1.3-.5l1.2-1.2h7.8l1.2 1.2a1.8 1.8 0 0 0 1.3.5h1.4a1.8 1.8 0 0 0 1.8-1.8V8.8a1.8 1.8 0 0 0-1.8-.5zM9.5 14.3a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3zm7 0a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3z"/></svg></a>
+          <a href="https://www.xiaohongshu.com/" rel="me" aria-label="小红书" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2.5 3.5v9h2.2v-4.6l2 4.6h1.6l2-4.6v4.6h2.2v-9h-2.5l-1.9 4.4-1.9-4.4H6.5zm11.8 0v2.1h1.9v-2.1h-1.9z"/></svg></a>
+        </div>
+        <span class="copyright">© 2026 牧神的花园</span>
+        <span class="colophon">不过是温柔的疯狂 — 兰波</span>
+      </div>
+      <ul class="sitemap">
+        <li><a class="ul-link" href="../index.html?skip=1#essays"><span>Essays</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#notes"><span>Notes</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#patterns"><span>Patterns</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#smidgeons"><span>Smidgeons</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#library"><span>Library</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#antilibrary"><span>Antilibrary</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#now"><span>Now</span></a></li>
+        <li><a class="ul-link" href="garden.html"><span>Garden</span></a></li>
+        <li><a class="ul-link" href="../about.html"><span>About</span></a></li>
+        <li><a class="ul-link" href="https://ausvaldoo.github.io/posts/"><span>归档</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1"><span>回到花园</span></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../article.js"></script>
+  <script src="../nav.js"></script>
+</body>
+</html>

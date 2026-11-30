@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>《莫谈国事》04｜我们同时在线，却不再同时看见——从公共讨论的消失，到共同世界的解体 · 牧神的花园</title>
+  <link rel="stylesheet" href="../palettes.css" />
+  <link rel="stylesheet" href="../nav.css" />
+  <link rel="stylesheet" href="../footer.css" />
+  <style>
+    /* 架构照抄 Maggie 文章页：窄栏 + 目录 + 引文展台 + 边注 + 图片位。
+       保留用户资产：系列导航 / 断言块 / 等宽元信息 / rust 强调。
+       顺滑滚动 = vendored Lenis；神奇移动 = 原生 View Transitions。 */
+    :root {
+      /* A 方案：Maggie 原站真实令牌（src/global.css 实测） */
+      --bg: #f6f5f1; --surface: #fcfbf7; --surface-warm: #e6e3e1;
+      --ink: #353534; --ink-soft: #4a4a46; --ink-faint: #73706d;
+      --accent: #960462; --accent-2: #04a5bb; --accent-text: #960462; --accent-soft: #f4dced; --border: #e3e3e0;
+      /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
+      --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --fs-micro: 11px; --fs-label: 12px; --fs-small: 14px; --fs-body: 17px;
+      --fs-lead: 20px; --fs-h3: 24px; --fs-h2: 30px; --fs-title: clamp(32px, 4.4vw, 52px);
+      --pad: clamp(24px, 6vw, 80px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.8; }
+    a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+    a:hover { color: var(--accent-text); text-decoration-color: var(--accent-text); }
+    :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding-inline: var(--pad); }
+    .mono { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); letter-spacing: 0.02em; }
+
+    .progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent-2); z-index: 60; }
+
+    /* 顶栏样式见 nav.css */
+    .brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--surface); flex: none; }
+
+    /* 系列条：保留用户资产 */
+    .series-strip { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .series-strip .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px; }
+    .series-strip .name { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .series-strip .idx { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); }
+    .series-strip .all { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-decoration: none; }
+
+    /* 文章头 */
+    .article-head { padding: clamp(48px, 7vw, 92px) 0 36px; }
+    .article-head h1 { font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.18; letter-spacing: -0.02em; font-weight: 600; max-width: 22ch; view-transition-name: site-title; }
+    .article-head .sub { margin-top: 18px; font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); color: var(--ink-soft); line-height: 1.5; }
+    .article-head .meta { margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); }
+
+    /* 三列布局：左目录 / 中正文 / 右边注预留 */
+    .reading { display: grid; grid-template-columns: 200px minmax(0, 660px) 200px; gap: 40px; padding-top: 40px; border-top: 1px solid var(--border); justify-content: center; }
+    .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 60px); overflow: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-faint); margin-bottom: 14px; }
+    .toc a { display: block; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; padding: 5px 0; line-height: 1.5; }
+    .toc a:hover { color: var(--accent-text); }
+    .toc a.active { color: var(--accent-2); font-weight: 600; }
+
+    .prose { font-size: var(--fs-body); line-height: 1.8; }
+    .prose p { margin-bottom: 22px; }
+    .prose h2 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; margin: 56px 0 20px; line-height: 1.3; }
+    .prose h3 { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; margin: 36px 0 16px; }
+    .prose strong { font-weight: 700; }
+    .prose a { color: var(--accent-text); text-decoration-color: var(--accent-soft); }
+
+    /* 引文展台：照抄 Maggie 的"证据卡片"（引文 + 出处 + 年份） */
+    .exhibit { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 6px; padding: 22px 24px; margin: 32px 0; }
+    .exhibit .label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    .exhibit blockquote { font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink); }
+    .exhibit .cite { margin-top: 14px; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); line-height: 1.6; }
+
+    /* 断言块：保留用户签名式排版 */
+    .claim { font-family: var(--font-display); font-size: var(--fs-lead); line-height: 1.55; border-left: 2px solid var(--accent); background: transparent; padding: 2px 0 2px 20px; margin: 30px 0; color: var(--ink); }
+    .claim strong { font-weight: 400; color: var(--ink); }
+
+    /* 图片位：Maggie 的证据图预留 */
+    .figure { margin: 34px 0; }
+    .figure .ph { aspect-ratio: 16/9; background: var(--surface-warm); border: 1px dashed var(--border); border-radius: 6px; display: grid; place-items: center; font-family: var(--font-display); font-size: 40px; color: var(--accent-soft); }
+    .figure figcaption { margin-top: 10px; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-align: center; }
+
+    /* 边注：右侧栏 */
+    .margin-note { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; padding-left: 14px; border-left: 1px solid var(--border); }
+    .margin-note .mn-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 6px; }
+
+    .prose ol, .prose ul { margin-bottom: 22px; padding-left: 24px; }
+    .prose li { margin-bottom: 8px; }
+
+    .assumed { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 18px 22px; margin: 0 0 36px; }
+    .assumed .a-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; }
+    .assumed p { margin-top: 8px; font-size: var(--fs-small); color: var(--ink-soft); }
+
+    /* 文末尾注 + 系列上下篇（保留用户资产） */
+    .endnotes { margin-top: 56px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .endnotes .en-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-bottom: 12px; }
+    .endnotes ol { padding-left: 22px; font-size: var(--fs-small); color: var(--ink-soft); }
+    .pager { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .pager .pg-dir { display: block; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); margin-bottom: 6px; }
+    .pager .pg-title { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .pager .next { text-align: right; }
+    .postscript { margin-top: 48px; font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }
+
+    /* 页脚样式见 footer.css */
+
+    ::view-transition-group(site-title) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+
+    @media (max-width: 1100px) {
+      .reading { grid-template-columns: 170px minmax(0, 660px); }
+      .margin-col { display: none; }
+    }
+    @media (max-width: 760px) {
+      .reading { grid-template-columns: 1fr; }
+      .toc { position: static; max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+      .toc a { display: inline-block; margin-right: 12px; }
+      .pager { grid-template-columns: 1fr; gap: 16px; }
+      .pager .next { text-align: left; }
+      .pal-switcher { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    /* 配色预览切换器（原型评审用） */
+    .pal-switcher { position: fixed; right: 16px; bottom: 16px; z-index: 90; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.12); max-width: 320px; }
+    .pal-switcher .ps-title { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); letter-spacing: 0.06em; margin-bottom: 8px; }
+    .pal-switcher .ps-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pal-switcher button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; position: relative; }
+    .pal-switcher button[aria-pressed="true"] { border-color: var(--ink); transform: scale(1.15); }
+    .pal-switcher button span { position: absolute; inset: 2px; border-radius: 50%; }
+    .pal-switcher .ps-note { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); margin-top: 8px; }
+  
+    .prose strong { font-weight: 400; color: var(--ink); border-bottom: 1px solid var(--accent-soft); padding-bottom: 1px; }
+  </style>
+</head>
+<body data-od-id="page-article">
+  <header class="nav" data-od-id="nav">
+    <div class="wrap">
+      <a class="brand" href="../index.html?skip=1" data-od-id="brand"><img class="brand-logo" src="../assets/mouse-logo.jpg" alt="小老鼠 logo" />牧神的花园</a>
+      <div class="right" data-od-id="main-nav">
+        <div class="popover">
+                    <a class="garden-link" href="garden.html">The Garden</a>
+          <button class="popover-button" aria-expanded="false" aria-controls="garden-menu" aria-label="展开花园目录"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="megamenu hidden" id="garden-menu" role="list">
+            <div class="mega-grid">
+              <a class="mega-item" href="../index.html?skip=1#essays" role="listitem"><span class="mega-icon">✎</span><div><p class="mega-title">Essays · 长文</p><p class="mega-desc">有主张的长篇叙事写作</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#notes" role="listitem"><span class="mega-icon">◌</span><div><p class="mega-title">Notes · 笔记</p><p class="mega-desc">还没完全想清楚的东西</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#patterns" role="listitem"><span class="mega-icon">◇</span><div><p class="mega-title">Patterns · 模式</p><p class="mega-desc">反复出现的思考骨架</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#smidgeons" role="listitem"><span class="mega-icon">⁘</span><div><p class="mega-title">Smidgeons · 碎片</p><p class="mega-desc">有趣的链接、论文与小念头</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#library" role="listitem"><span class="mega-icon">▤</span><div><p class="mega-title">Library · 书库</p><p class="mega-desc">读过并推荐的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#antilibrary" role="listitem"><span class="mega-icon">◫</span><div><p class="mega-title">Antilibrary · 想读</p><p class="mega-desc">想读、或假装读过的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#now" role="listitem"><span class="mega-icon">↗</span><div><p class="mega-title">Now · 近况</p><p class="mega-desc">此刻正在做的事</p></div></a>
+            </div>
+          </div>
+        </div>
+        <a class="ul-link random-link" href="../article.html" data-random><span>随机读一篇</span></a>
+        <a class="ul-link" href="../about.html"><span>About</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="切换菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="menu-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" data-od-id="mobile-menu">
+      <a href="../index.html?skip=1#essays">Essays</a><a href="../index.html?skip=1#notes">Notes</a><a href="../index.html?skip=1#patterns">Patterns</a><a href="../index.html?skip=1#smidgeons">Smidgeons</a><a href="../index.html?skip=1#library">Library</a><a href="../index.html?skip=1#antilibrary">Antilibrary</a><a href="../index.html?skip=1#now">Now</a><a href="../article.html" class="random-link" data-random>随机读一篇</a>
+    </div>
+  </header>
+  <div class="series-strip" data-od-id="series-strip"><div class="wrap"><span class="name">莫谈国事</span><span class="idx">连载</span><a class="all" href="index.html#essays">查看整个系列 →</a></div></div>
+  <main class="wrap">
+    <header class="article-head" data-od-id="article-head">
+      <h1>《莫谈国事》04｜我们同时在线，却不再同时看见——从公共讨论的消失，到共同世界的解体</h1>
+      <p class="sub">十几年前，中国互联网还很粗糙。 门户首页很丑，排版拥挤；网速很慢，论坛要注册；微博一百四十字就算长，搜索远没有今天聪明。没有生成式人工智能，没有几乎无限的信息流，没有一个系统能根据你过去几个月的行为，猜测你下一秒最可能为…</p>
+      <div class="meta">
+        <span>Planted 2026.09.26</span>
+        <span>Essay · 权力与制度</span>
+      </div>
+    </header>
+    <div class="reading">
+      <aside class="toc" aria-label="本文目录" data-od-id="table-of-contents">
+        <p class="toc-title">目录 / Contents</p>
+        <a href="#s1">引子：技术越发达，我们越不知道彼此在看什么</a>
+<a href="#s2">一、从“千人一面”到“千人千面”</a>
+<a href="#s3">一个必要的限定：这不是一曲挽歌</a>
+<a href="#s4">二、那道深渊：个体的知道，与彼此的知道</a>
+<a href="#s5">三、共同文本：全篇的主轴</a>
+<a href="#s6">四、热搜制造的是“共同听说”，不是“共同讨论”</a>
+<a href="#s7">五、被切断的还有时间</a>
+<a href="#s8">六、从删除到可见性控制</a>
+<a href="#s9">七、可以爆，不等于可以聚</a>
+<a href="#s10">八、跃迁没有消失，它降维了</a>
+<a href="#s11">九、共同看见的暗面，与鲁迅的“示众”</a>
+<a href="#s12">十、公共事务的私人化</a>
+      </aside>
+      <article class="prose" data-od-id="article-body">
+        <h2 id="s1">引子：技术越发达，我们越不知道彼此在看什么</h2>
+        <p>十几年前，中国互联网还很粗糙。</p>
+        <p>门户首页很丑，排版拥挤；网速很慢，论坛要注册；微博一百四十字就算长，搜索远没有今天聪明。没有生成式人工智能，没有几乎无限的信息流，没有一个系统能根据你过去几个月的行为，猜测你下一秒最可能为什么而停留。</p>
+        <p>可是那时候，一件社会事件发生之后，你知道大家在讨论什么。</p>
+        <p>你去论坛翻帖，在微博追踪，转发同一条新闻，围绕同一篇文章吵上几天。你当然可以不同意别人，也可以只看自己喜欢的东西，但至少有一件事是清楚的：</p>
+        <blockquote>存在一个“大家正在讨论的东西”。</blockquote>
+        <p>今天不是这样。</p>
+        <p>每个人都看得更多了，却越来越不确定别人看到了什么。同一件事，可以以新闻、短视频、直播切片、段子、情绪帖、知识科普、营销文案、带货链接等几十种形式抵达不同的人。</p>
+        <p>大家都看到了“同一件事”，却可能根本没有在看同一件事。</p>
+        <p>问题出在哪儿？</p>
+        <p>不是信息变少了——信息比任何时候都多。真正变化的是：</p>
+        <blockquote><strong>我们正在失去把不同人的信息重新组织成一个“公共问题”的能力。</strong></blockquote>
+        <p>换一句更准确的话说——</p>
+        <blockquote><strong>“我看见了”，不再自动升级为“我们看见了”。</strong></blockquote>
+        <p>这就是《莫谈国事》前三篇没有解决的那一层。</p>
+        <p>第一篇讲沉默的微观机制：我为什么不说？第二篇讲沉默的感知前提：我为什么渐渐感觉不到？第三篇讲沉默的历史生成和代际再生产：这种状态是怎样一代代形成的？</p>
+        <p>而这一篇要问的是另一个问题：</p>
+        <blockquote><strong>如果今天每个人都可以说话，为什么我们仍然越来越难形成“我们在谈同一件事”？</strong></blockquote>
+        <h2 id="s2">一、从“千人一面”到“千人千面”</h2>
+        <p>门户时代被诟病为“千人一面”：不管你是谁，打开首页，看到的都是同一个版面，同一条头条，同一个排序。</p>
+        <p>这在当时被视为技术的落后，是个性化的反面。</p>
+        <p>但从公共性的角度看，它有一个今天几乎失传的性质。</p>
+        <p>它做的事情，用政治学和社会理论的语言说，是制造<strong>显著性</strong>（salience）——它替整个社会预先回答了一部分问题：</p>
+        <blockquote>这件事，现在值得被所有人看见。</blockquote>
+        <p>而“值得被所有人看见”这件事，在那个年代是不需要被证明、也不需要被争取的。它是默认成立的。</p>
+        <p>所以更严谨的说法不是“门户首页是一台共同知识的制造机”——那说得太满了。一个人可能根本不上网；即使上网，也可能没打开那个门户；即使打开，也可能没注意那条头条。更不用说，中国互联网从来不是一个没有筛选的空间。</p>
+        <p>更准确的说法是：</p>
+        <blockquote><strong>门户首页是一台制造“共同注意对象”的机器。</strong></blockquote>
+        <p>它把“什么值得所有人看见”这件事，预先替整个社会确定了一部分。</p>
+        <p>这在今天就足够奢侈了。</p>
+        <p>而信息流时代实现的“千人千面”，正是这件事的溶解剂。</p>
+        <p>因为“千人千面”意味着：你可能看到了同一件事，但你不知道还有谁看到了，看到的是哪个版本，有多少人看到，他们看完了之后是愤怒还是划走。</p>
+        <p>于是，你看见的一切，都停留在一个更低的状态里——</p>
+        <blockquote>你知道，但你不确认别人知道。</blockquote>
+        <p>这四个字的转变，就是一部公共世界消失的技术史：</p>
+        <blockquote><strong>从“千人一面”到“千人千面”。</strong></blockquote>
+        <p>而生成式人工智能把这件事又推了一步：它进一步降低了内容生产和复制的边际成本，使信息供给更加充沛。与此同时，真正稀缺的越来越不是“有没有内容”，而是——</p>
+        <blockquote><strong>哪些内容能够成为共同对象。</strong></blockquote>
+        <p>所以这个时代真正的悖论是：</p>
+        <blockquote><strong>技术解决了信息稀缺，却制造了公共稀缺。</strong></blockquote>
+        <p>这句话还可以再拧半圈。</p>
+        <p>稀缺不只是公共性衰落的背景，它还是公共性格式的铸模。稀缺强制了形式，形式产生了可指认性。而供给一旦无限，先死的是格式——公共性是跟着格式一起没的。</p>
+        <h2 id="s3">一个必要的限定：这不是一曲挽歌</h2>
+        <p>在进入理论之前，必须先拆掉一个误会。</p>
+        <p>上面这个对比，很容易被读成怀旧：好像曾经有过一个更好的年代，然后我们把它弄丢了。</p>
+        <p>不是。真实的历史也不是一条单调下滑的曲线。</p>
+        <p>门户时代其实算不上公共广场——2005年前后，中国网民占人口的比例不到十分之一。一个只有百分之几的人在其中争论的版面，很难被称为“社会在共同讨论什么”。而门户那套留言板式的争吵同样没有延续、没有沉淀，和今天的信息流一样，第二天就把昨天忘得一干二净。</p>
+        <p>真正短暂实现过“共同讨论”的，是稍后的另一个窗口：大约2009到2013年间的微博。</p>
+        <p>一条微博是一个URL，一个可以被共同引用、共同反驳、共同补充的对象；转发链是可见的，你能看到谁把它传给了谁，争论是在哪一层分叉的。</p>
+        <p>但光说“URL可引用”还不够。真正的原因是那个一百四十字——</p>
+        <blockquote><strong>约束就是引用格式。</strong></blockquote>
+        <p>一百四十字是一个既不能被再压缩、也不需要被展开的单位：短到可以被完整引用，又长到足以容纳一个完整的判断。像十四行诗——格律不是对表达的限制，而是让表达变得可复述的形式。</p>
+        <p>那几年，中国社会确实拥有过一种可指认的公共文本。它没有持续多久。</p>
+        <p>所以准确的历史形状是：</p>
+        <blockquote>不是从广场一路下坠到信息流。 而是公共性在一个很窄的技术窗口里短暂成立过，然后窗口关上了。</blockquote>
+        <p>这比怀旧更冷：</p>
+        <blockquote><strong>共同世界从来没有被谁守护过。它只是被某些技术条件偶然成全过。</strong></blockquote>
+        <p>既然是偶然成全的，它也就可以被偶然收回。</p>
+        <h2 id="s4">二、那道深渊：个体的知道，与彼此的知道</h2>
+        <p>这里需要一组精确的概念。</p>
+        <p>逻辑学家大卫·刘易斯（David Lewis）在1969年的《惯例》中对“共同知识”做了经典的分析，试图回答：社会惯例——靠右行驶、用某种语言交流——是如何在没有中央指令的情况下自发形成的。经济学家罗伯特·奥曼（Robert Aumann）1976年为它给出了严格的形式化定义，使之成为博弈论的核心概念之一。这条思想谱系还可以往前追溯得更远。2025年，认知心理学家史蒂芬·平克出版《当所有人都知道所有人都知道》，把这个概念带出了象牙塔。</p>
+        <p>区分只有两层：</p>
+        <blockquote><strong>个体知晓</strong>：群体中的每个人都各自知道某件事。仅此而已。 <strong>共同知识</strong>：每个人都知道，并且每个人都知道每个人都知道，并且每个人都知道每个人知道每个人都知道……如此递归。</blockquote>
+        <p>看上去只是“多了一层”，实际上决定了群体能不能协调行动。</p>
+        <p>平克在讨论共同知识时强调，它的重要性不只在于增加我们知道的事实，而在于改变人们对“别人也知道什么”的判断，从而改变协调和行动的条件。</p>
+        <p>换句话说：</p>
+        <blockquote><strong>共同知识不改变我们知道什么，它改变我们敢做什么。</strong></blockquote>
+        <p>安徒生的《皇帝的新装》是这个差别最完美的标本。在小孩喊出那句话之前，城里每一个人都看到了皇帝光着身子——这是个体知晓。但没有人敢说话，因为每个人都在想：也许只有我是愚蠢的？也许别人真的看到了华服？</p>
+        <p>那个小孩没有传递任何新信息。他做的事情只有一件：</p>
+        <blockquote><strong>让所有人知道，所有人都知道了。</strong></blockquote>
+        <p>正是这一次跃迁，把卑躬屈膝的顺从变成了哄堂大笑。</p>
+        <p>社会心理学把跃迁之前的状态称为“多元无知”：虽然没有一个人相信，但是每个人都认为每个人都相信。课堂上没人举手，不是因为都听懂了，而是因为每个人都把别人的沉默解读成了理解。</p>
+        <p>而打破它只需要一个人举手说“我没听懂”。</p>
+        <p>阿希的从众实验给出了更锋利的数字。在所有人给出一致错误答案的条件下，真被试的从众反应约为37%；而只要有一个人给出不同的答案——哪怕那个答案是错的——从众反应就骤降到约5.5%。</p>
+        <p>那个异见者不需要说服任何人。他传递的信号只有一句：</p>
+        <blockquote>你不是唯一一个看到真相的人。</blockquote>
+        <p>哈维尔的蔬菜店老板说的是同一件事。橱窗里那条“全世界无产者，联合起来”的标语，没有人相信，但每一条街上的每一个店主都在挂。体制并不靠暴力维系，它靠的是每个人日复一日地参与一场自己心知肚明的虚假仪式。而当某一个老板撤下标语，他做的和那个小孩是同一件事：</p>
+        <blockquote><strong>创造一个公开事件，把私下的认知推向公共化。</strong></blockquote>
+        <p>所有这些理论——刘易斯、阿希、哈维尔、安徒生——都指向同一个结论：</p>
+        <blockquote><strong>只需要一个人站出来说出真相，就能完成那次跃迁。</strong></blockquote>
+        <p>这在理论上完全成立。但我要在后面指出，它们都共享一个没有被写出来的前提。</p>
+        <p>而今天，那个前提正在消失。</p>
+        <h2 id="s5">三、共同文本：全篇的主轴</h2>
+        <p>现在可以给这篇文章的第一个核心概念下一个硬定义了。</p>
+        <p>我们真正失去的，不是“共同看见”。更精确的命名是——</p>
+        <blockquote><strong>共同文本。</strong></blockquote>
+        <p>所谓共同文本，不是要求所有人拥有同一种观点。恰恰相反：</p>
+        <blockquote><strong>公共讨论不要求共识，它只要求不同观点仍然能够指向同一个对象。</strong></blockquote>
+        <p>你可以反驳我，但你必须知道你反驳的是什么。</p>
+        <p>你可以不同意那篇报道，但你必须知道是哪一篇报道。</p>
+        <p>你可以说它错了，但你必须知道它究竟说了什么。</p>
+        <p>这三句话，是共同文本的三条边界。它们区分的是两件极其不同的事：共识，与可指认性。</p>
+        <p>一个社会当然不需要共识。一个健康的公共生活恰恰充满分歧。但它需要分歧双方能够指认同一个东西——否则争论就不再是争论，而变成了各自对着虚空说话。</p>
+        <p>这就让这篇文章彻底避开了“怀念大家一起看同一条新闻”的保守主义陷阱。我们怀念的不是一致，是可指认。</p>
+        <p>这里必须提前挡掉一记反拳。</p>
+        <p>有人会说：所谓“信息茧房”根本被夸大了——算法经常主动推送异质内容，你每天都会刷到大量你反对的观点，同质化更多来自个体选择。这个反驳很可能是成立的，而且实证文献至今仍在争吵。</p>
+        <p>但它打不中这篇文章。因为：</p>
+        <blockquote><strong>可指认性，不等于异见暴露。</strong></blockquote>
+        <p>信息流完全可以塞给你一百条你反对的内容，而你的信息流和我的信息流之间，仍然没有一个共同对象。你看到了对面那一百条，但你不知道我看到了哪一百条，我也不知道你看到了哪一百条。</p>
+        <p>所以公共性的失败不在于你看不到对方，而在于你无法引用对方。</p>
+        <p>茧房说的是“我只看到我喜欢的东西”。这篇文章说的是另一件事：</p>
+        <blockquote><strong>即使我们各自看到了足够多的异见，我们仍然可能没有任何一个可以共同引用的东西。</strong></blockquote>
+        <p>而今天的信息流正在系统性地削弱这个东西。</p>
+        <p>同一场公共事件发生之后：有人看到的是三分钟新闻，有人看到的是十五秒情绪视频，有人看到的是一张截图，有人看到的是主播讲解，有人看到的是段子，有人看到的是“震惊体”，有人看到的是法律科普，有人看到的是个人经历，也有人是在带货账号那里顺便蹭到的热点。</p>
+        <p>这些内容可能都围绕同一件事，但它们不是同一个东西。因为不同体裁会进行不同的删减、突出和重组：新闻倾向于交代事实，短视频倾向于提炼冲突，段子倾向于制造笑点，情绪视频倾向于制造愤怒，直播倾向于追求即时反应，商业账号则需要把事件转换成流量。</p>
+        <p>于是，同一个事件被切成了很多个互相不能完全替代的版本。</p>
+        <p>这就是为什么今天经常出现那种奇怪的对话——</p>
+        <p>甲说：“这件事全网都知道。”</p>
+        <p>乙说：“什么事？我根本没见过。”</p>
+        <p>甲说：“你怎么可能没见过？”</p>
+        <p>乙说：“我看到的明明是另外一回事。”</p>
+        <p>两个人都可能没有撒谎。他们只是进入了同一个事件的不同版本。</p>
+        <p>不过这里有一个必须承认的例外，而它恰好是最有说服力的反证。</p>
+        <p>这个时代其实是有共同文本的——<strong>截图</strong>。</p>
+        <p>它已经成为通用的信息货币，正因为它自足：不用点出去，不依赖平台，原帖删了它还活着，跨App也能传。它是今天极少数能同时抵达不同圈层的东西。</p>
+        <p>但截图是一种劣化的共同文本。</p>
+        <p>它没有地址，没有出处，没有版本，可以伪造，也无法被反驳——你引用不了它的“第三段”，因为它没有段落，只有一张自称是文本的图片。</p>
+        <p>它够用来协调情绪，不够用来支撑讨论。</p>
+        <blockquote><strong>截图是共同文本的走私形态。而走私货的品质，正是它能走私的原因。</strong></blockquote>
+        <p>一个社会竟然要靠走私来维持最低限度的共同指认，这本身就是诊断。</p>
+        <h2 id="s6">四、热搜制造的是“共同听说”，不是“共同讨论”</h2>
+        <p>这里必须处理一个显而易见的反例。</p>
+        <p>今天明明还有热搜。一条热搜可以让数千万人同时知道一件事情。这难道不是共同知识吗？</p>
+        <p>是，但只是很弱的一种。</p>
+        <p>热搜提供的是一个数字和一个词。它告诉你“很多人在搜索这个词”，但它不告诉你：</p>
+        <ul>
+        <li>你身边的人在看吗？</li>
+        <li>他们看到的是哪个版本？</li>
+        <li>他们看完之后是愤怒、是好笑、还是划走了？</li>
+        <li>更重要：他们知道你在看吗？</li>
+        </ul>
+        <p>而跃迁所需要的，恰恰是最后这一层。</p>
+        <p>更关键的是，热搜的词条是一个<strong>入口</strong>，不是一个<strong>文本</strong>。你点进同一个词条，系统给你的是你自己的信息流；我点进去，系统给我的是我的信息流。两个人从同一扇门进去，走进的是两个不同的房间。</p>
+        <p>于是产生了一个必须被精确命名的区分：</p>
+        <blockquote><strong>热搜制造的是“共同听说”，不是“共同讨论”。</strong></blockquote>
+        <p>“共同听说”只需要一个词。</p>
+        <p>“共同讨论”需要一个可以被共同引用、共同指认、共同反驳、共同补充的对象。</p>
+        <p>这就是为什么微博的转评机制曾经那么接近后者，而今天的热搜词条不能替代它——转发链是可见的共同文本，热搜词条只是一个共同的入口。</p>
+        <h2 id="s7">五、被切断的还有时间</h2>
+        <p>空间上的分裂还不是最深的一刀。更深的一刀发生在时间里。</p>
+        <p>跃迁需要的从来不只是“同步”。它至少还需要两样东西：</p>
+        <blockquote><strong>延续。沉淀。</strong></blockquote>
+        <p>一个真正的公共问题，通常要经过发生、报道、争论、补充、反驳、核实、修正、继续讨论，然后形成某种暂时的判断，最后成为下一次讨论的起点。</p>
+        <p>而信息流改变的恰恰是这个结构。</p>
+        <p><strong>第一层：同步正在衰减。</strong></p>
+        <p>过去，一个大新闻出现以后，人们可能在同一个晚上围绕同一个事件讨论。今天仍然存在热搜和热点，所以我们不能夸大成“所有人各看各的”。更准确的说法是：同步变得更加不稳定，而且越来越依赖平台的即时排序。你看到的东西不一定和我同时看到——甚至同一个人在上午与晚上，看到的议题都可能完全不同。</p>
+        <p><strong>第二层：延续性正在消失。</strong></p>
+        <p>一个热点很容易爆炸，也同样很容易消失。今天全网愤怒，明天新的事件出现，后天又是另一件事，上一件事似乎就从社会注意力里蒸发了。</p>
+        <p>于是每个事件都有一个非常短暂的生命周期：</p>
+        <blockquote>爆发 → 情绪 → 消费 → 遗忘。</blockquote>
+        <p>而真正的跃迁不是把一个话题冲上热搜，它要求“几天以后我们还在讨论”，甚至“几个月以后我们还记得当时讨论到了哪里”。</p>
+        <p>信息流最擅长的，恰恰是让今天永远压过昨天。</p>
+        <p><strong>第三层：沉淀性正在消失。</strong></p>
+        <p>这才是最深的一层。</p>
+        <p>一个社会真正的公共能力，并不只是“今天能不能讨论”，而是<strong>今天讨论完以后，明天还剩下什么</strong>。</p>
+        <p>剩下一份调查、一篇文章、一组数据、一个概念、一个已经被证明错误的判断、一个尚未解决的问题——然后下一次事件发生时，人们不再从零开始。</p>
+        <p>这就是<strong>前理解</strong>（伽达默尔在《真理与方法》1960年中讨论过这个概念）。一个社会的公共讨论水平，取决于它拥有多少前理解。</p>
+        <p>有前理解的社会，讨论是这样递进的：</p>
+        <p>第一次事件：这是什么？</p>
+        <p>第二次：又来了。</p>
+        <p>第三次：这和上一次有什么区别？</p>
+        <p>第四次：当初讨论过的那个解决方案，为什么没有实现？</p>
+        <p>而没有前理解的社会，每一次都只能停在第一个问题。</p>
+        <p>于是那个荒诞的现象出现了：</p>
+        <blockquote>很多事情一次又一次发生，很多问题一次又一次引发愤怒，很多人一次又一次说“怎么又是这样”——可是每一次，我们都像第一次遇到。</blockquote>
+        <p>这不是因为人们没有情绪。恰恰相反，情绪非常充沛。</p>
+        <p>所以这句话应该改得更准确一些：</p>
+        <blockquote><strong>一个没有公共记忆的社会，可以不断愤怒，却无法积累讨论。</strong></blockquote>
+        <h2 id="s8">六、从删除到可见性控制</h2>
+        <p>到这里，必须处理一个更硬的问题：公共可见性是如何被调节的。</p>
+        <p>公众对管控的想象，大多还停留在“删除”：一条内容被删，一个账号被封，一个话题被屏蔽。这确实是它最容易辨认的形态。</p>
+        <p>但有必要区分两种机制模型。</p>
+        <p><strong>删除</strong>是有痕迹的。一条帖子被删，截图会流传；一个话题被封，被封这件事本身就会成为新的话题；一个账号消失，关注者会立刻知道发生了什么。删除是一种粗暴的机制，它必然制造记忆——甚至制造对抗性的记忆。</p>
+        <p><strong>压制可见性</strong>不留痕迹。内容没有消失，作者没有被封，话题甚至可以完整保留。它只是：不进热搜，不给推荐权重，限制跨圈层传播，压缩可见时长，让它在某个圈层内部自然冷却。</p>
+        <p>需要说明：这里描述的是两种机制模型，而不是对“今天哪一种更常见”的事实断言。我并不掌握能够证明后者的数据。</p>
+        <p>但第二种模型在制度上是真实存在的，而且有明确的文本依据。</p>
+        <p>2022年生效的《互联网信息服务算法推荐管理规定》把个性化推送、排序精选、检索过滤等一并纳入“算法推荐服务”加以规范，直接涉及首页首屏、热搜、精选、榜单等信息呈现位置，并要求平台进行人工干预和内容治理。</p>
+        <p>换句话说：</p>
+        <blockquote><strong>检索、排序、选择、推送、展示——这些本身就是公共可见性的制度性变量。</strong></blockquote>
+        <p>这不是我的推测，这是监管框架自己承认的事实。平台控制信息，从来就不只有删除这一种方式。</p>
+        <p>于是可以提出这篇文章最重要的一句推论：</p>
+        <blockquote><strong>它要防的不是“你知道”。</strong> <strong>它要防的是“你们同时知道，并且知道彼此知道”。</strong></blockquote>
+        <p>也就是说，可见性控制攻击的并不是信息的数量，而是那一次<strong>跃迁</strong>。</p>
+        <p>这一点极其重要。因为即便有一百万人看到了某件事，只要每个人都以为自己是少数，它就仍然停留在个体知晓层面，不能产生任何协调。反过来说，一次成功的可见性压制根本不需要让这件事消失——它只需要打掉那次从“我知道”到“我们知道彼此知道”的跃迁。</p>
+        <p>它的效率来自这里：</p>
+        <blockquote><strong>它不需要删掉什么，只需要让看见的人以为只有自己看见。</strong></blockquote>
+        <p>这里可以接上一项已有的研究。关于中国网络治理的大规模研究发现，审查并不简单等同于压制“批评”，而尤其关注具有集体行动、社会动员潜力的表达。</p>
+        <p>这是研究发现。下面这一句是我自己的推论：</p>
+        <blockquote><strong>如果共同知识是集体协调的必要条件之一，那么抑制“彼此知道彼此知道”的形成，就可能比单纯删除单个表达更直接地削弱公共聚合。</strong></blockquote>
+        <p>两者分得很清楚。事实归事实，推论归推论。</p>
+        <p>而这里还有一个必须说清的限定。我们不能说“无法从外部区分商业逻辑与治理逻辑”——那太绝对了，研究者完全可以通过平台规则、用户实验、透明度报告、归档比对等方法提出归因判断。</p>
+        <p>更准确、也更有力的说法是：</p>
+        <blockquote><strong>对普通用户而言，往往很难判断一条内容为什么没有获得传播。</strong></blockquote>
+        <p>一件本可能成为公共事件的事情没有成为公共事件，是因为它不够刺激？还是因为它被判定为不该成为公共事件？</p>
+        <p>对绝大多数人来说，这个问题没有答案。</p>
+        <p>而这种不可判断性，恰恰是它最有效的地方。商业逻辑为治理提供了掩护，治理逻辑也为商业提供了掩护。</p>
+        <h2 id="s9">七、可以爆，不等于可以聚</h2>
+        <p>中国网络治理对“集体行动潜力”的高度关注，带来了一个必须被命名的区分：</p>
+        <blockquote><strong>可以爆，不等于可以聚。</strong></blockquote>
+        <p>一件事情可以短时间冲上热搜，可以有无数人骂，可以有无数人转发，可以形成极高的情绪强度。但如果它很难形成持续的议题、稳定的讨论对象、跨圈层的连接、明确的问题意识，那么它最终还是会回到信息流里。</p>
+        <p>它爆炸过，然后消失。</p>
+        <p>这也解释了为什么“允许发言”和“形成公共空间”不是一回事。</p>
+        <p>一个社会完全可以允许大量个体表达，但如果表达永远停留在“我很生气”“太离谱了”“谁懂啊”“支持”“反对”，它仍然没有形成公共讨论。因为公共讨论要求的是另一套句子：</p>
+        <p>“你为什么这么判断？”</p>
+        <p>“你的证据是什么？”</p>
+        <p>“我的证据能否推翻你？”</p>
+        <p>“如果新事实出现，你是否修改观点？”</p>
+        <p>“我们刚才讨论到哪里？”</p>
+        <p>这正是“情绪传播”与“公共讨论”的分界线。所以一个社会可以拥有极高的表达量，却拥有极低的公共性。</p>
+        <h2 id="s10">八、跃迁没有消失，它降维了</h2>
+        <p>现在回到第二章结尾那个被悬置的问题。</p>
+        <p>阿希、安徒生、哈维尔都告诉我们：一个人站出来说破，就能完成跃迁。那套机制有一个没有被写出来的前提——</p>
+        <blockquote><strong>异见必须能够被共同体看见。</strong></blockquote>
+        <p>阿希的实验室里，所有人面对同一组线段，所有人的答案都当众说出。安徒生的小孩站在同一条街上，面对同一个皇帝。哈维尔的蔬菜店，橱窗开在同一条街上。</p>
+        <p><strong>而个性化分发做的第一件事，就是拆掉这个舞台。</strong></p>
+        <p>那个异见者站出来了。他的声音会被推送给谁？推给和他画像相似的人——也就是那些本来就不从众、本来就持相同看法、本来就不需要被他拯救的人。</p>
+        <p>而那些真正需要被打破沉默的人，根本不会收到他的声音。</p>
+        <p>于是有了一个反直觉的结果：</p>
+        <blockquote><strong>异见者不再打破从众。他被分拣进了另一个从众的房间。</strong></blockquote>
+        <p>但这里必须再往前推一步，否则诊断会不完整。</p>
+        <p>因为在那间屋子里，跃迁根本没有停止——它无时无刻不在发生。</p>
+        <p>饭圈的动员能力，超话的组织纪律，键政圈的黑话体系，都是教科书级别的共同知识生产：高度凝聚，高度共识，极强的“我们知道彼此知道”。部落内部，跃迁不但成立，而且效率惊人。</p>
+        <p>所以真正发生的不是共同知识的消失。</p>
+        <blockquote><strong>是它从社会尺度，退化到了部落尺度。</strong></blockquote>
+        <p>这个修正解释了一个“孤独叙事”解释不了的现象：今天的人并不孤独，反而空前抱团。真正的问题不是没有人跟你在一起，而是——</p>
+        <blockquote><strong>团与团之间，失去了翻译的可能。</strong></blockquote>
+        <p>于是同一件事呈现出两面：</p>
+        <p>一面是：每个人都以为只有自己看见了。</p>
+        <p>另一面是：每个部落都确信“我们全看见了，而且我们是对的”。</p>
+        <p>前者通向沉默，后者通向互相咆哮。它们是同一个现象的两面。</p>
+        <p>所以算法并没有拆掉舞台。</p>
+        <blockquote><strong>它只是把舞台切成了很多个小舞台。</strong></blockquote>
+        <p>每一个小舞台上，跃迁都在顺利进行；而跨舞台的跃迁，越来越难发生。</p>
+        <h2 id="s11">九、共同看见的暗面，与鲁迅的“示众”</h2>
+        <p>到这里，还有一个更不舒服的问题必须处理。</p>
+        <p>这篇文章一直在把公共性当作一件被失去的好东西。但共同知识其实是中性的放大器。</p>
+        <p>《皇帝的新装》里，哄堂大笑的人群第二天可以去撕碎骗子——也可以撕错人。人肉搜索、道德猎巫、网络暴力，依赖的恰恰是高效的共同知识生产。所有人都同时看见，所有人都知道所有人看见了，跃迁完美成立——然后一起扑向一个被错认的目标。</p>
+        <p>所以：</p>
+        <blockquote><strong>“恢复共同看见”本身，不构成一个充分的目标。</strong></blockquote>
+        <p>真正区分文明围观与暴民围观的，是第五章已经写出来的那三样东西：延续、可反驳、可修正的文本。</p>
+        <blockquote><strong>共同知识 + 无沉淀 = 暴民。</strong> <strong>共同知识 + 沉淀机制 = 公共讨论。</strong></blockquote>
+        <p>而这里有一个本土的、更扎手的对照物。</p>
+        <p>这篇文章的标题来自老舍，但理论工具几乎全是进口的：刘易斯、奥曼、平克、阿希、哈维尔、安徒生。中国现代思想里其实有现成的概念——</p>
+        <p>鲁迅写过一篇《示众》。</p>
+        <p>示众，正是“共同看见”的传统形态：围观一场处决，所有人同时看见，所有人知道所有人看见，跃迁完全成立，没有任何技术问题。</p>
+        <p>而且它还有一个更阴郁的前提——</p>
+        <blockquote><strong>人群被示以什么，本来就是按人群会怎么看而挑选过的。</strong></blockquote>
+        <p>示众从来不是把真相交给公众，它是把一部分真相交给公众，而且挑选的标准恰恰是公众的反应。这与前面那句“筛选基因型”是同一件事，只不过鲁迅在1925年就写好了。</p>
+        <p>然后呢？</p>
+        <blockquote><strong>看，不言，散去，遗忘。</strong></blockquote>
+        <p>值得注意的是《示众》真正的情节引擎：整篇小说没有任何事件，只有一个刺激接着一个刺激。人群聚拢，又散开，不是因为戏演完了，而是因为出现了新的刺激——一个卖包子的、一辆车、一声喊。</p>
+        <p>转场本能，1925年就写好了。</p>
+        <p>把这个概念接进来，一个阴郁但重要的推论浮现了：</p>
+        <blockquote><strong>这个系统杀死的，是讨论式的公共性；它保留甚至放大的，是围观式的公共性。</strong></blockquote>
+        <p>那些偶然穿透一切分层的“全民事件”，往往不是讨论，而是共振式的围观。信息流社会并没有失去共同看见——它只是把共同看见，退化成了看客的形态。</p>
+        <p>而这和“热搜仍在，广场已无”完全相容，只是把“广场”这个意象一路拉到了菜市口。</p>
+        <p>于是还有一个更冷的推论。</p>
+        <p>如果穿透分层需要极高的共振强度，那么可见性控制就不只是在减少公共事件的数量——</p>
+        <blockquote><strong>它还在筛选公共事件的基因型。</strong></blockquote>
+        <p>能穿透的，天然偏向情绪共振型，而非可讨论型。久而久之，一个社会连“共同看见”的幸存样本都是被筛选过的：留下来的，往往是最不适合讨论的那一种。</p>
+        <p>换句话说：</p>
+        <blockquote><strong>它不阻止共振。它只阻止共振变成别的什么东西。</strong></blockquote>
+        <h2 id="s12">十、公共事务的私人化</h2>
+        <p>最深的变化不是“大家不关心了”，而是<strong>公共事务被私人化了</strong>。</p>
+        <p>一个年轻人失业，从“就业问题”变成“分享一个失业后的真实一天”；一个司法争议，从“法律制度该怎么设计”变成“遇到这种事你会怎么办”；房价、教育、劳动，都变成“我亏了多少”“我家孩子怎么办”“这个公司太恶心了”。</p>
+        <p>公共问题仍然存在，只是被重新包装成个人故事。个人故事当然有价值，它让抽象的问题重新具象。但如果整个社会只能通过“我的遭遇”来理解公共问题，结构本身就很难成为讨论对象。因为：</p>
+        <blockquote><strong>我的痛苦变成了内容，你的痛苦也变成了内容，但我们很难再把两者组织成一个共同的问题。</strong></blockquote>
+        <p>它比冷漠更隐蔽——人们并没有停止关心，只是不再以一种能够彼此相加的方式关心。</p>
+        <p>而“彼此相加”，恰恰是跃迁的同义词。</p>
+        <h2 id="s13">十一、两套逻辑，共用一套分发机器</h2>
+        <p>所以这篇文章要说的，既不是“算法有多坏”，也不是“有人在操控一切”，而是：</p>
+        <blockquote><strong>存在不止一套逻辑，但它们共用同一套分发机器。</strong></blockquote>
+        <p>平台优化注意力，监管优化可预期性，创作者优化刺激性，用户优化即时满足。这些目标并不总是同向——平台有时希望争议持续得更久，治理却希望它尽快冷却。</p>
+        <p>它们不需要共同目标，也可以产生部分相同的结果。所以真正值得分析的，不是有没有一个总导演，而是：</p>
+        <blockquote><strong>不同主体在追求不同目标时，为什么会共同生产出相似的结果。</strong></blockquote>
+        <p>而共用基础设施还带来一个后果：你察觉公共性在消失，可以归因于“算法”；追问算法，它只是在做生意。反过来也一样。</p>
+        <blockquote><strong>每一方都可以指着另一方说：不是我。</strong></blockquote>
+        <h2 id="s14">尾声：热搜仍在，广场已无</h2>
+        <p>现在回头再看这个系列的题目。</p>
+        <p>第一篇的“莫谈”，是不敢说。</p>
+        <p>第二篇的“莫谈”，是渐渐感觉不到。</p>
+        <p>第三篇的“莫谈”，是即使表达，仍然不会形成真正的讨论。</p>
+        <p>而第四篇出现了更加隐蔽的一层：</p>
+        <blockquote><strong>即使所有人都看见了，也未必存在一次“共同看见”。</strong></blockquote>
+        <p>到这里，可以把整篇文章收成一条递进：</p>
+        <blockquote>最初，我们失去的是<strong>共同文本</strong>。 后来，我们失去的是<strong>共同时间</strong>。 最后，我们开始失去<strong>共同记忆</strong>。</blockquote>
+        <p>共同文本，让我们知道自己在谈什么。</p>
+        <p>共同时间，让我们知道讨论有没有继续。</p>
+        <p>共同记忆，让我们知道下一次应该从哪里开始。</p>
+        <p>三样东西全部消失，公共性就不再是被禁止，而是——</p>
+        <blockquote><strong>失去了生成条件。</strong></blockquote>
+        <p>而这里还藏着最冷的一层：连这三样东西的幸存样本，都是被挑选过的。</p>
+        <p>能穿透分层的，天然偏向情绪共振型，而非可讨论型。所以留下来的往往是共振，不是讨论——</p>
+        <blockquote><strong>它不阻止共振。它只阻止共振变成别的什么东西。</strong></blockquote>
+        <p>所以真正值得我们警惕的，从来不是“年轻人为什么只刷搞笑视频”，也不是“大家为什么不关心政治”。这种批评太容易把结构问题变成个人道德问题。</p>
+        <p>一个人当然可以喜欢宠物、游戏、明星、段子、购物、旅行、情感故事。一个社会也当然需要娱乐。</p>
+        <p>问题从来不是“为什么人们喜欢轻松”，而是——</p>
+        <blockquote><strong>为什么越来越多本来属于公共生活的问题，只能以轻松、碎片、情绪和消费的方式被处理？</strong></blockquote>
+        <p>问题也不是“为什么所有人不再看同一条新闻”，而是——</p>
+        <blockquote><strong>我们是否还拥有足够多可以共同指认、共同追踪、共同反驳、共同记忆的文本？</strong></blockquote>
+        <p>这两问听起来都很大。但公共性落到人的经验里，其实只有很小的一件事：</p>
+        <blockquote><strong>我可以不同意你，但我知道你在说什么。</strong></blockquote>
+        <p>这就是全部。它不要求我们看法一致，不要求我们彼此喜欢，更不要求谁说服谁。它只要求分歧发生的时候，双方仍然站在同一个对象面前。</p>
+        <p>而这句话正在变得越来越难说出口——不是因为人们不再说话，而是因为人们越来越不确定，自己和对方是不是还站在同一个对象面前。</p>
+        <p>安徒生的故事里，打破僵局只需要一个小孩。</p>
+        <p>可是那个小孩之所以成功，是因为他和所有旁观者站在同一条街上，面对同一个皇帝，看着同一件不存在的衣服。</p>
+        <p>而今天，我们不再站在同一条街上。</p>
+        <p>我们每一个人都有自己的皇帝，自己的街道，自己的衣服。于是每个人都可以喊出真相——在自己的信息流里，对一群本来就会同意的人。</p>
+        <p>每个人都说了。</p>
+        <p>但没有任何一件衣服，被当众说破。</p>
+        <p>而这一层之所以最难被察觉，是因为它不需要删除任何东西。没有禁声，没有封号，也没有那个刺眼的404。所有内容都还在——只是它们不再汇聚。</p>
+        <p>于是，“莫谈”的最终形态，不是没人说话。</p>
+        <blockquote><strong>是没有一种说话方式，能够让“我看见了”升级成“我们看见了”。</strong></blockquote>
+        <p>你所熟悉的那个世界并没有消失。信息还在，声音还在，愤怒还在，围观也还在。</p>
+        <p>消失的只是把“我”变成“我们”的那套机制。</p>
+        <p>而鲁迅早就写过另一种结局。</p>
+        <p>围观还在，示众还在，看客从不缺席。所有人同时看见，所有人知道所有人看见了，然后——看，不言，散去，遗忘。</p>
+        <p>人群被示以什么，本来就是按人群会怎么看而挑选过的。</p>
+        <p>真正缺席的，从来都是散场之后、人群里有人开口问一句的那个瞬间：</p>
+        <blockquote><strong>刚才到底发生了什么？</strong></blockquote>
+        <p>而《示众》给出的答案更无解：可能根本不存在“散场之后”。</p>
+        <p>人群不是散去的，是被下一件事直接吸走的——就像1925年那个看客，不是因为戏演完了才转身，而是因为街上有新的动静。</p>
+        <p>注意力永远在转场。于是那个问题永远等不到有人问出口。</p>
+        <p>---</p>
+        <blockquote>本文同步自知乎，[查看原文](https://zhuanlan.zhihu.com/p/2087307885604876909)</blockquote>
+      </article>
+    </div>
+  </main>
+  <footer class="footer" data-od-id="footer">
+    <div class="footer-content">
+      <div class="rss-feed">
+        <h3>想持续看到更新？</h3>
+        <a class="rss-btn" href="https://ausvaldoo.github.io/feed.xml"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3.5a17 17 0 0 1 16 16M4.5 10a10 10 0 0 1 9.5 9.5M5 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>通过 RSS 订阅</a>
+        <p class="social-label">Elsewhere · 在别处</p>
+        <div class="social">
+          <a href="https://github.com/Ausvaldoo" rel="me" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.zhihu.com/people/Ausvaldoo" rel="me" aria-label="知乎" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 6.3h-3.1V4.2H8.2v2.1H5.1c-.9 0-1.6.7-1.6 1.6v9.5c0 .9.7 1.6 1.6 1.6h13.8c.9 0 1.6-.7 1.6-1.6V7.9c0-.9-.7-1.6-1.6-1.6zM10 16.4H6.9v-1.4H10v1.4zm0-3H6.9v-1.4H10v1.4zm0-3H6.9V9h3.1v1.4zm3.6 5.9h-1.8l-1.6-1.6.9-.9 1.9 1.9h.6v.6zm2-3.1h-4.8v-1.4h4.8v1.4zm0-3h-4.8V9h4.8v1.3z"/></svg></a>
+          <a href="https://www.douyin.com/" rel="me" aria-label="抖音" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 2h-3v12.5a2.5 2.5 0 1 1-2.5-2.5c.3 0 .6.1.9.2V9.1a5.5 5.5 0 1 0 4.6 5.4V8.2a6.4 6.4 0 0 0 3.5 1V6.2A3.6 3.6 0 0 1 16.5 2z"/></svg></a>
+          <a href="https://www.bilibili.com/" rel="me" aria-label="哔哩哔哩" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.3a1.8 1.8 0 0 0-1.3.6 11 11 0 0 0-10 0 1.8 1.8 0 1 0-3.5.5v8.9a1.8 1.8 0 0 0 1.8 1.8h1.4a1.8 1.8 0 0 0 1.3-.5l1.2-1.2h7.8l1.2 1.2a1.8 1.8 0 0 0 1.3.5h1.4a1.8 1.8 0 0 0 1.8-1.8V8.8a1.8 1.8 0 0 0-1.8-.5zM9.5 14.3a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3zm7 0a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3z"/></svg></a>
+          <a href="https://www.xiaohongshu.com/" rel="me" aria-label="小红书" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2.5 3.5v9h2.2v-4.6l2 4.6h1.6l2-4.6v4.6h2.2v-9h-2.5l-1.9 4.4-1.9-4.4H6.5zm11.8 0v2.1h1.9v-2.1h-1.9z"/></svg></a>
+        </div>
+        <span class="copyright">© 2026 牧神的花园</span>
+        <span class="colophon">不过是温柔的疯狂 — 兰波</span>
+      </div>
+      <ul class="sitemap">
+        <li><a class="ul-link" href="../index.html?skip=1#essays"><span>Essays</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#notes"><span>Notes</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#patterns"><span>Patterns</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#smidgeons"><span>Smidgeons</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#library"><span>Library</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#antilibrary"><span>Antilibrary</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#now"><span>Now</span></a></li>
+        <li><a class="ul-link" href="garden.html"><span>Garden</span></a></li>
+        <li><a class="ul-link" href="../about.html"><span>About</span></a></li>
+        <li><a class="ul-link" href="https://ausvaldoo.github.io/posts/"><span>归档</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1"><span>回到花园</span></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../article.js"></script>
+  <script src="../nav.js"></script>
+</body>
+</html>

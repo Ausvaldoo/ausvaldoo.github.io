@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>供奉即授权——为什么刀子总是从内部长出来 · 牧神的花园</title>
+  <link rel="stylesheet" href="../palettes.css" />
+  <link rel="stylesheet" href="../nav.css" />
+  <link rel="stylesheet" href="../footer.css" />
+  <style>
+    /* 架构照抄 Maggie 文章页：窄栏 + 目录 + 引文展台 + 边注 + 图片位。
+       保留用户资产：系列导航 / 断言块 / 等宽元信息 / rust 强调。
+       顺滑滚动 = vendored Lenis；神奇移动 = 原生 View Transitions。 */
+    :root {
+      /* A 方案：Maggie 原站真实令牌（src/global.css 实测） */
+      --bg: #f6f5f1; --surface: #fcfbf7; --surface-warm: #e6e3e1;
+      --ink: #353534; --ink-soft: #4a4a46; --ink-faint: #73706d;
+      --accent: #960462; --accent-2: #04a5bb; --accent-text: #960462; --accent-soft: #f4dced; --border: #e3e3e0;
+      /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
+      --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --fs-micro: 11px; --fs-label: 12px; --fs-small: 14px; --fs-body: 17px;
+      --fs-lead: 20px; --fs-h3: 24px; --fs-h2: 30px; --fs-title: clamp(32px, 4.4vw, 52px);
+      --pad: clamp(24px, 6vw, 80px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.8; }
+    a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+    a:hover { color: var(--accent-text); text-decoration-color: var(--accent-text); }
+    :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding-inline: var(--pad); }
+    .mono { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); letter-spacing: 0.02em; }
+
+    .progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent-2); z-index: 60; }
+
+    /* 顶栏样式见 nav.css */
+    .brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--surface); flex: none; }
+
+    /* 系列条：保留用户资产 */
+    .series-strip { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .series-strip .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px; }
+    .series-strip .name { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .series-strip .idx { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); }
+    .series-strip .all { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-decoration: none; }
+
+    /* 文章头 */
+    .article-head { padding: clamp(48px, 7vw, 92px) 0 36px; }
+    .article-head h1 { font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.18; letter-spacing: -0.02em; font-weight: 600; max-width: 22ch; view-transition-name: site-title; }
+    .article-head .sub { margin-top: 18px; font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); color: var(--ink-soft); line-height: 1.5; }
+    .article-head .meta { margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); }
+
+    /* 三列布局：左目录 / 中正文 / 右边注预留 */
+    .reading { display: grid; grid-template-columns: 200px minmax(0, 660px) 200px; gap: 40px; padding-top: 40px; border-top: 1px solid var(--border); justify-content: center; }
+    .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 60px); overflow: auto; }
+    .toc-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-faint); margin-bottom: 14px; }
+    .toc a { display: block; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); text-decoration: none; padding: 5px 0; line-height: 1.5; }
+    .toc a:hover { color: var(--accent-text); }
+    .toc a.active { color: var(--accent-2); font-weight: 600; }
+
+    .prose { font-size: var(--fs-body); line-height: 1.8; }
+    .prose p { margin-bottom: 22px; }
+    .prose h2 { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; margin: 56px 0 20px; line-height: 1.3; }
+    .prose h3 { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; margin: 36px 0 16px; }
+    .prose strong { font-weight: 700; }
+    .prose a { color: var(--accent-text); text-decoration-color: var(--accent-soft); }
+
+    /* 引文展台：照抄 Maggie 的"证据卡片"（引文 + 出处 + 年份） */
+    .exhibit { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 6px; padding: 22px 24px; margin: 32px 0; }
+    .exhibit .label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    .exhibit blockquote { font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink); }
+    .exhibit .cite { margin-top: 14px; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); line-height: 1.6; }
+
+    /* 断言块：保留用户签名式排版 */
+    .claim { font-family: var(--font-display); font-size: var(--fs-lead); line-height: 1.55; border-left: 2px solid var(--accent); background: transparent; padding: 2px 0 2px 20px; margin: 30px 0; color: var(--ink); }
+    .claim strong { font-weight: 400; color: var(--ink); }
+
+    /* 图片位：Maggie 的证据图预留 */
+    .figure { margin: 34px 0; }
+    .figure .ph { aspect-ratio: 16/9; background: var(--surface-warm); border: 1px dashed var(--border); border-radius: 6px; display: grid; place-items: center; font-family: var(--font-display); font-size: 40px; color: var(--accent-soft); }
+    .figure figcaption { margin-top: 10px; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); text-align: center; }
+
+    /* 边注：右侧栏 */
+    .margin-note { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.6; padding-left: 14px; border-left: 1px solid var(--border); }
+    .margin-note .mn-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 6px; }
+
+    .prose ol, .prose ul { margin-bottom: 22px; padding-left: 24px; }
+    .prose li { margin-bottom: 8px; }
+
+    .assumed { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 18px 22px; margin: 0 0 36px; }
+    .assumed .a-label { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; }
+    .assumed p { margin-top: 8px; font-size: var(--fs-small); color: var(--ink-soft); }
+
+    /* 文末尾注 + 系列上下篇（保留用户资产） */
+    .endnotes { margin-top: 56px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .endnotes .en-title { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-bottom: 12px; }
+    .endnotes ol { padding-left: 22px; font-size: var(--fs-small); color: var(--ink-soft); }
+    .pager { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .pager .pg-dir { display: block; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); margin-bottom: 6px; }
+    .pager .pg-title { font-family: var(--font-ui); font-size: var(--fs-small); }
+    .pager .next { text-align: right; }
+    .postscript { margin-top: 48px; font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }
+
+    /* 页脚样式见 footer.css */
+
+    ::view-transition-group(site-title) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+
+    @media (max-width: 1100px) {
+      .reading { grid-template-columns: 170px minmax(0, 660px); }
+      .margin-col { display: none; }
+    }
+    @media (max-width: 760px) {
+      .reading { grid-template-columns: 1fr; }
+      .toc { position: static; max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+      .toc a { display: inline-block; margin-right: 12px; }
+      .pager { grid-template-columns: 1fr; gap: 16px; }
+      .pager .next { text-align: left; }
+      .pal-switcher { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    /* 配色预览切换器（原型评审用） */
+    .pal-switcher { position: fixed; right: 16px; bottom: 16px; z-index: 90; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.12); max-width: 320px; }
+    .pal-switcher .ps-title { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--ink-faint); letter-spacing: 0.06em; margin-bottom: 8px; }
+    .pal-switcher .ps-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pal-switcher button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; position: relative; }
+    .pal-switcher button[aria-pressed="true"] { border-color: var(--ink); transform: scale(1.15); }
+    .pal-switcher button span { position: absolute; inset: 2px; border-radius: 50%; }
+    .pal-switcher .ps-note { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); margin-top: 8px; }
+  
+    .prose strong { font-weight: 400; color: var(--ink); border-bottom: 1px solid var(--accent-soft); padding-bottom: 1px; }
+  </style>
+</head>
+<body data-od-id="page-article">
+  <header class="nav" data-od-id="nav">
+    <div class="wrap">
+      <a class="brand" href="../index.html?skip=1" data-od-id="brand"><img class="brand-logo" src="../assets/mouse-logo.jpg" alt="小老鼠 logo" />牧神的花园</a>
+      <div class="right" data-od-id="main-nav">
+        <div class="popover">
+                    <a class="garden-link" href="garden.html">The Garden</a>
+          <button class="popover-button" aria-expanded="false" aria-controls="garden-menu" aria-label="展开花园目录"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="megamenu hidden" id="garden-menu" role="list">
+            <div class="mega-grid">
+              <a class="mega-item" href="../index.html?skip=1#essays" role="listitem"><span class="mega-icon">✎</span><div><p class="mega-title">Essays · 长文</p><p class="mega-desc">有主张的长篇叙事写作</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#notes" role="listitem"><span class="mega-icon">◌</span><div><p class="mega-title">Notes · 笔记</p><p class="mega-desc">还没完全想清楚的东西</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#patterns" role="listitem"><span class="mega-icon">◇</span><div><p class="mega-title">Patterns · 模式</p><p class="mega-desc">反复出现的思考骨架</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#smidgeons" role="listitem"><span class="mega-icon">⁘</span><div><p class="mega-title">Smidgeons · 碎片</p><p class="mega-desc">有趣的链接、论文与小念头</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#library" role="listitem"><span class="mega-icon">▤</span><div><p class="mega-title">Library · 书库</p><p class="mega-desc">读过并推荐的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#antilibrary" role="listitem"><span class="mega-icon">◫</span><div><p class="mega-title">Antilibrary · 想读</p><p class="mega-desc">想读、或假装读过的书</p></div></a>
+              <a class="mega-item" href="../index.html?skip=1#now" role="listitem"><span class="mega-icon">↗</span><div><p class="mega-title">Now · 近况</p><p class="mega-desc">此刻正在做的事</p></div></a>
+            </div>
+          </div>
+        </div>
+        <a class="ul-link random-link" href="../article.html" data-random><span>随机读一篇</span></a>
+        <a class="ul-link" href="../about.html"><span>About</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="切换菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="menu-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" data-od-id="mobile-menu">
+      <a href="../index.html?skip=1#essays">Essays</a><a href="../index.html?skip=1#notes">Notes</a><a href="../index.html?skip=1#patterns">Patterns</a><a href="../index.html?skip=1#smidgeons">Smidgeons</a><a href="../index.html?skip=1#library">Library</a><a href="../index.html?skip=1#antilibrary">Antilibrary</a><a href="../index.html?skip=1#now">Now</a><a href="../article.html" class="random-link" data-random>随机读一篇</a>
+    </div>
+  </header>
+  <div class="series-strip" data-od-id="series-strip"><div class="wrap"><span class="name">语言即世界</span><span class="idx">连载</span><a class="all" href="index.html#essays">查看整个系列 →</a></div></div>
+  <main class="wrap">
+    <header class="article-head" data-od-id="article-head">
+      <h1>供奉即授权——为什么刀子总是从内部长出来</h1>
+      <p class="sub">一、一首歌，你只会唱三分之一 有一次在一个场合，全场起立唱《国际歌》。 唱到”这是最后的斗争，团结起来到明天”，第二段结束，然后直接跳到”是谁创造了人类世界”。 中间没有停顿。没有人觉得少了什么。 因为大家都只会这三段。…</p>
+      <div class="meta">
+        <span>Planted 2026.11.24</span>
+        <span>Essay · 信息与认知</span>
+      </div>
+    </header>
+    <div class="reading">
+      <aside class="toc" aria-label="本文目录" data-od-id="table-of-contents">
+        <p class="toc-title">目录 / Contents</p>
+        <a href="#s1">一、一首歌，你只会唱三分之一</a>
+<a href="#s2">二、时间线</a>
+<a href="#s3">三、第三段：一份账单</a>
+<a href="#s4">四、第四段：所有权</a>
+<a href="#s5">五、第五段：枪口</a>
+<a href="#s6">六、于是有了两条判据</a>
+<a href="#s7">七、列宁给这个动作起了名字</a>
+<a href="#s8">八、红歌：一个现成的选本</a>
+<a href="#s9">一个有意思的案例</a>
+<a href="#s10">九、四种选本，四种机制</a>
+<a href="#s11">九·五、一个下午，在学习室里</a>
+<a href="#s12">十、真正的核心：供奉即授权</a>
+      </aside>
+      <article class="prose" data-od-id="article-body">
+        <h2 id="s1">一、一首歌，你只会唱三分之一</h2>
+        <p>有一次在一个场合，全场起立唱《国际歌》。</p>
+        <p>唱到”这是最后的斗争，团结起来到明天”，第二段结束，然后直接跳到”是谁创造了人类世界”。</p>
+        <p>中间没有停顿。没有人觉得少了什么。</p>
+        <p><strong>因为大家都只会这三段。</strong></p>
+        <p>《国际歌》原诗是六段。</p>
+        <p>1871 年，巴黎公社失败后的那个六月，欧仁·鲍狄埃写下它。1887 年通行本刊行，六段加叠句。</p>
+        <p><strong>而今天唱的是第一、第二、第六段。</strong></p>
+        <p>中间三段——第三、第四、第五——从来没有进过通行版本。</p>
+        <p>这件事常被说成”《国际歌》后来删了歌词”。</p>
+        <p>这个说法的时间顺序是错的，而且错得有意义。</p>
+        <h2 id="s2">二、时间线</h2>
+        <p>可查的时间线是这样的：</p>
+        <p>1871 年，鲍狄埃写六段。 1887 年，通行本刊行，还是六段，狄盖特作曲。 <strong>1902 年，柯茨（Аркадий Коц）俄译——只译了第 1、2、6 段和叠句</strong>，发表在伦敦和日内瓦的移民刊物《生活》第 5 期。 此后俄文版一直是三段。 1918 年，苏维埃第三次代表大会定《国际歌》为国歌。 1923 年，瞿秋白据俄文转译，同样三段，第一次把 Internationale 音译成”英德纳雄纳尔”。 1943 年 12 月，苏联批准新国歌。1944 年 3 月 15 日，《牢不可破的联盟》首次在电台播出，取代《国际歌》。 1962 年，中译修订，还是三段。</p>
+        <p>所以不是”后来没了”，是从进入俄语的第一天起，进仪式的就只有三段。</p>
+        <p>这里有一个更精确的区分，比”从未有过”更锋利：</p>
+        <p>完整六段俄译后来出现过。它存在，只是没有进主要仪式。</p>
+        <blockquote>不是没有过完整版，是有过，而且没有进仪式。\ 缺失可以归因于条件限制；选择只能归因于判断。</blockquote>
+        <p><strong>而”选择”是可以被追问的。</strong></p>
+        <h2 id="s3">三、第三段：一份账单</h2>
+        <p>我把被删的三段抄在这里。下面是大意译文，因为这三段没有通行的中译。</p>
+        <blockquote>国家压迫，法律欺诈，税收榨取不幸者；富人没有义务，穷人的权利是空话。\ 没有无义务的权利，也没有无权利的义务。</blockquote>
+        <p>这一段的性质，和保留的三段完全不同。</p>
+        <p>保留的第一段是”起来，饥寒交迫的奴隶”——”奴隶”是一个抽象身份，谁是奴隶？没有说。</p>
+        <p>保留的第二段是”从来就没有什么救世主，也不靠神仙皇帝”——救世主、神仙、皇帝，三个都是前现代的、神话性的、或者已经被推翻的。</p>
+        <p>而第三段指向的不是抽象的国家，是三个具体的装置：</p>
+        <p>法律。税收。权利与义务的分配。</p>
+        <p>它说法律是”欺诈”——这不是在批评某一部恶法，是在说现行法律的性质。</p>
+        <p>它说税收”榨取不幸者”——这是对财政制度的判断。</p>
+        <p>它说”富人没有义务，穷人的权利是空话”——这是对阶级立法的判断。</p>
+        <p>而最后那句”没有无义务的权利，也没有无权利的义务”，是一个法哲学命题。</p>
+        <p>它不是在控诉。它是在提出一个标准。</p>
+        <p>而这个标准，可以被用来检验任何一部具体的法律。</p>
+        <p>这就是第三段的危险之处：它不只是否定，它提供了一个判据。</p>
+        <p><strong>一个可以被用来检验当下的判据。</strong></p>
+        <h2 id="s4">四、第四段：所有权</h2>
+        <blockquote>矿山和铁路的帝王，除了掠夺劳动还做过什么？\ 劳动者创造了这一切，应当归还劳动者。</blockquote>
+        <p><strong>注意”矿山和铁路”这个组合。</strong></p>
+        <p>这不是抽象的”资本”，是 1870 年代最具体的基础设施——煤矿、铁路，当时工业资本的核心形态。</p>
+        <p>而”帝王”这个词，把资本家比作君主——这是一个政治比喻，不是经济描述。</p>
+        <p>它在说：所有权是一种政治权力，不只是经济关系。</p>
+        <p>这一段不能唱，原因很清楚：它指向的是所有权本身。</p>
+        <p>而所有权，是任何一个现存制度都不会允许被公开质疑的东西。</p>
+        <h2 id="s5">五、第五段：枪口</h2>
+        <blockquote>在我们之间实现和平，对暴君开战；在军队中实行罢工，枪托朝上，解散队伍；\ 如果那些食人者坚持把我们变成英雄，他们很快就会知道，<strong>我们的子弹是给自己的将军的。</strong></blockquote>
+        <p>这是全诗最锋利的一段，也是唯一直接谈到暴力的一段。</p>
+        <p><strong>注意它的结构：</strong></p>
+        <p>先区分两种战争——”在我们之间实现和平”（我们之间不打），”对暴君开战”（对上面打）。</p>
+        <p>再提出具体策略——”在军队中实行罢工”。不是叛逃，是拒绝执行。</p>
+        <p>最后是威胁——”我们的子弹是给自己的将军的”。</p>
+        <p>危险的不在于它主张暴力。它主张的恰恰是先停火。</p>
+        <p>危险在于它指明了一个方向：枪口应该朝上。</p>
+        <p>而”枪口朝上”这个意象，是可以被任何一支军队的士兵理解的。</p>
+        <p>这就是它不能被保留的原因：它不是一首歌，是一句口令。</p>
+        <h2 id="s6">六、于是有了两条判据</h2>
+        <p>把保留的三段和被删的三段放在一起，规律很清楚：</p>
+        <p>| 段 | 否定对象 | 时间指向 | 是否保留 | | :--- | :--- | :--- | :--- | | 一 | 奴隶状态 | 无（抽象） | 保留 | | 二 | 救世主、神仙、皇帝 | 过去／神话 | 保留 | | 三 | 法律、税收、权利分配 | 当下 | 删 | | 四 | 矿山、铁路的所有权 | 当下 | 删 | | 五 | 军队、将军 | 当下 | 删 | | 六 | 寄生虫（肯定为主） | 无 | 保留 |</p>
+        <p><strong>两条判据：</strong></p>
+        <p><strong>第一，时间指向能不能被固定。</strong></p>
+        <p>指向过去的可以唱——因为现在不是旧社会了。 指向抽象未来的可以唱——因为它还没来，不针对任何人。 指向当下的不能唱。</p>
+        <p><strong>第二，对象的具体性能不能被模糊。</strong></p>
+        <p>指向神话的可以唱。 指向抽象制度的可以唱。 指向具体装置的（法律、税收、军队）不能唱。</p>
+        <p><strong>合起来：</strong></p>
+        <blockquote>能唱的是：一个已经过去的、或者抽象的否定。\ 不能唱的是：一个当下的、具体的否定。</blockquote>
+        <p>而这个判据的适用范围，远不止《国际歌》。</p>
+        <p>它适用于任何被反复演唱的、带有否定内容的文本：国歌、军歌、纪念歌曲、教材选段、经典文献摘编。</p>
+        <p>每一次选编，都在做同一个动作：把否定指向它能够被固定的地方。</p>
+        <h2 id="s7">七、列宁给这个动作起了名字</h2>
+        <p>筛选只是第一步。更彻底的技术是阉割。</p>
+        <p>这个词不是我的比喻。列宁在《国家与革命》（1917）里用过它。</p>
+        <p>原文：</p>
+        <blockquote>当伟大的革命家在世时，压迫阶级总是不断迫害他们……在他们逝世以后，便试图把他们变为<strong>无害的神像</strong>，可以说是把他们<strong>偶像化</strong>，赋予他们的名字某种荣誉，以便”安慰”和愚弄被压迫阶级，同时却阉割革命学说的内容，磨去它的革命锋芒，把它庸俗化。</blockquote>
+        <p><strong>注意这三句的排列：</strong></p>
+        <p>迫害（在世时）→ 偶像化（逝世后）→ 阉割（与偶像化同时）。</p>
+        <p>第二和第三是并列的，而且必须同时发生。</p>
+        <blockquote>抬高与掏空同步进行：名字被赋予荣誉，内容被抽掉锋芒。</blockquote>
+        <p><strong>而没有前半步，后半步做不成。</strong></p>
+        <p><strong>为什么？</strong></p>
+        <p>因为一个被公开否定的思想家，反而会保留他的锋芒。”他们说他是错的”这个判断，会让读者好奇”他到底说了什么”。</p>
+        <p>而一个被供奉的思想家，会被”我们都很尊敬他”这个态度覆盖掉——尊敬是一种不需要读原文的姿态。</p>
+        <p>列宁在同一段里还写了一句更精确的：</p>
+        <blockquote>现在，当资产阶级和机会主义者把马克思<strong>庸俗化</strong>的时候，他们特别起劲地”赞成”马克思的某些方面……</blockquote>
+        <p>“特别起劲地赞成某些方面”——这句话很毒。</p>
+        <p>阉割不是删掉全部，是保留一部分，并且反复强调那一部分。</p>
+        <p>保留哪一部分？”某些方面”——那些不会威胁当下的方面。</p>
+        <p>这就是”无害的神像”的完整含义：它不是没有内容，是内容被筛过了，只剩下安全的那些。</p>
+        <h2 id="s8">八、红歌：一个现成的选本</h2>
+        <p>《国际歌》是一个案例。但选本不止一个。</p>
+        <p>看那些被反复播放的革命歌曲，可以分出两类：</p>
+        <p><strong>A 类：歌颂性。</strong> 赞美对象、抒发情感、集体抒情。</p>
+        <p><strong>B 类：控诉性。</strong> 指认敌人、描述苦难、号召行动。</p>
+        <p>A 类的主体是”我们赞美”。B 类的主体是”我们反抗”。</p>
+        <p>而保留下来、被反复播放的，绝大多数是 A 类，或者 B 类中被弱化了具体对象的那一部分。</p>
+        <h2 id="s9">一个有意思的案例</h2>
+        <p>《义勇军进行曲》被保留下来了，而且它是国歌——最正统的那一首。</p>
+        <p><strong>但它同时是最”危险”的那一类：</strong></p>
+        <blockquote>起来！不愿做奴隶的人们！把我们的血肉，筑成我们新的长城！\ 中华民族到了最危险的时候，每个人被迫着发出最后的吼声！</blockquote>
+        <p>“最危险的时候”——这是一个现在时的判断。</p>
+        <p>“被迫着发出最后的吼声”——这是一个具体的、当下的行动号召。</p>
+        <p><strong>它为什么能留下来？</strong></p>
+        <p>因为它被历史化了：固定在 1935 年，固定在抗日战争。</p>
+        <p>而它有一个反证：1978 年，歌词曾被改填；1982 年，恢复原词。</p>
+        <p>那次改填，理由是”适应新的历史时期”。恢复原词，理由也是”适应新的历史时期”。</p>
+        <p>两次都用了同一个理由，而结论相反。</p>
+        <p><strong>这说明什么？</strong></p>
+        <p>说明”适应新的历史时期”不是一个判据，是一个位置——谁都可以站在这个位置上，给出相反的结论。</p>
+        <h2 id="s10">九、四种选本，四种机制</h2>
+        <p><strong>选本有很多种，机制并不相同。</strong></p>
+        <p><strong>第一种，教材。最强制。</strong></p>
+        <p><strong>原因只有一个：考试。</strong></p>
+        <p>一个学生可以不喜欢课文，但他必须记住它。而”必须记住”会在两个层面留下痕迹：他能背出那些句子；那些句子成了他理解世界的默认框架。</p>
+        <p><strong>教材有四个特点：</strong>它不删，它选（被选进来的是完整的，但”没有被选进来的”从不会被提及）；它有注释（注释决定怎么理解）；它有课后题（课后题决定重点是什么）；它有时间限制（一篇文章占几个课时，决定它被消化的深度）。</p>
+        <p>四个特点合起来：教材不只是给你文本，它给你一套解读文本的方法。而这个方法会被带到教材之外。</p>
+        <p><strong>第二种，语录本。最抽离。</strong></p>
+        <p><strong>它把文本切碎，只留下句子。</strong></p>
+        <p>后果是：句子失去了上下文，因此失去了它的条件。</p>
+        <p>一句”革命不是请客吃饭”，在原文里是一个具体判断；在语录里，它变成了一条格言。</p>
+        <p>而格言的特点，就是可以被用在任何地方。</p>
+        <p><strong>这就是语录本的双重效果：</strong>对供奉者，它提供最大的灵活性；对使用者，它提供最小的信息量。</p>
+        <p>所以语录本是最容易被反向使用的选本，也是最容易被消耗的选本。</p>
+        <p><strong>第三种，推荐书目。最松散，也最有效。</strong></p>
+        <p>它看起来最弱——只是”建议你读这些”，不强制。</p>
+        <p>但它塑造的是”什么算正经书”这个判断。</p>
+        <p>一个读过推荐书目的人，会不自觉地用这个书单衡量其他的书：不在单子上的，可能不重要；在单子上的，一定重要。</p>
+        <p>而这个过程不需要任何人执行——它发生在读者的自我评估里。</p>
+        <p>这就是”软筛选”：它不禁止你读别的，它让你觉得没必要读别的。</p>
+        <p><strong>第四种，纪念文集。最仪式化。</strong></p>
+        <p>它的功能不是让人读，是让人知道”有这么一本书”。</p>
+        <p>典型命运是：出版、首发、报道、赠阅、上架、落灰。</p>
+        <p>而它的作用在”出版”这一刻就完成了——因为它证明了一件事：这个人的思想被承认了。</p>
+        <p>四种选本的效力排序，大概是：教材（最深）＞ 推荐书目（深）＞ 语录本（中）＞ 纪念文集（最浅）。</p>
+        <p>注意第二行：推荐书目的强制力最低，但影响可能很深。</p>
+        <p>因为它作用在”选择”这个环节——而选择比接受更根本。</p>
+        <h2 id="s11">九·五、一个下午，在学习室里</h2>
+        <p>这一节是类型化的场景，不是某一次具体的会。</p>
+        <p>下午三点，一间会议室。桌上有茶杯，每人面前一份材料。</p>
+        <p>材料是同一份，一共十二页。</p>
+        <p>主持人说：今天学习这份文件，大家读一读，等会儿交流。</p>
+        <p>第一个发言的人，读的是第一页第二段。</p>
+        <p>第二个发言的人，读的也是第一页第二段。</p>
+        <p><strong>第三个人补充，引用的还是那一段。</strong></p>
+        <p>一个小时过去，十二页的材料，被读了两页。</p>
+        <p><strong>而所有人都在认真记笔记。</strong></p>
+        <p><strong>为什么是那一段？</strong></p>
+        <p><strong>因为那一段是”核心要义”。</strong></p>
+        <p>而”核心要义”这个说法，已经完成了一次筛选：它告诉你哪一段最重要，因此暗示其余部分不那么重要。</p>
+        <p><strong>于是没有人往后翻。</strong></p>
+        <p>不是不让翻，是没必要翻——既然已经说了核心在哪里。</p>
+        <p><strong>会开完了，要写心得。</strong></p>
+        <p>每个人写三百字。大部分人写的是同一句话的变体：</p>
+        <p>“通过学习，我深刻认识到……”</p>
+        <p><strong>“深刻认识”——这个词有意思。</strong></p>
+        <p>它描述的是一个状态，不是一个动作。你”认识到”了什么？不知道。你”深刻”到什么程度？不知道。</p>
+        <p>但这句话必须写。因为不写，就说明你”没有认识”。</p>
+        <p><strong>而”没有认识”是一个政治问题。</strong></p>
+        <p><strong>这个场景要说明什么？</strong></p>
+        <p>它说明”供奉”不是发生在纪念堂里的。</p>
+        <p>它发生在会议室里，发生在一个人翻开材料时决定”读第一页就够了”的那个瞬间。</p>
+        <p><strong>而这个决定，没有人逼他做。</strong></p>
+        <p>他只是知道：读第一页，保险；往后翻，可能翻出问题。</p>
+        <p>而”可能翻出问题”这件事，不需要有人告诉他。</p>
+        <p>所以”供奉”最日常的形态，不是雕像，是”核心要义”。</p>
+        <p>因为它用一个词，替所有人完成了筛选。</p>
+        <p>而筛选一旦完成，就没有人需要禁止任何东西了。</p>
+        <h2 id="s12">十、真正的核心：供奉即授权</h2>
+        <p>前面说的都是”做了什么”。这一节说一个更基本的问题：为什么这件事挡不住。</p>
+        <h2 id="s13">机制只有一步</h2>
+        <p><strong>它藏在”供奉”这个动作本身里面：</strong></p>
+        <blockquote>把一个符号抬到”不可批评”的位置，等于宣布：这个符号高于当下的解释权。</blockquote>
+        <p>这个动作看似只给了它一样东西——免于被批评。</p>
+        <p><strong>实际上给了它两样：</strong></p>
+        <p><strong>第一，免于被批评。</strong>当下的任何人不能否定它。</p>
+        <p><strong>第二，免于被解释。</strong>当下的任何人也无权规定它”应该被怎么用”。</p>
+        <p>第二项是自动附带的，无法单独撤销。</p>
+        <p><strong>原因很简单：</strong></p>
+        <p>一个符号之所以不可批评，是因为它的合法性来自自身，而不是来自当下的任何理由。</p>
+        <p>那么同理，使用它也不需要向当下说明理由。</p>
+        <blockquote>你不能用它来反对它自己；但任何人都可以用它来反对当下。\ 而这两半是同一句话。</blockquote>
+        <h2 id="s14">这是逻辑，不是修辞</h2>
+        <p>设 X 是一个被供奉的符号。供奉意味着：</p>
+        <p>1. X 的合法性不依赖于当下的任何权威（否则它就不是被供奉的，只是被认可的）</p>
+        <p>2. 因此，当下没有任何权威有权判定 X 的”正确用法”</p>
+        <p>从 1、2 直接推出：任何人使用 X，都不需要向当下请求许可。</p>
+        <p>而”不需要请求许可”的另一面，就是”当下无法阻止”。</p>
+        <p><strong>所以：</strong></p>
+        <blockquote>一个体制不能阻止自己供奉的符号被反向使用，因为阻止的唯一办法是否定那个符号——而否定它，就是否定自己的合法性来源。</blockquote>
+        <h2 id="s15">一个检验</h2>
+        <p>如果这个命题成立，那么”被供奉得越高的符号，越容易被反向使用”。</p>
+        <p>反过来：没有被供奉的符号，应该不容易被反向使用。</p>
+        <p><strong>这个反例存在吗？</strong></p>
+        <p>存在。日常语言里的大量词汇，都没有被供奉——”天气”“吃饭”“上班”。</p>
+        <p><strong>而它们从来不被用来做政治批评。</strong></p>
+        <p>为什么？因为它们没有”高于当下解释权”的地位。用它们说话，就只是一句普通的话。</p>
+        <p>而”被供奉”的符号，用它说话时，会带来一种额外的重量。</p>
+        <p><strong>这个重量，就是授权。</strong></p>
+        <h2 id="s16">十一、一个必须回应的反驳：那它为什么能垄断解释？</h2>
+        <p>前面那个推论，有一个看起来致命的反对意见。</p>
+        <blockquote>你说”供奉意味着当下无权规定用法，因此任何人都可以用它”。\ 但现实中，供奉方恰恰会通过”权威解读”“正本清源”来垄断解释权。\ 如果它能做到这一点，那么”任何人都可以用它”就是假的。</blockquote>
+        <p>这个反驳必须认真对待。如果它成立，第十节整节作废。</p>
+        <h2 id="s17">第一步：区分”逻辑权利”与”实际能力”</h2>
+        <p>|  | 逻辑权利 | 实际能力 | | :--- | :--- | :--- | | 问的是 | 使用它，需不需要请求许可 | 使用了，会不会被打压 | | 由什么决定 | 符号的地位 | 当下的力量对比 |</p>
+        <p>一个人有权利做某事，和他做了之后会不会被处理，是两个问题。</p>
+        <p><strong>第十节说的是前者，不是后者。</strong></p>
+        <p>但这个回应太便宜了。它把问题推给了”权利与能力的区分”，而没有回答一个更难的：</p>
+        <p>如果官方真的能规定”只能这样理解”，那不就等于它有权规定用法了吗？</p>
+        <h2 id="s18">第二步：垄断解释权的代价</h2>
+        <p>假设供奉方宣布：”这个符号只有一个正确理解，就是我们给的这个。”</p>
+        <p><strong>它做了什么？</strong></p>
+        <p>它把这个符号的合法性，绑定到了自己的解释上。</p>
+        <p>而”合法性来自自身，不来自当下”——这是供奉的定义。</p>
+        <p>一旦它说”这个符号的意思是 X，且只能理解为 X”，它就在说：”这个符号的合法性，依赖于我们对它的解释。”</p>
+        <p><strong>这就把”供奉”降格为”认可”。</strong></p>
+        <p>|  | 认可 | 供奉 | | :--- | :--- | :--- | | 我承认你，因为 | 你的意思符合我的需要 | 你的地位不依赖于我 | | 我可以撤回吗 | 可以 | 不可以 | | 谁有最终解释权 | 我 | 没有人 |</p>
+        <p><strong>所以：</strong></p>
+        <blockquote>垄断解释权不是”供奉即授权”的反例，是”供奉”这个动作的自我破坏。\ 它可以做到，但它做到的同时，已经把供奉变成了认可。</blockquote>
+        <h2 id="s19">第三步：但这个自我破坏可以短期成功</h2>
+        <p>“自我破坏”是一个长期判断。而在短期内，它完全可以成功。</p>
+        <p>只要没有人挑战，这个破坏就不会显现。</p>
+        <p><strong>所以准确的表述是三句，不是一句：</strong></p>
+        <p>1. 供奉授予了逻辑上的许可（这是结构）</p>
+        <p>2. 垄断解释权可以用实际权力抵消这个许可（这是能力）</p>
+        <p>3. 但抵消的同时，它在消耗供奉本身（这是代价）</p>
+        <blockquote>所以不是”挡不住”，是”挡得住的代价，是把自己从供奉者变成认可者”。</blockquote>
+        <h2 id="s20">这解释了一个现象</h2>
+        <p>为什么”权威解读”往往伴随着”不许讨论”。</p>
+        <p><strong>因为讨论会暴露那个矛盾。</strong></p>
+        <p>一个真正被供奉的符号，不需要禁止讨论——因为它的地位不依赖于任何人的理解。</p>
+        <p>而一个需要禁止讨论的符号，恰恰说明它的地位已经依赖于某种理解了。</p>
+        <blockquote>“禁止讨论”这个动作本身，是一个信号：它在说”这个符号很神圣”，但它同时在做一件只有”不神圣”的东西才需要做的事。</blockquote>
+        <h2 id="s21">还有一个更实际的问题</h2>
+        <p><strong>垄断解释权需要持续投入。</strong></p>
+        <p>因为符号的原文还在，任何人都可以读。</p>
+        <p>而要维持”只有我们的理解是正统”，就必须：不断地重复官方解读；不断地处理”错误理解”；不断地防止原文被独立阅读。</p>
+        <p><strong>这三件事，每一件都是持续的支出。</strong></p>
+        <p>而”供奉”本来是一个一劳永逸的动作——抬上去，就不用管了。</p>
+        <p>所以垄断解释权，把一劳永逸变成了持续支出。</p>
+        <p>这就是它的不可持续性：不是做不到，是做起来太贵。</p>
+        <h2 id="s22">十二、苏联：回到列宁</h2>
+        <p>这个机制在历史上有过一次大规模实验。</p>
+        <h2 id="s23">1987 年，一个报告</h2>
+        <p>戈尔巴乔夫在十月革命七十周年大会上作报告。</p>
+        <p><strong>核心逻辑可以概括为一句话：</strong></p>
+        <blockquote>列宁去世之后，苏联存在的一切问题，都是违背列宁主义的结果。</blockquote>
+        <p><strong>注意这个句式的结构：</strong>它承认问题存在；但它把原因放在”违背”上，不放在列宁主义本身；因此解决方案是”回到列宁”，不是”放弃列宁”。</p>
+        <h2 id="s24">通常的解释，只对了一半</h2>
+        <p>这个操作通常被解释为策略：借一个不能批评的名字，来批评能批评的人。</p>
+        <p><strong>这个解释有道理，但它只对了一半。</strong></p>
+        <p><strong>而且是不重要的那一半。</strong></p>
+        <h2 id="s25">真正的原因在语言这一层</h2>
+        <p><strong>可用的公共词汇库里只有这些。</strong></p>
+        <p><strong>你不能凭空创造一种合法语言。</strong></p>
+        <p><strong>为什么？</strong></p>
+        <p>因为在一个已经完成词汇替换的语言里，任何新造的词都不具有权威。</p>
+        <p>你说”我们需要一种新的治理模式”——对方会问：”什么模式？谁说的？有什么依据？”</p>
+        <p>而你说”列宁早就指出过”——对方就不能这样问。</p>
+        <p><strong>因为列宁的名字本身，就是依据。</strong></p>
+        <p><strong>所以：</strong></p>
+        <blockquote>这不是策略选择，是语言约束。\ 在配给与替换完成之后，唯一还有权威的词，是被供奉的那些。</blockquote>
+        <h2 id="s26">但它有一个反身性</h2>
+        <p>这个操作本身，也可以被仪式化吸收。</p>
+        <p>“引用原文”可以变成一种姿态——所有人都引用，所有人都不读。</p>
+        <p>当引用变成仪式，它就不再是夺回，而是另一种供奉。</p>
+        <p>这就是为什么”夺回”是必要非充分条件：它需要有人真的读，而不只是引。</p>
+        <h2 id="s27">十三、一个符号的一生</h2>
+        <p>“供奉即授权”容易被读成一个静态的判断：符号一旦被抬高，就永久地具有了反向使用的可能。</p>
+        <p>但实际情况是动态的。一个符号有生命周期。</p>
+        <p><strong>第一阶段：被创造。</strong></p>
+        <p><strong>有具体内容，指向具体对象。</strong>《国际歌》在 1871 年写出来时，”矿山和铁路的帝王”指的就是当时法国的矿主和铁路资本家。</p>
+        <p><strong>这个阶段的符号，是不可供奉的。</strong>因为它太具体了。你没法把它抬到”全民族的精神财富”这个高度，因为它明确地站在某一边。</p>
+        <p>所以第一阶段的符号，通常是被压制的，不是被供奉的。</p>
+        <p><strong>第二阶段：被使用。</strong>仍被读，仍被引用原文。效力来自内容本身，也来自作者。</p>
+        <p><strong>第三阶段：被供奉。</strong></p>
+        <p><strong>内容被抽空，只剩名字。</strong></p>
+        <p>供奉发生在什么时候？通常在两件事之后：原初的敌人消失了（或被宣布消失了）；符号的创作者死了（不能再追加新内容）。</p>
+        <p>因为如果敌人还在，符号就还有具体指向，不能被普遍化；如果创作者还活着，他会不断地对”正确用法”发表意见，干扰供奉。</p>
+        <p>所以”供奉”的条件，是符号失去了它的作者和它的敌人。</p>
+        <p><strong>而它剩下的，只有一个名字。</strong></p>
+        <p><strong>第四阶段：被反向使用。</strong></p>
+        <p><strong>有人塞回内容。</strong>引用者做的事是：找到原文，指出它说了什么，然后说”这和现在不一样”。</p>
+        <p><strong>这个动作有两个效果：</strong>对符号，它从”名字”变回”文本”；对当下，它提供了一个判据。</p>
+        <p>而它的风险也在这里：一旦符号变回文本，它就不再是”不可批评”的了——因为文本可以被解读、被争论、被反驳。</p>
+        <p>所以一次成功的反向使用，会同时削弱符号的供奉地位。</p>
+        <p><strong>第五阶段：被消耗。</strong></p>
+        <p>如果一个符号被反复反向使用，它会失去重量。</p>
+        <p>因为”供奉”的力量来自稀缺——它不常被提起，所以每次提起都有分量。</p>
+        <p>而如果它被天天引用，它就变成了一个普通的词。</p>
+        <p>这时候，它既不能被供奉（已经被拉下来了），也不能被反向使用（已经没有额外的重量）。</p>
+        <p><strong>它变成了一个空壳。</strong></p>
+        <h2 id="s28">三种策略，对应三个阶段</h2>
+        <p>| 策略 | 针对 | 做什么 | | :--- | :--- | :--- | | 供奉 | 第三阶段 | 抬高、抽空、少提 | | 反向使用 | 第四阶段 | 找原文、对照当下 | | 消耗 | 第五阶段 | 反复使用，让它失去重量 |</p>
+        <p>第三种最容易被忽略，但它可能是最有效的。</p>
+        <p>因为供奉需要资源，而消耗不需要——它只需要用。</p>
+        <p>当所有人都引用同一句话时，这句话就不再是权威，而是套话。</p>
+        <p><strong>而套话是没有力量的。</strong></p>
+        <h2 id="s29">但这里必须停一下</h2>
+        <p>上面这套分析，有一个问题：它可以解释一切。</p>
+        <p>符号被供奉，是策略；被反向使用，是策略；被消耗，也是策略。</p>
+        <p>如果每一种状态都可以被解释为某种策略的结果，那么这个分析就没有证伪的可能。</p>
+        <p><strong>所以必须加一个限制：</strong></p>
+        <blockquote>我不主张”这些阶段是被设计的”。\ 我只主张：这五个阶段是可观察的，而且它们的顺序有逻辑必然性。\ 至于这个过程是被推动的还是自然发生的，我没有证据，也不做判断。</blockquote>
+        <h2 id="s30">十四、为什么引用比笑话强</h2>
+        <p><strong>这是全篇最实用的一段。</strong></p>
+        <p>|  | 笑话 | 引用 | | :--- | :--- | :--- | | 能否被追责 | 不能（”这只是个笑话”） | 能（有出处、有页码） | | 能否被引证 | 不能 | 能 | | 能否进入正式文件 | 不能 | 能 | | 传播成本 | 极低 | 高 | | 效果 | 泄压 | 可能改变什么 |</p>
+        <p><strong>笑话同时满足三个约束：</strong>必须包含”不”（笑话只关于落差）；必须有”我”（讲笑话的人承担主语）；但说话者不能为此负责（”这只是个笑话”）。</p>
+        <p><strong>天才之处和致命之处是同一件事。</strong></p>
+        <p>恰恰因为它不承担命题责任，它才说得出来。</p>
+        <p>也恰恰因为它不承担命题责任，它无法被用作任何依据。</p>
+        <blockquote>你无法把一句笑话写进申诉书、写进报告、写进任何一份需要被处理的文件。\ 而你可以把一段原文写进去。</blockquote>
+        <p><strong>但引用有一个代价。</strong></p>
+        <p><strong>它是可问责的。</strong></p>
+        <p><strong>这句话有两面：</strong>力量——因为它可问责，所以它有效力；代价——因为它可问责，所以它危险，引用的人要承担后果。</p>
+        <p><strong>而大多数人，不愿意承担。</strong></p>
+        <p><strong>所以人们停在笑话那一步。</strong></p>
+        <p>而这不是懦弱，是一个理性的计算：笑话的收益是即时的（笑了），成本是零；引用的收益是延迟的，成本是具体的。</p>
+        <h2 id="s31">十四·五、销毁比供奉诚实</h2>
+        <p><strong>有人会说：至少它没有烧掉，书还在。</strong></p>
+        <p><strong>对。但这句话恰恰说反了一件事。</strong></p>
+        <p><strong>销毁是一种承认。</strong></p>
+        <p>你烧一本书，是因为你怕它。你怕它，说明它有力量。而”有力量”这件事，被烧这个动作记录下来了。</p>
+        <p>秦始皇烧书，烧了两千多年，我们还记得他烧了什么。书单流传下来了：《诗》《书》、百家语。后人知道哪些书曾经存在过，因此知道缺了什么。</p>
+        <p><strong>而供奉不记录这个。</strong></p>
+        <p>它不烧，它上架。它不禁止，它推荐。它把一本书放进”必读书目”，然后所有人都觉得”我已经知道它说什么了”。</p>
+        <p>十年后，没有人再打开它。二十年后，没有人记得它具体说了什么。五十年后，它变成一个名字，出现在另一个人的引用里。</p>
+        <p><strong>而那个引用，通常只有一句。</strong></p>
+        <p><strong>所以我不同意”至少它没有烧掉”。</strong></p>
+        <p><strong>烧掉是损失，但那是可数的损失。</strong></p>
+        <p>供奉也是一种损失，但那是不可数的——因为你不知道少了什么。</p>
+        <h2 id="s32">一个具体的例子</h2>
+        <p><strong>假设有两本书。</strong></p>
+        <p><strong>第一本被禁。</strong>它在旧书网上涨价，有人复印，有人在群里传 PDF。二十年后，它成了一本”禁书”，一个符号，一个传说。所有人都知道它重要，虽然大部分没读过。</p>
+        <p><strong>第二本被推荐。</strong>它进了必读书目，印了几百万册，每个学生都要写读后感。二十年后，所有人都说”我读过”，但没有一个人能说出其中任何一段。</p>
+        <p><strong>哪一本更”活着”？</strong></p>
+        <p><strong>第一本。因为它还在被寻找。</strong></p>
+        <p>而第二本，它已经完成了从”文本”到”符号”的转化。而符号不需要被读，只需要被提到。</p>
+        <p>这就是我说的：供奉是一种更彻底的取消。</p>
+        <p>它取消的不是书，是”读这本书”这件事的必要性。</p>
+        <h2 id="s33">十四·六、列宁是怎么被供起来的</h2>
+        <p>苏联是这件事的实验室。而它的做法，值得看清楚。</p>
+        <h2 id="s34">从一个人，到一套装置</h2>
+        <p>1924 年列宁去世。此后二十年，一套完整的装置建起来了：</p>
+        <p><strong>第一层，遗体。</strong>列宁墓，红场，每天开放。这不是隐喻，这是字面意义上的”供奉”——把一个具体的人，变成一个可以参观的位置。</p>
+        <p><strong>第二层，地名。</strong>列宁格勒、列宁区、列宁大街、列宁集体农庄、列宁勋章、列宁奖金。一个名字变成了一张地图。</p>
+        <p><strong>第三层，文本。</strong>《列宁全集》第五版，五十五卷。《列宁选集》四卷。《列宁语录》。以及无数”列宁教导我们”的引文卡片。</p>
+        <p><strong>第四层，仪式。</strong>列宁诞辰纪念、逝世纪念、少先队入队仪式在列宁像前、入党宣誓在列宁像前。</p>
+        <p><strong>四层合起来，构成一个结果：</strong></p>
+        <blockquote>列宁这个名字，出现在每一个地方，因此不再出现在任何一个具体的地方。</blockquote>
+        <p><strong>而这四层里，最要紧的是第三层。</strong></p>
+        <h2 id="s35">第三层：文本的切割</h2>
+        <p><strong>《列宁全集》五十五卷，谁读过？</strong></p>
+        <p><strong>没有人。</strong></p>
+        <p>而这套书的作用，恰恰在于”没有人读”。</p>
+        <p>因为它存在，所以任何人引用列宁，都可以说”这是列宁说的”。而听的人无法核实——五十五卷，谁去查？</p>
+        <p>所以全集的功能，不是让人读，是让引用变得不可反驳。</p>
+        <p><strong>而更妙的是选本。</strong></p>
+        <p>《列宁选集》四卷，是”重要著作”的选集。而”重要”由谁定？由编者定。</p>
+        <p>编者选了什么，决定了列宁”说过什么”。</p>
+        <p>而编者没选的，就变成了”列宁没有说过”。</p>
+        <p>这就是阉割的技术细节：不是删除，是编选。</p>
+        <p>删除会留下空缺（五十五卷里少了一篇，目录能看出来）。编选不会（四卷本就是四卷，没有缺什么）。</p>
+        <h2 id="s36">一个具体的手法</h2>
+        <p>列宁有一篇《国家与革命》，讲国家消亡、讲暴力革命、讲无产阶级专政。</p>
+        <p><strong>这本书在苏联被反复引用。</strong></p>
+        <p>而它里面有一段，讲的是革命后国家如何”自行消亡”，讲的是”最完全的民主”——这一段在引用时经常被略过。</p>
+        <p><strong>为什么？</strong></p>
+        <p>因为”国家自行消亡”这个说法，对一个已经建成的国家来说，是一个问题。</p>
+        <p>所以引用的方式是：引”暴力革命”，不引”国家消亡”。引”无产阶级专政”，不引”民主的完全形式”。</p>
+        <p>同一本书，两个部分，一个被反复使用，一个被安静地放着。</p>
+        <p>这就是”特别起劲地赞成某些方面”的具体操作。</p>
+        <h2 id="s37">而这套东西的后果，要等到1980年代才显现</h2>
+        <p>1987 年，戈尔巴乔夫”回到列宁”的时候，他发现一个问题：</p>
+        <p><strong>能引的列宁，已经被引完了。</strong></p>
+        <p>因为过去六十年，列宁被引用得太频繁，以至于每一个引用都变成了套话。而套话没有力量。</p>
+        <p><strong>这就是第十三节说的”消耗”：</strong></p>
+        <blockquote>供奉需要稀缺，而过度使用会消灭稀缺。\ 一个被引用了一万次的句子，第一万零一次引用时，它已经不是权威，是背景音。</blockquote>
+        <p>所以苏联晚期的”回到列宁”，在语言上是注定失败的。</p>
+        <p>不是因为列宁的原典没有力量，是因为”引用列宁”这个动作，已经被用坏了。</p>
+        <h2 id="s38">十五、我的立场</h2>
+        <p>写到这里，该说我的判断了。</p>
+        <p>我认为，”供奉”是一种比”禁止”更彻底的取消。</p>
+        <p>不是因为禁止更温和，恰恰相反：禁止是粗暴的，供奉是温柔的。</p>
+        <p><strong>而温柔的那一种，更难被抵抗。</strong></p>
+        <p><strong>理由有三。</strong></p>
+        <p><strong>第一，禁止留下对象，供奉留下空位。</strong></p>
+        <p>你被禁了一本书，你知道那本书存在，你会去找。你被供奉了一本书，你知道它的名字，但你不会去找——因为你以为你已经知道它说什么了。</p>
+        <p><strong>第二，禁止需要执行者，供奉不需要。</strong></p>
+        <p>禁止需要审查员、需要文件、需要编制。而供奉只需要一次表彰、一次引用、一次”这是我们的宝贵精神财富”。</p>
+        <p>第三，也是最要紧的：禁止引发愤怒，供奉引发敬意。</p>
+        <p><strong>而敬意是一种不需要行动的态度。</strong></p>
+        <p>所以我不同意一种说法：”这些经典被供起来了，说明它们很重要。”</p>
+        <p>我认为：它们被供起来，恰恰说明它们不再重要了。</p>
+        <p>因为一个还在起作用的文本，是需要被争论的。而一个只被敬仰的文本，已经退出了争论。</p>
+        <p>这就是”刀子从内部长出来”的另一面：</p>
+        <blockquote>它确实从内部长出来了。\ 但前提是，那把刀还在。\ 而供奉做的事，是把刀换成一张画像。</blockquote>
+        <h2 id="s39">十六、你可以做的一件事</h2>
+        <p>如果这篇只能留下一个动作，是这个：</p>
+        <p><strong>去找一次完整版。</strong></p>
+        <p>任何一段你熟悉的、被反复引用的文本——一首歌、一篇文章、一段讲话——去找它的完整版，读一遍被略去的部分。</p>
+        <p>不需要批判，不需要写文章。只是读一遍。</p>
+        <p><strong>你会发现两件事：</strong></p>
+        <p>第一，被略去的部分，往往是最具体的部分。它指向具体的人、具体的制度、具体的时间。而保留的部分，往往是抽象的、抒情的、可以适用于任何时代的。</p>
+        <p><strong>第二，你会开始注意”省略”这个动作。</strong>下次再听到一段引用，你会想知道：这句话的上下文是什么？它是对谁说的？说的时候在反对什么？</p>
+        <p><strong>而这两个发现，都不需要任何理论。</strong></p>
+        <p><strong>只需要一本书，和一个下午。</strong></p>
+        <p>（这是系列第二篇。第一篇讲词是怎么没的，讲”说不出”；这一篇讲经典怎么被处理，讲”无从对照”。第三篇讲：即使你说得出、也对得上，信息仍然到不了能判定的人那里。）</p>
+        <p>---</p>
+        <blockquote>本文同步自知乎，[查看原文](https://zhuanlan.zhihu.com/p/2108520964715704392)</blockquote>
+      </article>
+    </div>
+  </main>
+  <footer class="footer" data-od-id="footer">
+    <div class="footer-content">
+      <div class="rss-feed">
+        <h3>想持续看到更新？</h3>
+        <a class="rss-btn" href="https://ausvaldoo.github.io/feed.xml"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3.5a17 17 0 0 1 16 16M4.5 10a10 10 0 0 1 9.5 9.5M5 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>通过 RSS 订阅</a>
+        <p class="social-label">Elsewhere · 在别处</p>
+        <div class="social">
+          <a href="https://github.com/Ausvaldoo" rel="me" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://www.zhihu.com/people/Ausvaldoo" rel="me" aria-label="知乎" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 6.3h-3.1V4.2H8.2v2.1H5.1c-.9 0-1.6.7-1.6 1.6v9.5c0 .9.7 1.6 1.6 1.6h13.8c.9 0 1.6-.7 1.6-1.6V7.9c0-.9-.7-1.6-1.6-1.6zM10 16.4H6.9v-1.4H10v1.4zm0-3H6.9v-1.4H10v1.4zm0-3H6.9V9h3.1v1.4zm3.6 5.9h-1.8l-1.6-1.6.9-.9 1.9 1.9h.6v.6zm2-3.1h-4.8v-1.4h4.8v1.4zm0-3h-4.8V9h4.8v1.3z"/></svg></a>
+          <a href="https://www.douyin.com/" rel="me" aria-label="抖音" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 2h-3v12.5a2.5 2.5 0 1 1-2.5-2.5c.3 0 .6.1.9.2V9.1a5.5 5.5 0 1 0 4.6 5.4V8.2a6.4 6.4 0 0 0 3.5 1V6.2A3.6 3.6 0 0 1 16.5 2z"/></svg></a>
+          <a href="https://www.bilibili.com/" rel="me" aria-label="哔哩哔哩" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 8.3a1.8 1.8 0 0 0-1.3.6 11 11 0 0 0-10 0 1.8 1.8 0 1 0-3.5.5v8.9a1.8 1.8 0 0 0 1.8 1.8h1.4a1.8 1.8 0 0 0 1.3-.5l1.2-1.2h7.8l1.2 1.2a1.8 1.8 0 0 0 1.3.5h1.4a1.8 1.8 0 0 0 1.8-1.8V8.8a1.8 1.8 0 0 0-1.8-.5zM9.5 14.3a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3zm7 0a1 1 0 0 1-2 0v-3a1 1 0 0 1 2 0v3z"/></svg></a>
+          <a href="https://www.xiaohongshu.com/" rel="me" aria-label="小红书" class="pending" title="主页地址待填"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2.5 3.5v9h2.2v-4.6l2 4.6h1.6l2-4.6v4.6h2.2v-9h-2.5l-1.9 4.4-1.9-4.4H6.5zm11.8 0v2.1h1.9v-2.1h-1.9z"/></svg></a>
+        </div>
+        <span class="copyright">© 2026 牧神的花园</span>
+        <span class="colophon">不过是温柔的疯狂 — 兰波</span>
+      </div>
+      <ul class="sitemap">
+        <li><a class="ul-link" href="../index.html?skip=1#essays"><span>Essays</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#notes"><span>Notes</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#patterns"><span>Patterns</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#smidgeons"><span>Smidgeons</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#library"><span>Library</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#antilibrary"><span>Antilibrary</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1#now"><span>Now</span></a></li>
+        <li><a class="ul-link" href="garden.html"><span>Garden</span></a></li>
+        <li><a class="ul-link" href="../about.html"><span>About</span></a></li>
+        <li><a class="ul-link" href="https://ausvaldoo.github.io/posts/"><span>归档</span></a></li>
+        <li><a class="ul-link" href="../index.html?skip=1"><span>回到花园</span></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../article.js"></script>
+  <script src="../nav.js"></script>
+</body>
+</html>
