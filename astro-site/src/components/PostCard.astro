@@ -1,7 +1,11 @@
 ---
 // 全站唯一的文章卡片。首页 / 类型页 / 花园页共用一套。
-// 封面是「海报式」：没有插画，就把首字做成水印，配上日期与分类——
-// 比一块纯色 + 一个字的信息密度高得多。
+//
+// 质感照 Maggie 的 EssayCard：
+//   · 整卡是一个"物件"—— 边框 + 圆角 + 浅阴影 + 纸面底色，不是无框条目
+//   · hover 时整卡 scale(1.02) + 阴影加深 + 标题转强调色（她就是这个组合）
+//   · 标题字重 400，靠字号和留白撑，不靠加粗
+//   · 卡片之间只留 8~12px —— 她一列里卡片是紧挨着的，留白在卡内，不在卡间
 import { relativeDate } from '../lib/posts'
 
 interface Props {
@@ -15,15 +19,14 @@ interface Props {
   growth?: string
   series?: string
   seriesOrder?: number
-  /** cover: 大卡（首页/花园）；row: 横排小卡（类型页的次级列表） */
+  /** large: 1:1 封面 / medium: 4:3 / compact: 无封面 / row: 横排 */
   variant?: 'large' | 'medium' | 'compact' | 'row'
-  showExcerpt?: boolean
 }
 
 const {
   url, title, excerpt = '', date, category, palette,
   type = 'essay', series = '', seriesOrder = 0,
-  variant = 'medium', showExcerpt = true
+  variant = 'medium'
 } = Astro.props
 
 const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
@@ -32,10 +35,11 @@ const TYPE_ZH: Record<string, string> = {
   essay: 'Essay', note: 'Note', pattern: 'Pattern', smidgeon: 'Smidgeon',
   book: 'Book', wish: 'Wish', now: 'Now'
 }
+const isRow = variant === 'row'
 ---
 
 <a class={`pc ${palette} ${variant}`} href={url}>
-  {variant !== 'compact' && variant !== 'row' && (
+  {variant !== 'compact' && !isRow && (
     <div class={`poster ${variant}`}>
       <span class="p-date">{fmt(date)}</span>
       <span class="p-mark" aria-hidden="true">{firstChar(title)}</span>
@@ -46,22 +50,48 @@ const TYPE_ZH: Record<string, string> = {
   <div class="body">
     {series && <span class="serie">{series}{seriesOrder ? ` · ${seriesOrder}` : ''}</span>}
     <h3>{title}</h3>
-    {showExcerpt && excerpt && <p class="desc">{excerpt.slice(0, variant === 'cover' ? 0 : 60)}</p>}
+    {variant === 'compact' && excerpt && <p class="desc">{excerpt.slice(0, 72)}…</p>}
     <div class="meta">
       <span>{TYPE_ZH[type] || type}</span>
       <span class="dot">·</span>
       <span>{relativeDate(date)}</span>
-      {category && variant === 'row' && <><span class="dot">·</span><span>{category}</span></>}
     </div>
   </div>
 </a>
 
 <style>
+  /* ── 卡片本体：她的 EssayCard 是「一张纸」，不是一条列表项 ── */
   .pc {
     display: block;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+    transition: transform 0.28s cubic-bezier(0.34, 1.36, 0.64, 1),
+      box-shadow 0.2s ease;
+    will-change: transform;
+    color: inherit;
+  }
+  /* 只有能 hover 的设备才做位移：触屏上别留一个永不消退的悬浮态 */
+  @media (hover: hover) and (pointer: fine) {
+    .pc:hover {
+      transform: scale(1.02);
+      box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.28);
+    }
+    .pc:hover h3 {
+      color: var(--accent-text);
+    }
+    .pc:hover .p-mark {
+      transform: scale(1.04);
+    }
+  }
+  .pc:active {
+    transform: scale(1);
+    transition-duration: 0.08s;
   }
 
-  /* ── 海报式封面：三种尺寸，瀑布流里混排才有起伏 ── */
+  /* ── 封面 ── */
   .poster {
     position: relative;
     aspect-ratio: 4 / 3;
@@ -71,23 +101,16 @@ const TYPE_ZH: Record<string, string> = {
       color-mix(in srgb, var(--accent) 14%, var(--surface)),
       color-mix(in srgb, var(--accent) 30%, var(--surface))
     );
-    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
-    transition: transform 0.3s cubic-bezier(0.34, 1.36, 0.64, 1);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
     overflow: hidden;
-  }
-  .pc:hover .poster {
-    transform: translateY(-3px);
   }
   .poster.large {
     aspect-ratio: 1 / 1;
   }
-  .poster.large .p-mark {
-    font-size: 128px;
-  }
   .p-date {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 10px;
+    right: 10px;
     font-family: var(--font-ui);
     font-size: 10px;
     color: var(--ink-faint);
@@ -99,27 +122,31 @@ const TYPE_ZH: Record<string, string> = {
     display: grid;
     place-items: center;
     font-family: var(--font-display);
-    font-size: 92px;
+    font-size: 78px;
     font-weight: 700;
-    color: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: color-mix(in srgb, var(--accent) 26%, transparent);
     pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.34, 1.36, 0.64, 1);
+  }
+  .poster.large .p-mark {
+    font-size: 108px;
   }
   .p-foot {
     position: absolute;
-    left: 14px;
-    bottom: 12px;
+    left: 12px;
+    bottom: 10px;
     font-family: var(--font-mono);
     font-size: 10px;
     color: var(--ink-faint);
   }
 
-  /* ── 文字区 ── */
+  /* ── 文字区：标题 400 字重（她的做法，靠字号不靠加粗） ── */
   .body {
     padding-top: 10px;
   }
   .serie {
     display: inline-block;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.06em;
@@ -129,23 +156,20 @@ const TYPE_ZH: Record<string, string> = {
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--fs-body);
-    font-weight: 600;
-    line-height: 1.4;
+    font-weight: 400;
+    line-height: 1.45;
     color: var(--ink);
-    transition: color 0.25s ease;
-  }
-  .pc:hover h3 {
-    color: var(--accent-text);
+    transition: color 0.2s ease;
   }
   .desc {
-    margin: 6px 0 0;
+    margin: 7px 0 0;
     font-family: var(--font-ui);
     font-size: var(--fs-small);
-    line-height: 1.6;
-    color: var(--ink-soft);
+    line-height: 1.65;
+    color: var(--ink-faint);
   }
   .meta {
-    margin-top: 6px;
+    margin-top: 7px;
     font-family: var(--font-ui);
     font-size: var(--fs-micro);
     color: var(--ink-faint);
@@ -154,36 +178,24 @@ const TYPE_ZH: Record<string, string> = {
     margin: 0 5px;
   }
 
-  /* ── 横排变体（类型页里做次级列表，不做封面） ── */
-  /* compact：无封面。她的 Notes 就是这样 —— 只剩图标、标题、摘要。 */
+  /* ── compact：无封面，仍是一张卡，只是里面只有字 ── */
   .pc.compact {
-    padding: 14px 16px;
-    border: 1px solid var(--border);
-    border-left: 2px solid var(--accent);
-    background: var(--surface);
-  }
-  .pc.compact .body {
-    padding-top: 0;
+    padding: 16px;
   }
   .pc.compact h3 {
-    font-family: var(--font-display);
-    font-size: var(--fs-body);
-    font-weight: 600;
-    line-height: 1.45;
+    line-height: 1.5;
   }
-  .pc.compact .desc {
-    font-size: var(--fs-small);
-    line-height: 1.65;
-    color: var(--ink-faint);
+  .pc.compact .meta {
+    margin-top: 10px;
   }
 
+  /* ── row：横排（类型页的次级列表） ── */
   .pc.row {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 16px;
     align-items: baseline;
-    padding: 12px 0 12px 12px;
-    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
     border-left: 2px solid var(--accent);
   }
   .pc.row .body {
@@ -191,9 +203,5 @@ const TYPE_ZH: Record<string, string> = {
   }
   .pc.row h3 {
     font-size: var(--fs-small);
-    font-weight: 600;
-  }
-  .pc.row .meta {
-    margin-top: 4px;
   }
 </style>
