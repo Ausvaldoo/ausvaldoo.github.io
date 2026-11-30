@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute, useData } from 'vitepress'
 import { data as posts } from '../../posts.data.js'
 import './garden/tokens.css'
+import GardenSearch from './GardenSearch.vue'
 
 // 站名：与原型一致。若改回「牧神的笔记」，只改这一处 + config.mts 的 title。
 const BRAND = '牧神的花园'
@@ -125,6 +126,8 @@ const pickRandom = (e) => {
 
         <a class="g-ul" href="#" @click="pickRandom"><span>随机读一篇</span></a>
         <a class="g-ul" href="/about"><span>About</span></a>
+
+        <GardenSearch />
 
         <button class="g-theme" :aria-label="isDark ? '切到亮色' : '切到暗色'" :title="isDark ? '切到亮色' : '切到暗色'" @click="toggleDark">
           <svg v-if="!isDark" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
