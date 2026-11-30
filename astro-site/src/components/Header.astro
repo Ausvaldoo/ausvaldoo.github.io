@@ -1,0 +1,192 @@
+---
+// 顶栏：结构与类名与原型一一对应（nav.css 一行不改即可生效）
+// 数据只有「随机读一篇」和「各类型篇数」需要从 content collection 来。
+import { getCollection } from 'astro:content'
+
+const entries = await getCollection('posts')
+
+const articles = entries
+  .filter((e) => !e.data.type || e.data.type === 'essay')
+  .map((e) => '/posts/' + e.id.replace(/^\d{4}-\d{2}-\d{2}-/, '') + '/')
+
+// 各类型的真实篇数：写了 note 才有 Notes 这一项（不放假入口）
+const typeOf = (d: any) => String(d.type || 'essay').toLowerCase()
+const countBy = (t: string) => entries.filter((e) => typeOf(e.data) === t).length
+
+const MENU = [
+  { key: 'essay', href: '/#essays', icon: '✎', title: 'Essays · 长文', desc: '有主张的长篇叙事写作' },
+  { key: 'note', href: '/#notes', icon: '◌', title: 'Notes · 笔记', desc: '还没完全想清楚的东西' },
+  { key: 'pattern', href: '/#patterns', icon: '◇', title: 'Patterns · 模式', desc: '反复出现的思考骨架' },
+  { key: 'smidgeon', href: '/#smidgeons', icon: '⁘', title: 'Smidgeons · 碎片', desc: '有趣的链接、论文与小念头' },
+  { key: 'book', href: '/#library', icon: '▤', title: 'Library · 书库', desc: '读过并推荐的书' },
+  { key: 'wish', href: '/#antilibrary', icon: '◫', title: 'Antilibrary · 想读', desc: '想读、或假装读过的书' },
+  { key: 'now', href: '/#now', icon: '↗', title: 'Now · 近况', desc: '此刻正在做的事' }
+]
+// 不按「有没有内容」隐藏条目：原型就是七个入口，藏掉会让人以为菜单坏了。
+// 改为对空容器加 .is-empty（变淡 + 尾标「待播种」），诚实但结构完整。
+
+const BRAND = '牧神的花园'
+---
+
+<header class="nav" data-od-id="nav">
+  <div class="wrap">
+    <a class="brand" href="/" data-od-id="brand" style="view-transition-name: site-title">
+      <img class="brand-logo" src="/garden/mouse-logo.jpg" alt="小老鼠 logo" />
+      <span class="brand-word" aria-label={BRAND}>
+        {[...BRAND].map((c, i) => <span style={`--i:${i}`}>{c}</span>)}
+      </span>
+    </a>
+
+    <div class="right" data-od-id="main-nav">
+      <div class="popover">
+        <a class="garden-link" href="/#garden">The Garden</a>
+        <button
+          class="popover-button"
+          aria-expanded="false"
+          aria-controls="garden-menu"
+          aria-label="展开花园目录"
+        >
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </button>
+        <div class="megamenu hidden" id="garden-menu" role="list">
+          <div class="mega-grid">
+            {MENU.map((m) => (
+              <a
+                class:list={['mega-item', { 'is-empty': countBy(m.key) === 0 }]}
+                href={m.href}
+                role="listitem"
+              >
+                <span class="mega-icon">{m.icon}</span>
+                <div>
+                  <p class="mega-title">{m.title}</p>
+                  <p class="mega-desc">
+                    {m.desc}{countBy(m.key) === 0 && <em class="seed">· 待播种</em>}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <a class="ul-link random-link" href="#" data-random><span>随机读一篇</span></a>
+      <a class="ul-link" href="/about"><span>About</span></a>
+
+      <button
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="切换菜单"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg class="menu-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <svg class="close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-od-id="mobile-menu">
+    {MENU.map((m) => <a href={m.href}>{m.title.split(' · ')[0]}</a>)}
+    <a href="#" class="random-link" data-random>随机读一篇</a>
+  </div>
+</header>
+
+<script type="application/json" id="article-index" set:html={JSON.stringify(articles)}></script>
+
+<script>
+  /* 顶栏交互：照 Prototype 的 nav.js，逻辑一行未改
+     · megamenu: 点击开合 / Esc / focusout / bfcache 恢复重设
+     · 独立 isOpen 状态而不依赖 class（headless / rAF 可能丢帧）
+     · 随机读一篇：从 JSON 里的全量文章池抽，不再硬编码 5 条 */
+  const trigger = document.querySelector('.popover-button') as HTMLButtonElement | null
+  const menu = document.getElementById('garden-menu')
+  const toggle = document.getElementById('menu-toggle')
+  const mobile = document.getElementById('mobile-menu')
+
+  if (trigger && menu) {
+    let isOpen = false
+    const close = () => {
+      isOpen = false
+      trigger.setAttribute('aria-expanded', 'false')
+      menu.classList.remove('open')
+      setTimeout(() => {
+        if (!isOpen) menu.classList.add('hidden')
+      }, 250)
+    }
+    const open = () => {
+      isOpen = true
+      trigger.setAttribute('aria-expanded', 'true')
+      menu.classList.remove('hidden')
+      void menu.offsetHeight
+      setTimeout(() => {
+        if (isOpen) menu.classList.add('open')
+      }, 0)
+    }
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation()
+      isOpen ? close() : open()
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        close()
+        trigger.focus()
+      }
+    })
+    document.addEventListener('focusout', (e) => {
+      const t = (e as FocusEvent).relatedTarget as Node | null
+      if (t && (menu.contains(t) || trigger.contains(t))) return
+      if (isOpen) close()
+    })
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return
+      isOpen = false
+      trigger.setAttribute('aria-expanded', 'false')
+      menu.classList.add('hidden')
+      menu.classList.remove('open')
+    })
+  }
+
+  if (toggle && mobile) {
+    toggle.addEventListener('click', () => {
+      const open = toggle.classList.toggle('open')
+      mobile.classList.toggle('open', open)
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.setAttribute('aria-label', open ? '关闭菜单' : '切换菜单')
+    })
+    mobile.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).tagName === 'A') {
+        toggle.classList.remove('open')
+        mobile.classList.remove('open')
+        toggle.setAttribute('aria-expanded', 'false')
+      }
+    })
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return
+      toggle.classList.remove('open')
+      mobile.classList.remove('open')
+      toggle.setAttribute('aria-expanded', 'false')
+    })
+  }
+
+  const pool: string[] = JSON.parse(
+    document.getElementById('article-index')?.textContent || '[]'
+  )
+  document.querySelectorAll('[data-random]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault()
+      if (!pool.length) return
+      const cur = location.pathname.replace(/\/$/, '')
+      let pick = pool[Math.floor(Math.random() * pool.length)]
+      if (pool.length > 1 && pick.replace(/\/$/, '') === cur) {
+        pick = pool[(pool.indexOf(pick) + 1) % pool.length]
+      }
+      location.href = pick
+    })
+  })
+</script>
