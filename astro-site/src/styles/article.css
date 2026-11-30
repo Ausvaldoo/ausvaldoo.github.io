@@ -12,8 +12,8 @@
       --font-body: "Noto Serif SC", Georgia, "Songti SC", serif;
       --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
-      --fs-micro: 11px; --fs-label: 12px; --fs-small: 14px; --fs-body: 17px;
-      --fs-lead: 20px; --fs-h3: 24px; --fs-h2: 30px; --fs-title: clamp(32px, 4.4vw, 52px);
+      --fs-micro: 11px; --fs-label: 12px; --fs-small: 15px; --fs-body: 19px;
+      --fs-lead: 22px; --fs-h3: 26px; --fs-h2: 32px; --fs-title: clamp(32px, 4.4vw, 52px);
       --pad: clamp(24px, 6vw, 80px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }

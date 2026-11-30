@@ -65,7 +65,11 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
       {toc.length > 0 && (
         <aside class="toc" aria-label="本文目录" data-od-id="table-of-contents">
           <p class="toc-title">目录 / Contents</p>
-          {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+          {toc.map((h) => (
+            <a href={`#${h.slug}`} class={h.depth === 3 ? 'toc-d3' : 'toc-d2'}>
+              {h.text}
+            </a>
+          ))}
         </aside>
       )}
 
@@ -90,7 +94,7 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   if (links.length) {
     const targets = links.map((a) => ({
       a,
-      el: document.querySelector(a.getAttribute('href') || '')
+      el: document.getElementById((a.getAttribute('href') || '').replace(/^#/, ''))
     }))
 
     const bar = document.getElementById('progress')
@@ -159,21 +163,46 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   }
 
   .article .toc a {
-    font-size: var(--fs-label);
-    text-indent: -1.1em;
-    padding-left: 1.1em;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    line-height: 1.5;
+    font-size: 12px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    line-height: 1.45;
     border-left: 2px solid transparent;
     padding-left: 10px;
     text-indent: 0;
     transition: color 0.18s ease, border-color 0.18s ease;
   }
+  /* 不设 max-height / overflow —— 一旦目录比视口高，sticky 会退化成
+     "容器内部自己滚"，看起来就是「没跟随文章」，而且会多出一条滚动条。
+     改为不限制高度、靠收紧行距把 40+ 条压进一屏。 */
+  /* 40+ 条目录比视口高，不限制会溢出到视口外。
+     限制高度 + 允许滚动，但把滚动条彻底藏掉（站长明确不要页面里出现滚动条）。 */
   .article .toc {
-    scrollbar-width: thin;
-    mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 16px), transparent);
+    position: sticky;
+    top: 88px; /* 顶栏 64 + 24 的呼吸 */
+    align-self: start;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
   }
+  .article .toc::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+  /* 真实层级：h2 是组（稍重、上方留点空），h3 缩进一格 */
+  .article .toc a.toc-d2 {
+    margin-top: 8px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .article .toc a.toc-d2:first-of-type {
+    margin-top: 0;
+  }
+  .article .toc a.toc-d3 {
+    padding-left: 14px;
+  }
+
   .article .toc a.active {
     border-left-color: var(--accent-2);
     padding-left: 10px;
@@ -222,8 +251,8 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   }
   /* 引用：左侧竖线 + 缩进，与正文明确分开 */
   .article .prose p {
-    margin-bottom: 26px;
-    line-height: 1.85;
+    margin-bottom: 27px;
+    line-height: 1.75;
   }
   .article .prose li {
     margin-bottom: 10px;
@@ -309,21 +338,46 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   }
 
   .article .toc a {
-    font-size: var(--fs-label);
-    text-indent: -1.1em;
-    padding-left: 1.1em;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    line-height: 1.5;
+    font-size: 12px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    line-height: 1.45;
     border-left: 2px solid transparent;
     padding-left: 10px;
     text-indent: 0;
     transition: color 0.18s ease, border-color 0.18s ease;
   }
+  /* 不设 max-height / overflow —— 一旦目录比视口高，sticky 会退化成
+     "容器内部自己滚"，看起来就是「没跟随文章」，而且会多出一条滚动条。
+     改为不限制高度、靠收紧行距把 40+ 条压进一屏。 */
+  /* 40+ 条目录比视口高，不限制会溢出到视口外。
+     限制高度 + 允许滚动，但把滚动条彻底藏掉（站长明确不要页面里出现滚动条）。 */
   .article .toc {
-    scrollbar-width: thin;
-    mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 16px), transparent);
+    position: sticky;
+    top: 88px; /* 顶栏 64 + 24 的呼吸 */
+    align-self: start;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
   }
+  .article .toc::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+  /* 真实层级：h2 是组（稍重、上方留点空），h3 缩进一格 */
+  .article .toc a.toc-d2 {
+    margin-top: 8px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .article .toc a.toc-d2:first-of-type {
+    margin-top: 0;
+  }
+  .article .toc a.toc-d3 {
+    padding-left: 14px;
+  }
+
   .article .toc a.active {
     border-left-color: var(--accent-2);
     padding-left: 10px;
@@ -372,8 +426,8 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   }
   /* 引用：左侧竖线 + 缩进，与正文明确分开 */
   .article .prose p {
-    margin-bottom: 26px;
-    line-height: 1.85;
+    margin-bottom: 27px;
+    line-height: 1.75;
   }
   .article .prose li {
     margin-bottom: 10px;
