@@ -666,4 +666,31 @@ const related = cur ? relatedPosts(cur, posts, 4) : []
       text-align: left;
     }
   }
+
+  /* ── 响应式（必须放在所有普通规则之后，否则被同特异性的规则覆盖） ── */
+  @media (max-width: 900px) {
+    .article .reading {
+      display: block;
+    }
+    .article .toc {
+      display: none;
+    }
+    .article .article-head h1 {
+      font-size: clamp(28px, 8vw, 40px);
+      line-height: 1.25;
+    }
+  }
+  @media (max-width: 760px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+    .post-nav .next {
+      text-align: left;
+    }
+  }
 </style>

@@ -81,7 +81,10 @@
     .prose li { margin-bottom: 8px; }
     /* 表格：29 篇带表格，原文从未有过表格样式，不补就是裸的。
        宽表格单独可横向滚动，不撑破正文栏。 */
-    .prose table { width: 100%; border-collapse: collapse; margin: 26px 0 30px; font-size: var(--fs-small); }
+    /* 移动端表格把页面撑出横向滚动（实测 390px 下 TBODY 右边界到 508px）。
+       table-layout: fixed 让列宽按容器均分，单元格内容换行而不是撑宽。 */
+    .prose table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 26px 0 30px; font-size: var(--fs-small); }
+    .prose th, .prose td { word-break: break-word; overflow-wrap: anywhere; }
     .prose thead th { background: var(--surface-warm); font-family: var(--font-ui); font-weight: 600; text-align: left; }
     .prose th, .prose td { border: 1px solid var(--border); padding: 9px 12px; vertical-align: top; line-height: 1.6; }
     .prose tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface) 60%, transparent); }
