@@ -16,6 +16,12 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props
 const { Content, headings } = await render(entry)
+
+// description 多数是自动生成的正文摘要，直接当副标题会和第一段重复。
+// 判据：正文开头就含有它 → 说明是摘要，不显示。
+const bodyHead = String((entry as any).body || '').replace(/^#.*$/m, '').replace(/\s+/g, ' ').trim()
+const descText = String((entry.data as any).description || '').replace(/\s+/g, ' ').trim()
+const showSub = !!descText && !bodyHead.slice(0, 120).includes(descText.slice(0, 18))
 const d = entry.data as any
 
 const posts = await getPosts()
@@ -47,7 +53,7 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   <main class={`wrap article ${palette}`}>
     <header class="article-head" data-od-id="article-head">
       <h1>{d.title}</h1>
-      {d.description && <p class="sub">{d.description}</p>}
+      {showSub && <p class="sub">{descText}</p>}
       <div class="meta">
         <span>Planted {fmt(d.date)}</span>
         <span>{String(d.type || 'essay').replace(/^\w/, (c: string) => c.toUpperCase())} · {String(d.categories || '未分类')}</span>
@@ -74,13 +80,40 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   </main>
 
   <Footer />
+
+<script>
+  /* 目录随滚动高亮：照原型 article.js 的判据 ——
+     取「最后一个已滚过视口顶部 120px 的标题」为当前节。
+     比 IntersectionObserver 的窄视口带更稳，长段落里不会丢高亮。 */
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'))
+  if (links.length) {
+    const targets = links.map((a) => ({
+      a,
+      el: document.querySelector(a.getAttribute('href') || '')
+    }))
+
+    const update = () => {
+      let current = targets[0]
+      for (const t of targets) {
+        if (!t.el) continue
+        if (t.el.getBoundingClientRect().top <= 120) current = t
+        else break
+      }
+      links.forEach((a) => a.classList.toggle('active', a === current?.a))
+    }
+
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update, { passive: true })
+    update()
+  }
+</script>
 </Garden>
 
-<style>
+<style is:global>
   /* article.css 是从原型 article.html 抽出来的，里面 .wrap 的宽度是给它自己用的；
      这里补一条与全站一致的收口。 */
   .article {
-    max-width: 1080px;
+    max-width: 1160px;
     margin: 0 auto;
     padding-inline: clamp(24px, 6vw, 80px);
   }
@@ -94,9 +127,60 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
 
   /* article.css 的 .reading 是三列（200 / 660 / 200）；
      没有目录时正文会掉进第一列那 200px 里。有目录才用三列。 */
-  .reading.no-toc {
-    grid-template-columns: minmax(0, 660px);
+  /* 原型的 .reading 是 200 + 660 + 200 = 1140px，比 1080 的容器还宽，
+     正文一直是被挤压的状态。改成两列、正文 720px（17px 下约 42 字/行）。 */
+  .article .reading {
+    grid-template-columns: 190px minmax(0, 720px);
+    gap: 48px;
     justify-content: center;
+  }
+  .article .reading.no-toc {
+    grid-template-columns: minmax(0, 720px);
+    justify-content: center;
+  }
+
+  /* ── 正文层次 ──
+     他的 md 小节一律是 ###，所以 .prose h3 就是"一节标题"，
+     20px / 17px 只差 3px，读起来和正文分不开。 */
+  .article .prose h3 {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 52px 0 18px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    letter-spacing: -0.01em;
+  }
+  .article .prose h3:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 8px;
+  }
+  .article .prose h2 {
+    font-size: var(--fs-h2);
+    margin: 64px 0 20px;
+  }
+  /* 加粗：他的文章强调密度极高（一篇里几十处 **…**），
+     每处都带底色会斑驳成噪声。只用字重 + 极淡下划线，不铺底。 */
+  .article .prose strong {
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  /* 引用：左侧竖线 + 缩进，与正文明确分开 */
+  .article .prose blockquote {
+    margin: 28px 0;
+    padding: 4px 0 4px 20px;
+    border-left: 2px solid var(--accent);
+    color: var(--ink-soft);
+    font-size: var(--fs-body);
+  }
+  .article .prose blockquote p {
+    margin-bottom: 12px;
+  }
+  .article .prose blockquote p:last-child {
+    margin-bottom: 0;
   }
 
   .post-nav {
@@ -139,9 +223,60 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
 
   /* article.css 的 .reading 是三列（200 / 660 / 200）；
      没有目录时正文会掉进第一列那 200px 里。有目录才用三列。 */
-  .reading.no-toc {
-    grid-template-columns: minmax(0, 660px);
+  /* 原型的 .reading 是 200 + 660 + 200 = 1140px，比 1080 的容器还宽，
+     正文一直是被挤压的状态。改成两列、正文 720px（17px 下约 42 字/行）。 */
+  .article .reading {
+    grid-template-columns: 190px minmax(0, 720px);
+    gap: 48px;
     justify-content: center;
+  }
+  .article .reading.no-toc {
+    grid-template-columns: minmax(0, 720px);
+    justify-content: center;
+  }
+
+  /* ── 正文层次 ──
+     他的 md 小节一律是 ###，所以 .prose h3 就是"一节标题"，
+     20px / 17px 只差 3px，读起来和正文分不开。 */
+  .article .prose h3 {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 52px 0 18px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    letter-spacing: -0.01em;
+  }
+  .article .prose h3:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 8px;
+  }
+  .article .prose h2 {
+    font-size: var(--fs-h2);
+    margin: 64px 0 20px;
+  }
+  /* 加粗：他的文章强调密度极高（一篇里几十处 **…**），
+     每处都带底色会斑驳成噪声。只用字重 + 极淡下划线，不铺底。 */
+  .article .prose strong {
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  /* 引用：左侧竖线 + 缩进，与正文明确分开 */
+  .article .prose blockquote {
+    margin: 28px 0;
+    padding: 4px 0 4px 20px;
+    border-left: 2px solid var(--accent);
+    color: var(--ink-soft);
+    font-size: var(--fs-body);
+  }
+  .article .prose blockquote p {
+    margin-bottom: 12px;
+  }
+  .article .prose blockquote p:last-child {
+    margin-bottom: 0;
   }
 
   .post-nav {
