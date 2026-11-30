@@ -115,3 +115,28 @@ export const GROWTH_MARK: Record<string, { mark: string; label: string }> = {
   budding: { mark: '◐', label: '抽芽' },
   evergreen: { mark: '●', label: '常青' }
 }
+
+/** 相关文章。
+    她的站用真 backlinks（正文里互相引用），但牧神的 106 篇里
+    站内链接 0 条、双链 0 条 —— 没有数据源。改用相似度：
+    同系列权重最高（有阅读顺序上的承接），其次共享标签，再次同分类。 */
+export function relatedPosts(
+  cur: { url: string; series: string; category: string; tags: string[] },
+  all: Post[],
+  limit = 4
+): Post[] {
+  const scored = all
+    .filter((p) => p.url !== cur.url)
+    .map((p) => {
+      let score = 0
+      if (cur.series && p.series === cur.series) score += 5
+      if (cur.category && p.category === cur.category) score += 1
+      const shared = p.tags.filter((t) => cur.tags.includes(t)).length
+      score += shared * 1.5
+      return { p, score }
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.p.date.localeCompare(a.p.date))
+
+  return scored.slice(0, limit).map((x) => x.p)
+}

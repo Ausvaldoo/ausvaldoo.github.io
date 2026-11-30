@@ -5,6 +5,7 @@ import '../styles/nav.css'
 import '../styles/footer.css'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
+import Search from '../components/Search.astro'
 
 interface Props { title: string }
 const { title } = Astro.props
@@ -30,6 +31,7 @@ const { title } = Astro.props
     <Header />
     <slot />
     <Footer />
+    <Search />
 
     <script>
       import Lenis from '../vendor/lenis.mjs'

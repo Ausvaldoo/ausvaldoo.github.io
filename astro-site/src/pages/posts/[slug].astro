@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content'
 import Garden from '../../layouts/Garden.astro'
 import '../../styles/article.css'
-import { getPosts } from '../../lib/posts'
+import { getPosts, relatedPosts, relativeDate, GROWTH_MARK } from '../../lib/posts'
 
 export async function getStaticPaths() {
   const entries = await getCollection('posts')
@@ -46,6 +46,8 @@ const sorted = [...posts].sort((a, b) => a.date.localeCompare(b.date))
 const idx = sorted.findIndex((p) => p.id === entry.id)
 const prev = idx > 0 ? sorted[idx - 1] : null
 const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
+
+const related = cur ? relatedPosts(cur, posts, 4) : []
 ---
 
 <Garden title={`${d.title} · 牧神的花园`}>
@@ -76,6 +78,27 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
         <Content />
       </article>
     </div>
+
+    {related.length > 0 && (
+      <section class="related" aria-label="相关篇目">
+        <h2 class="related-title">
+          相关{related.length} 篇
+          <span>同系列 / 同主题</span>
+        </h2>
+        <div class="related-grid">
+          {related.map((r) => (
+            <a href={r.url} class={`rel-card ${r.palette}`}>
+              <span class="rel-mark" aria-hidden="true">{GROWTH_MARK[r.growth]?.mark}</span>
+              <div>
+                <h3>{r.title}</h3>
+                <p>{r.excerpt.slice(0, 60)}…</p>
+                <span class="rel-meta">{relativeDate(r.date)} · {r.category}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
     <nav class="post-nav" aria-label="上一篇与下一篇">
       {prev ? <a href={prev.url} class="pn prev"><span>上一篇</span>{prev.title}</a> : <span />}
@@ -290,6 +313,82 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
     margin-bottom: 0;
   }
 
+  /* 相关篇目：她的 backlinks 是「引用关系」，这里是「相似度」，
+     视觉上沿用她的卡片（生长标记 + 标题 + 描述）。 */
+  .related {
+    margin: 72px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--ink);
+  }
+  .related-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 20px;
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .related-title span {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 400;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    margin-bottom: 8px;
+  }
+  .rel-card {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+    transition: transform 0.2s var(--ease, cubic-bezier(0.23, 1, 0.32, 1)),
+      border-color 0.2s ease;
+  }
+  .rel-card:hover {
+    transform: translateY(-2px);
+    color: inherit;
+  }
+  .rel-mark {
+    color: var(--accent);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .rel-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .rel-card:hover h3 {
+    color: var(--accent-text);
+  }
+  .rel-card p {
+    margin: 5px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    line-height: 1.6;
+    color: var(--ink-faint);
+  }
+  .rel-meta {
+    display: block;
+    margin-top: 7px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+  }
+
   .post-nav {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -482,6 +581,82 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   }
   .article .prose blockquote p:last-child {
     margin-bottom: 0;
+  }
+
+  /* 相关篇目：她的 backlinks 是「引用关系」，这里是「相似度」，
+     视觉上沿用她的卡片（生长标记 + 标题 + 描述）。 */
+  .related {
+    margin: 72px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--ink);
+  }
+  .related-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 20px;
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .related-title span {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 400;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    margin-bottom: 8px;
+  }
+  .rel-card {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+    transition: transform 0.2s var(--ease, cubic-bezier(0.23, 1, 0.32, 1)),
+      border-color 0.2s ease;
+  }
+  .rel-card:hover {
+    transform: translateY(-2px);
+    color: inherit;
+  }
+  .rel-mark {
+    color: var(--accent);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .rel-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .rel-card:hover h3 {
+    color: var(--accent-text);
+  }
+  .rel-card p {
+    margin: 5px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    line-height: 1.6;
+    color: var(--ink-faint);
+  }
+  .rel-meta {
+    display: block;
+    margin-top: 7px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
   }
 
   .post-nav {
