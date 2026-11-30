@@ -1,24 +1,512 @@
 ---
 import Garden from '../layouts/Garden.astro'
 import Reveal from '../components/Reveal.astro'
-const title = '牧神的花园 · 文字与思想的花园'
+import { getPosts } from '../lib/posts'
+
+const posts = await getPosts()
+const total = posts.length
+
+const essays = posts.slice(0, 4) // 她的首页只放 4 篇 featured
+const notes = posts.filter((p) => p.type === 'note').slice(0, 12)
+const patterns = posts.filter((p) => p.type === 'pattern').slice(0, 8)
+const books = posts.filter((p) => p.type === 'book').slice(0, 8)
+
+const cats = Object.entries(
+  posts.reduce<Record<string, number>>((m, p) => {
+    if (p.category) m[p.category] = (m[p.category] || 0) + 1
+    return m
+  }, {})
+).sort((a, b) => b[1] - a[1])
+const seriesCount = new Set(posts.map((p) => p.series).filter(Boolean)).size
+const tagCount = new Set(posts.flatMap((p) => p.tags)).size
+
+const fmt = (d: string) => d.replace(/-/g, '.')
+const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖']
+const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
 ---
 
-<Garden title={title}>
+<Garden title="牧神的花园 · 文字与思想的花园">
   <Reveal />
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <h1>牧神写关于<em>制度、权力与历史</em>的长文。</h1>
-        <p class="lede">一座慢慢生长的花园。这里有已经写完的文章、还没想清楚的笔记、反复使用的思考模式，和读过的书。</p>
-        <p class="role">Designer of neither — just a writer, Currently exploring 政治思想史 &amp; 宪法理论</p>
+
+  <main class="page">
+    <!-- 页头：大标题 + 角色行（对标 Maggie 的 Title1 + SmallTitle2） -->
+    <header class="page-header">
+      <h1 class="main-title">
+        牧神写关于<em>制度、权力与历史</em>的长文。
+      </h1>
+      <p class="sub-title">
+        Designer of neither — just a writer<br />
+        正在研究 <b>政治思想史</b> 与 <b>宪法理论</b>
+      </p>
+    </header>
+
+    <!-- The Garden 入口 -->
+    <section class="garden-head">
+      <a href="/garden" class="garden-link"><h2 class="garden-title">The Garden</h2></a>
+      <div class="subheader">
+        一座数字花园：不完美的笔记、文章和想法，随着时间慢慢生长。
+        <a href="/garden" class="readmore">从任意一株开始读 <span aria-hidden="true">→</span></a>
       </div>
-      <div class="illus">
-        <div>
-          <div class="glyph">✎</div>
-          <div class="cap">图 01 · 插画位</div>
+    </section>
+
+    <!-- 四区网格：essays essays notes / patterns library library -->
+    <div class="garden-section">
+      <section class="essays-section">
+        <a href="/garden" class="header-link">
+          <h3 class="section-header">Essays <span aria-hidden="true">→</span></h3>
+        </a>
+        <div class="subheader">有主张的长篇叙事写作 · {total} 篇</div>
+        <div class="essays-grid">
+          {essays.map((p, i) => (
+            <a href={p.url} class="essay-link">
+              <div class={`essay-card ${p.palette}`}>
+                <div class="cover" aria-hidden="true">{glyph(i)}</div>
+                <h3>{p.title}</h3>
+                <p class="description">{p.excerpt.slice(0, 56)}…</p>
+                <div class="meta-box">
+                  <span>Essay</span>
+                  <span class="dot">·</span>
+                  <span>{fmt(p.date)}</span>
+                </div>
+              </div>
+            </a>
+          ))}
         </div>
-      </div>
+      </section>
+
+      <section class="notes-section">
+        <a href="/garden" class="header-link">
+          <h3 class="section-header">Notes <span aria-hidden="true">→</span></h3>
+        </a>
+        <div class="subheader">还没想清楚的东西</div>
+        {notes.length === 0 ? (
+          <p class="empty">
+            还没有笔记。在任意 md 里加一行 <code>type: note</code>，它就会长在这里。
+          </p>
+        ) : (
+          notes.map((p) => (
+            <a href={p.url} class="note-link">
+              <div class={`note-card ${p.palette}`}>
+                <span class="g-row-icon" aria-hidden="true">◌</span>
+                <h3>{p.title}</h3>
+              </div>
+            </a>
+          ))
+        )}
+      </section>
+
+      <section class="patterns-section">
+        <a href="/garden" class="header-link">
+          <h3 class="section-header">Patterns <span aria-hidden="true">→</span></h3>
+        </a>
+        <div class="subheader">反复出现的思考骨架</div>
+        {patterns.length === 0 ? (
+          <p class="empty">
+            还没有模式。加一行 <code>type: pattern</code>。
+          </p>
+        ) : (
+          <div class="patterns-grid">
+            {patterns.map((p, i) => (
+              <a href={p.url} class="pattern-link">
+                <div class={`pattern-card ${p.palette}`}>
+                  <span class="p-no">P-{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.excerpt.slice(0, 48)}…</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section class="library-section">
+        <a href="/garden" class="header-link">
+          <h3 class="section-header">Library <span aria-hidden="true">→</span></h3>
+        </a>
+        <div class="subheader">读过和想读的书</div>
+        {books.length === 0 ? (
+          <p class="empty">
+            还没有书。加一行 <code>type: book</code>。
+          </p>
+        ) : (
+          <div class="books-grid">
+            {books.map((p) => (
+              <a href={p.url} class="book-link">
+                <div class="book-cover" aria-hidden="true">书</div>
+                <div>
+                  <div class="b-title">{p.title}</div>
+                  <div class="b-author">{p.category}</div>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
-  </section>
+
+    <!-- 主题与统计：她的首页没有，这是站长的增量维度（分类/系列是真数据） -->
+    <section class="index-footer">
+      <div class="stat-row">
+        <span>{total} 篇文章</span>
+        <span>{seriesCount} 个系列</span>
+        <span>{cats.length} 个分类</span>
+        <span>{tagCount} 个标签</span>
+        <span>始于 2026.07</span>
+      </div>
+      <div class="cat-row">
+        {cats.map(([c, n]) => (
+          <a href={`/garden?cat=${encodeURIComponent(c)}`}>{c}<b>{n}</b></a>
+        ))}
+      </div>
+    </section>
+  </main>
 </Garden>
+
+<style>
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-inline: clamp(24px, 6vw, 80px);
+  }
+
+  /* ── 页头 ── */
+  .page-header {
+    display: flex;
+    flex-direction: column;
+    margin-top: clamp(48px, 8vw, 100px);
+  }
+  .main-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-display);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    max-width: 1100px;
+  }
+  .main-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-text);
+  }
+  .sub-title {
+    margin: 24px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .sub-title b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ── The Garden 入口 ── */
+  .garden-head {
+    margin-top: clamp(48px, 7vw, 80px);
+  }
+  .garden-link {
+    display: inline-block;
+  }
+  .garden-title {
+    margin: 8px 0 6px;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 300;
+    line-height: 1.3;
+    color: var(--ink-soft);
+    transition: color 0.3s ease;
+  }
+  .garden-title:hover {
+    color: var(--accent-text);
+  }
+  .readmore {
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+  .readmore span {
+    display: inline-block;
+    transition: transform 0.3s ease, color 0.3s ease;
+  }
+  .readmore:hover span {
+    transform: translateX(4px);
+    color: var(--accent-2);
+  }
+
+  /* ── 四区网格（照她的 grid-template-areas） ── */
+  .garden-section {
+    margin: clamp(48px, 7vw, 88px) 0 40px;
+    display: grid;
+    gap: clamp(32px, 4vw, 56px);
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas:
+      'essays essays notes'
+      'patterns library library';
+  }
+  .essays-section { grid-area: essays; }
+  .notes-section { grid-area: notes; }
+  .patterns-section { grid-area: patterns; }
+  .library-section { grid-area: library; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    margin: 0 0 2px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition: color 0.3s ease;
+  }
+  .section-header span {
+    margin-left: 6px;
+    transition: transform 0.3s ease, color 0.3s ease;
+  }
+  .header-link:hover .section-header {
+    color: var(--accent-text);
+  }
+  .header-link:hover .section-header span {
+    transform: translateX(4px);
+    color: var(--accent-2);
+  }
+  .subheader {
+    margin: 0 0 24px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    font-weight: 300;
+    color: var(--ink-soft);
+  }
+
+  /* ── Essays 卡片：1:1 封面 + 标题 + 描述 + 元信息 ── */
+  .essays-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 24px;
+  }
+  .essay-card .cover {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 44px;
+    color: var(--accent);
+    /* 用 accent 打底而不是 accent-soft：前四套的 soft 值都是浅粉/浅紫，
+       四张卡摆一起等于没有区分。符号反白。 */
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--accent) 78%, var(--surface)),
+      var(--accent)
+    );
+    color: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.34, 1.36, 0.64, 1);
+  }
+  .essay-link:hover .cover {
+    transform: scale(1.03);
+  }
+  .essay-card h3 {
+    margin: 12px 0 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    transition: color 0.3s ease;
+  }
+  .essay-link:hover h3 {
+    color: var(--accent-text);
+  }
+  .essay-card .description {
+    margin: 6px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .meta-box {
+    margin-top: 8px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+    text-transform: capitalize;
+  }
+  .meta-box .dot {
+    margin: 0 6px;
+  }
+
+  /* ── Notes：左侧图标 + 标题，间隔线 ── */
+  .note-card {
+    display: flex;
+    padding: 12px 0 14px;
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+  .note-link:hover .note-card {
+    border-bottom-color: var(--accent-2);
+    transform: scale3d(1.02, 1.02, 1.02);
+  }
+  .g-row-icon {
+    flex-shrink: 0;
+    margin-right: 8px;
+    color: var(--accent);
+    font-size: var(--fs-small);
+  }
+  .note-card h3 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    transition: color 0.3s ease;
+  }
+  .note-link:hover h3 {
+    color: var(--accent-text);
+  }
+
+  /* ── Patterns ── */
+  .patterns-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .pattern-card {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .pattern-card .p-no {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--accent-text);
+    letter-spacing: 0.1em;
+  }
+  .pattern-card h3 {
+    margin: 8px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .pattern-card p {
+    margin: 6px 0 0;
+    font-size: var(--fs-label);
+    color: var(--ink-faint);
+    line-height: 1.5;
+  }
+
+  /* ── Library ── */
+  .books-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+  }
+  .book-link {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .book-cover {
+    width: 44px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--ink-faint);
+  }
+  .b-title {
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+  }
+  .b-author {
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+  }
+
+  /* 空容器提示 */
+  .empty {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    color: var(--ink-faint);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    line-height: 1.7;
+  }
+  .empty code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    background: var(--surface-warm);
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: var(--ink-soft);
+  }
+
+  /* ── 分类/统计 ── */
+  .index-footer {
+    margin: 0 0 clamp(48px, 8vw, 96px);
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    color: var(--ink-faint);
+  }
+  .cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .cat-row a {
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    color: var(--ink-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    transition: color 0.24s ease, border-color 0.24s ease;
+  }
+  .cat-row a:hover {
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .cat-row b {
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 900px) {
+    .garden-section {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'essays' 'notes' 'patterns' 'library';
+    }
+  }
+  @media (max-width: 560px) {
+    .essays-grid,
+    .books-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
