@@ -46,7 +46,9 @@ const plain = (s: string): string =>
 export async function getPosts(): Promise<Post[]> {
   const entries = await getCollection('posts')
 
-  const rows = entries.map((e) => {
+  // posts/index.md 是归档页本身，不是文章。VitePress 版的 loader 里有这条排除，
+  // 搬过来时漏了 —— 它会以「未知日期」混进归档，还会占掉第 107 个位置。
+  const rows = entries.filter((e) => e.id !== 'index').map((e) => {
     const d = e.data as any
     const desc = plain(String(d.description || ''))
     const body = plain(String((e as any).body || ''))
@@ -56,7 +58,7 @@ export async function getPosts(): Promise<Post[]> {
       id: e.id,
       url: '/posts/' + e.id.replace(/^\d{4}-\d{2}-\d{2}-/, '') + '/',
       title: String(d.title || ''),
-      date: fmtDate(d.date),
+      date: fmtDate(d.date) || (e.id.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ?? ''),
       category: toList(d.categories)[0] || '',
       tags: toList(d.tags),
       series: toList(d.series)[0] || '',
@@ -89,4 +91,27 @@ export const TYPE_LABEL: Record<string, string> = {
   book: 'Book',
   wish: 'Wish',
   now: 'Now'
+}
+
+/** 相对日期：「3 天前」「2 周前」。比 2026.11.28 更像是"这株是什么时候长出来的"。 */
+export function relativeDate(iso: string): string {
+  if (!iso) return ''
+  const then = new Date(iso + 'T00:00:00')
+  const now = new Date()
+  const days = Math.floor((now.getTime() - then.getTime()) / 86400000)
+  if (Number.isNaN(days)) return iso
+  if (days <= 0) return '今天'
+  if (days === 1) return '昨天'
+  if (days < 7) return `${days} 天前`
+  if (days < 30) return `${Math.floor(days / 7)} 周前`
+  if (days < 365) return `${Math.floor(days / 30)} 个月前`
+  return `${Math.floor(days / 365)} 年前`
+}
+
+/** 生长阶段：三代植物的成熟度。她的 GrowthIcon 是三枚手绘图标，
+    这里用三个递进的符号代替 —— 纯文字站的轻量做法。 */
+export const GROWTH_MARK: Record<string, { mark: string; label: string }> = {
+  seedling: { mark: '○', label: '种子' },
+  budding: { mark: '◐', label: '抽芽' },
+  evergreen: { mark: '●', label: '常青' }
 }

@@ -153,11 +153,19 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
      20px / 17px 只差 3px，读起来和正文分不开。 */
   /* 目录：长标题换行后第二行要缩进对齐，否则「的/小城」这种尾巴会顶格。
      当前项用左侧竖线而不是只变色，扫视时更容易定位。 */
+  /* ── 中文排版适配（她的站是英文，这些规则不能照抄） ──
+     1. letter-spacing：她的 h1 用 -0.02em ~ -0.04em，那是给拉丁字母收紧用的；
+        中文方块字本来等宽，负字距会让笔画粘连、字与字之间忽松忽紧。
+     2. line-break: strict：中文标点禁则 —— 不让「，。、」出现在行首。
+     3. 行高 1.78：英文 140%~160% 够用（有 x-height 撑），
+        中文满格方块，1.6 会显得密不透风。 */
+
   /* 标题宽度：原型用 max-width: 22ch，ch 是西文「0」的宽度，
      中文下等于每行只放得下 11 个字左右，会把「全球化」「冲突」拦腰断开。
      改成按容器宽度走，让断行落在「——」这类标点处。 */
   .article .article-head h1 {
     max-width: 100%;
+    letter-spacing: 0;
   }
 
   .article .toc a {
@@ -209,7 +217,12 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   /* 长文的阅读压力主要来自「节与节黏在一起」。
      第一手段是留白：上方 100px 空出来，读者一眼就知道换了一层。
      细线放到留白中间偏上，起路标作用，不做分隔条用。 */
+  .article .prose {
+    line-break: strict;
+    overflow-wrap: break-word;
+  }
   .article .prose h3 {
+    letter-spacing: 0;
     position: relative;
     font-family: var(--font-display);
     font-size: var(--fs-h3);
@@ -250,7 +263,13 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   /* 引用：左侧竖线 + 缩进，与正文明确分开 */
   .article .prose p {
     margin-bottom: 27px;
-    line-height: 1.75;
+    line-height: 1.78;
+  }
+  /* 中英混排：数字与英文两侧留一点气，中文读起来不挤 */
+  .article .prose p,
+  .article .prose li {
+    text-autospace: normal;
+    text-spacing-trim: space-all;
   }
   .article .prose li {
     margin-bottom: 10px;
@@ -328,11 +347,19 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
      20px / 17px 只差 3px，读起来和正文分不开。 */
   /* 目录：长标题换行后第二行要缩进对齐，否则「的/小城」这种尾巴会顶格。
      当前项用左侧竖线而不是只变色，扫视时更容易定位。 */
+  /* ── 中文排版适配（她的站是英文，这些规则不能照抄） ──
+     1. letter-spacing：她的 h1 用 -0.02em ~ -0.04em，那是给拉丁字母收紧用的；
+        中文方块字本来等宽，负字距会让笔画粘连、字与字之间忽松忽紧。
+     2. line-break: strict：中文标点禁则 —— 不让「，。、」出现在行首。
+     3. 行高 1.78：英文 140%~160% 够用（有 x-height 撑），
+        中文满格方块，1.6 会显得密不透风。 */
+
   /* 标题宽度：原型用 max-width: 22ch，ch 是西文「0」的宽度，
      中文下等于每行只放得下 11 个字左右，会把「全球化」「冲突」拦腰断开。
      改成按容器宽度走，让断行落在「——」这类标点处。 */
   .article .article-head h1 {
     max-width: 100%;
+    letter-spacing: 0;
   }
 
   .article .toc a {
@@ -384,7 +411,12 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   /* 长文的阅读压力主要来自「节与节黏在一起」。
      第一手段是留白：上方 100px 空出来，读者一眼就知道换了一层。
      细线放到留白中间偏上，起路标作用，不做分隔条用。 */
+  .article .prose {
+    line-break: strict;
+    overflow-wrap: break-word;
+  }
   .article .prose h3 {
+    letter-spacing: 0;
     position: relative;
     font-family: var(--font-display);
     font-size: var(--fs-h3);
@@ -425,7 +457,13 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   /* 引用：左侧竖线 + 缩进，与正文明确分开 */
   .article .prose p {
     margin-bottom: 27px;
-    line-height: 1.75;
+    line-height: 1.78;
+  }
+  /* 中英混排：数字与英文两侧留一点气，中文读起来不挤 */
+  .article .prose p,
+  .article .prose li {
+    text-autospace: normal;
+    text-spacing-trim: space-all;
   }
   .article .prose li {
     margin-bottom: 10px;

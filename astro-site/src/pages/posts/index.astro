@@ -1,0 +1,164 @@
+---
+import Garden from '../../layouts/Garden.astro'
+import { getPosts } from '../../lib/posts'
+
+const posts = await getPosts()
+const total = posts.length
+
+// 按年 → 月分组。中文博客的归档习惯：读者记得「大概去年冬天写的」，
+// 不记得标题。所以时间轴比标签云更接近真实检索方式。
+const byYear = new Map<string, Map<string, typeof posts>>()
+for (const p of posts) {
+  const y = p.date.slice(0, 4) || '未知'
+  const m = p.date.slice(5, 7) || ''
+  if (!byYear.has(y)) byYear.set(y, new Map())
+  const months = byYear.get(y)!
+  if (!months.has(m)) months.set(m, [])
+  months.get(m)!.push(p)
+}
+const years = [...byYear.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+
+const MONTH_ZH = ['', '一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
+const monthName = (m: string) => MONTH_ZH[Number(m)] || m
+const fmt = (d: string) => d.replace(/-/g, '.')
+---
+
+<Garden title="归档 · 牧神的花园">
+  <main class="page">
+    <header class="a-head">
+      <h1>归档</h1>
+      <p class="a-sub">
+        全部 {total} 篇，按时间倒序。想按主题翻，去<a href="/garden">花园目录</a>。
+      </p>
+    </header>
+
+    {years.map(([y, months]) => (
+      <section class="a-year">
+        <h2 class="a-year-title">{y}<span>{[...months.values()].flat().length} 篇</span></h2>
+        {[...months.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([m, list]) => (
+          <div class="a-month">
+            <h3 class="a-month-title">{monthName(m)}</h3>
+            <ul class="a-list">
+              {list.map((p) => (
+                <li class={`a-item ${p.palette}`}>
+                  <a href={p.url}>
+                    <span class="a-date">{fmt(p.date).slice(5)}</span>
+                    <span class="a-title">{p.title}</span>
+                    <span class="a-cat">{p.category}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    ))}
+  </main>
+</Garden>
+
+<style>
+  .page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-inline: clamp(24px, 6vw, 72px);
+  }
+
+  .a-head {
+    margin: clamp(44px, 7vw, 88px) 0 clamp(32px, 5vw, 52px);
+  }
+  .a-head h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 600;
+  }
+  .a-sub {
+    margin: 12px 0 0;
+    color: var(--ink-soft);
+  }
+  .a-sub a {
+    color: var(--accent-text);
+  }
+
+  .a-year {
+    margin-bottom: clamp(40px, 6vw, 64px);
+  }
+  .a-year-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-lead);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+  }
+  .a-year-title span {
+    font-size: var(--fs-label);
+    color: var(--ink-faint);
+  }
+
+  .a-month {
+    margin-bottom: 26px;
+  }
+  .a-month-title {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+  }
+
+  .a-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .a-item a {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 0 10px 12px;
+    border-bottom: 1px solid var(--border);
+    border-left: 2px solid transparent;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .a-item a:hover {
+    border-left-color: var(--accent);
+    background: var(--surface);
+    color: inherit;
+  }
+  .a-date {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    color: var(--ink-faint);
+  }
+  .a-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .a-item a:hover .a-title {
+    color: var(--accent-text);
+  }
+  .a-cat {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .a-item a {
+      grid-template-columns: 44px minmax(0, 1fr);
+    }
+    .a-cat {
+      display: none;
+    }
+  }
+</style>

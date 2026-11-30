@@ -37,6 +37,7 @@ const TYPE_ZH: Record<string, string> = {
   now: 'Now'
 }
 
+const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
 const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖', '⌑', '◐']
 const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
 const fmt = (d: string) => d.replace(/-/g, '.')
@@ -96,7 +97,7 @@ const fmt = (d: string) => d.replace(/-/g, '.')
           data-type={p.type}
           data-growth={p.growth}
         >
-          <div class="cover" aria-hidden="true">{glyph(i)}</div>
+          <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>
           <h2>{p.title}</h2>
           <p class="desc">{p.excerpt.slice(0, 70)}…</p>
           <div class="meta">
@@ -290,12 +291,14 @@ const fmt = (d: string) => d.replace(/-/g, '.')
     aspect-ratio: 1 / 1;
     border-radius: 4px;
     font-family: var(--font-display);
-    font-size: 40px;
+    font-size: 88px;
     color: var(--surface);
+    /* 饱和度收一档：三列并排时 78% 的原色太刺眼，压到 62%→88% 更沉一些，
+       仍能一眼分辨是哪一篇的色，但不抢正文。 */
     background: linear-gradient(
-      150deg,
-      color-mix(in srgb, var(--accent) 78%, var(--surface)),
-      var(--accent)
+      155deg,
+      color-mix(in srgb, var(--accent) 62%, var(--surface)),
+      color-mix(in srgb, var(--accent) 88%, var(--ink))
     );
     transition: transform 0.35s cubic-bezier(0.34, 1.36, 0.64, 1);
   }

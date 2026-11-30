@@ -1,0 +1,221 @@
+---
+import Garden from '../layouts/Garden.astro'
+import { getPosts, relativeDate, GROWTH_MARK } from '../lib/posts'
+
+// 她的站每个类型都是一个独立页（/essays /notes /patterns…），
+// 首页只放精选。这里照做：URL 用复数，内容按 type 单数过滤。
+const TYPES_INNER = [
+  { slug: 'essays', type: 'essay', title: 'Essays', zh: '长文', desc: '有主张的长篇叙事写作，每篇处理一个问题。' },
+  { slug: 'notes', type: 'note', title: 'Notes', zh: '笔记', desc: '松散、开放，不追求结论。记下来是为了以后能接着想。' },
+  { slug: 'patterns', type: 'pattern', title: 'Patterns', zh: '模式', desc: '从观察里提取的论证模式——不是代码里的设计模式。' },
+  { slug: 'smidgeons', type: 'smidgeon', title: 'Smidgeons', zh: '碎片', desc: '有趣的链接、论文与小念头。' },
+  { slug: 'library', type: 'book', title: 'Library', zh: '书库', desc: '读过并推荐的书。' },
+  { slug: 'antilibrary', type: 'wish', title: 'Antilibrary', zh: '想读', desc: '想读、或假装读过的书。' },
+  { slug: 'now', type: 'now', title: 'Now', zh: '近况', desc: '此刻正在做的事。' }
+]
+
+const TYPES = TYPES_INNER
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  const list = [
+    { slug: 'essays', type: 'essay', title: 'Essays', zh: '长文', desc: '有主张的长篇叙事写作，每篇处理一个问题。' },
+    { slug: 'notes', type: 'note', title: 'Notes', zh: '笔记', desc: '松散、开放，不追求结论。记下来是为了以后能接着想。' },
+    { slug: 'patterns', type: 'pattern', title: 'Patterns', zh: '模式', desc: '从观察里提取的论证模式——不是代码里的设计模式。' },
+    { slug: 'smidgeons', type: 'smidgeon', title: 'Smidgeons', zh: '碎片', desc: '有趣的链接、论文与小念头。' },
+    { slug: 'library', type: 'book', title: 'Library', zh: '书库', desc: '读过并推荐的书。' },
+    { slug: 'antilibrary', type: 'wish', title: 'Antilibrary', zh: '想读', desc: '想读、或假装读过的书。' },
+    { slug: 'now', type: 'now', title: 'Now', zh: '近况', desc: '此刻正在做的事。' }
+  ]
+  return list.map((t) => {
+    const items = posts.filter((p) => p.type === t.type)
+    return { params: { type: t.slug }, props: { meta: t, items } }
+  })
+}
+
+const { meta, items } = Astro.props
+const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
+const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖', '⌑', '◐']
+const fmt = (d: string) => d.replace(/-/g, '.')
+---
+
+<Garden title={`${meta.title} · 牧神的花园`}>
+  <main class="page">
+    <header class="t-head">
+      <a class="back" href="/garden">← Back to Garden</a>
+      <h1>{meta.title} <span class="zh">{meta.zh}</span> <span class="n">{items.length}</span></h1>
+      <p class="t-desc">{meta.desc}</p>
+    </header>
+
+    {items.length === 0 ? (
+      <p class="empty">
+        这个容器还是空的。在任意 md 的 frontmatter 里加一行 <code>type: {meta.type}</code>，
+        它就会长在这里。
+      </p>
+    ) : (
+      <div class="masonry">
+        {items.map((p, i) => (
+          <a class={`card ${p.palette}`} href={p.url}>
+            <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>
+            <h2>{p.title}</h2>
+            {p.excerpt && <p class="desc">{p.excerpt.slice(0, 76)}…</p>}
+            <div class="meta">
+              <span class="growth" title={GROWTH_MARK[p.growth]?.label}>{GROWTH_MARK[p.growth]?.mark}</span>
+              <span title={fmt(p.date)}>{relativeDate(p.date)}</span>
+              {p.category && <><span class="dot">·</span><span>{p.category}</span></>}
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </main>
+</Garden>
+
+<style>
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-inline: clamp(24px, 6vw, 72px);
+  }
+
+  .t-head {
+    margin: clamp(40px, 6vw, 76px) 0 clamp(28px, 4vw, 44px);
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+  .back:hover {
+    color: var(--accent-text);
+    transform: translateX(-3px);
+  }
+  .t-head h1 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .t-head .zh {
+    font-size: var(--fs-body);
+    font-weight: 400;
+    color: var(--ink-faint);
+  }
+  .t-head .n {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 400;
+    color: var(--ink-faint);
+  }
+  .t-desc {
+    margin: 12px 0 0;
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  /* 瀑布流：她的 MasonryGrid 用 JS 算列高，卡片都是 1:1 封面 + 长短不一的描述，
+     固定网格会留大片空白。CSS columns 足够，且不需要 JS。 */
+  .masonry {
+    columns: 3;
+    column-gap: 26px;
+    margin-bottom: clamp(56px, 8vw, 96px);
+  }
+  .card {
+    display: block;
+    break-inside: avoid;
+    margin-bottom: 34px;
+  }
+  .card .cover {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 96px;
+    color: var(--surface);
+    /* 饱和度收一档：三列并排时 78% 的原色太刺眼，压到 62%→88% 更沉一些，
+       仍能一眼分辨是哪一篇的色，但不抢正文。 */
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent) 62%, var(--surface)),
+      color-mix(in srgb, var(--accent) 88%, var(--ink))
+    );
+    transition: transform 0.35s cubic-bezier(0.34, 1.36, 0.64, 1);
+  }
+  .card:hover .cover {
+    transform: scale(1.03);
+  }
+  .card h2 {
+    margin: 11px 0 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+    transition: color 0.3s ease;
+  }
+  .card:hover h2 {
+    color: var(--accent-text);
+  }
+  .card .desc {
+    margin: 6px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .card .meta {
+    margin-top: 7px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+  }
+  .card .dot {
+    margin: 0 5px;
+  }
+  .card .growth {
+    margin-right: 6px;
+    color: var(--accent);
+    font-size: 10px;
+    vertical-align: 1px;
+  }
+
+  .empty {
+    margin: 0 0 100px;
+    padding: 22px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    color: var(--ink-faint);
+    line-height: 1.8;
+  }
+  .empty code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    background: var(--surface-warm);
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 900px) {
+    .masonry {
+      columns: 2;
+    }
+  }
+  @media (max-width: 560px) {
+    .masonry {
+      columns: 1;
+    }
+  }
+</style>

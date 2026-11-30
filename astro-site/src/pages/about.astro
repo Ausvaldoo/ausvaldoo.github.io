@@ -1,0 +1,176 @@
+---
+import Garden from '../layouts/Garden.astro'
+import { getPosts } from '../lib/posts'
+
+const posts = await getPosts()
+const total = posts.length
+const seriesCount = new Set(posts.map((p) => p.series).filter(Boolean)).size
+const cats = new Set(posts.map((p) => p.category).filter(Boolean)).size
+
+// 叶芝《快乐牧人之歌》第一节 —— 原 about.md 里那首诗太长（12 节带中英对照），
+// 先取首节。完整版要单独移植（原文件是 Vue 组件，Astro 读不了）。
+const POEM = {
+  en: ['I went to the woods because I wished to live deliberately,'],
+  zh: ['我步入丛林，因为我希望活得深刻。']
+}
+---
+
+<Garden title="关于 · 牧神的花园">
+  <main class="page">
+    <header class="ab-head">
+      <h1>关于</h1>
+      <p class="lede">一个人写东西的地方。</p>
+    </header>
+
+    <section class="ab-sec">
+      <h2>这是什么</h2>
+      <p>
+        一座数字花园。文章、笔记、碎片和读书记录，按<strong>生长的程度</strong>而不是按发布时间组织——
+        有些已经写完，有些还只是种子。
+      </p>
+      <p>
+        现在有 {total} 篇长文、{seriesCount} 个系列、{cats} 个分类。
+        没有配图，没有广告，也没有评论区。版面由字号、留白和一条细线构成。
+      </p>
+    </section>
+
+    <section class="ab-sec">
+      <h2>为什么写成花园</h2>
+      <p>
+        博客按时间排，读者只能从最新往前翻，翻到第三页就放弃了。
+        花园按<strong>主题和成熟度</strong>排，你从任意一株开始读，顺着系列和标签走下去。
+      </p>
+      <p>
+        这里的每一篇都在处理一个问题：把它的前提、机制和代价拆开，再给出可以检验的结论。
+        不追热点，也不做资讯。
+      </p>
+    </section>
+
+    <section class="ab-sec">
+      <h2>怎么读</h2>
+      <ul class="ab-list">
+        <li><a href="/garden">花园目录</a>　全部篇目，可按主题和类型筛</li>
+        <li><a href="/posts/">归档</a>　按年月倒序，适合"我记得是去年冬天写的"</li>
+        <li><a href="/series">系列</a>　连载性的，有阅读顺序</li>
+        <li><a href="/tags">标签</a>　纯主题词，没有顺序</li>
+      </ul>
+    </section>
+
+    <section class="ab-sec">
+      <h2>联系</h2>
+      <p>
+        在<a href="https://www.zhihu.com/people/Ausvaldoo" target="_blank" rel="noopener">知乎</a>、
+        <a href="https://github.com/Ausvaldoo" target="_blank" rel="noopener">GitHub</a> 都能找到我。
+      </p>
+    </section>
+
+    <blockquote class="ab-poem">
+      <p class="en">{POEM.en[0]}</p>
+      <p class="zh">{POEM.zh[0]}</p>
+      <cite>—— 亨利·戴维·梭罗《瓦尔登湖》</cite>
+    </blockquote>
+  </main>
+</Garden>
+
+<style>
+  .page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-inline: clamp(24px, 6vw, 72px);
+  }
+
+  .ab-head {
+    margin: clamp(44px, 7vw, 88px) 0 clamp(36px, 5vw, 56px);
+  }
+  .ab-head h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .ab-head .lede {
+    margin: 12px 0 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .ab-sec {
+    max-width: 42em;
+    margin-bottom: clamp(36px, 5vw, 52px);
+  }
+  .ab-sec h2 {
+    margin: 0 0 14px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .ab-sec p {
+    margin: 0 0 16px;
+    font-size: var(--fs-body);
+    line-height: 1.78;
+    color: var(--ink-soft);
+    text-autospace: normal;
+  }
+  .ab-sec strong {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ab-sec a {
+    color: var(--accent-text);
+  }
+
+  .ab-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ab-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--fs-small);
+    color: var(--ink-faint);
+    line-height: 1.7;
+  }
+  .ab-list a {
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    color: var(--ink);
+  }
+  .ab-list a:hover {
+    color: var(--accent-text);
+  }
+
+  .ab-poem {
+    max-width: 42em;
+    margin: clamp(48px, 7vw, 80px) 0 clamp(60px, 9vw, 100px);
+    padding-left: 20px;
+    border-left: 2px solid var(--accent);
+  }
+  .ab-poem .en {
+    margin: 0 0 8px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: var(--fs-body);
+    color: var(--ink-faint);
+    letter-spacing: 0;
+  }
+  .ab-poem .zh {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: var(--fs-lead);
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .ab-poem cite {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-style: normal;
+    color: var(--ink-faint);
+  }
+</style>

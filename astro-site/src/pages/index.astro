@@ -1,7 +1,7 @@
 ---
 import Garden from '../layouts/Garden.astro'
 import Reveal from '../components/Reveal.astro'
-import { getPosts } from '../lib/posts'
+import { getPosts, relativeDate, GROWTH_MARK } from '../lib/posts'
 
 const posts = await getPosts()
 const total = posts.length
@@ -21,6 +21,7 @@ const seriesCount = new Set(posts.map((p) => p.series).filter(Boolean)).size
 const tagCount = new Set(posts.flatMap((p) => p.tags)).size
 
 const fmt = (d: string) => d.replace(/-/g, '.')
+const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
 const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖']
 const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
 ---
@@ -52,7 +53,7 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
     <!-- 四区网格：essays essays notes / patterns library library -->
     <div class="garden-section">
       <section class="essays-section">
-        <a href="/garden" class="header-link">
+        <a href="/essays" class="header-link">
           <h3 class="section-header">Essays <span aria-hidden="true">→</span></h3>
         </a>
         <div class="subheader">有主张的长篇叙事写作 · {total} 篇</div>
@@ -60,13 +61,14 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
           {essays.map((p, i) => (
             <a href={p.url} class="essay-link">
               <div class={`essay-card ${p.palette}`}>
-                <div class="cover" aria-hidden="true">{glyph(i)}</div>
+                <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>
                 <h3>{p.title}</h3>
                 <p class="description">{p.excerpt.slice(0, 56)}…</p>
                 <div class="meta-box">
+                  <span class="growth" title={GROWTH_MARK[p.growth]?.label}>{GROWTH_MARK[p.growth]?.mark}</span>
                   <span>Essay</span>
                   <span class="dot">·</span>
-                  <span>{fmt(p.date)}</span>
+                  <span title={fmt(p.date)}>{relativeDate(p.date)}</span>
                 </div>
               </div>
             </a>
@@ -75,7 +77,7 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
       </section>
 
       <section class="notes-section">
-        <a href="/garden" class="header-link">
+        <a href="/notes" class="header-link">
           <h3 class="section-header">Notes <span aria-hidden="true">→</span></h3>
         </a>
         <div class="subheader">还没想清楚的东西</div>
@@ -96,7 +98,7 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
       </section>
 
       <section class="patterns-section">
-        <a href="/garden" class="header-link">
+        <a href="/patterns" class="header-link">
           <h3 class="section-header">Patterns <span aria-hidden="true">→</span></h3>
         </a>
         <div class="subheader">反复出现的思考骨架</div>
@@ -120,7 +122,7 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
       </section>
 
       <section class="library-section">
-        <a href="/garden" class="header-link">
+        <a href="/library" class="header-link">
           <h3 class="section-header">Library <span aria-hidden="true">→</span></h3>
         </a>
         <div class="subheader">读过和想读的书</div>
@@ -291,14 +293,16 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
     aspect-ratio: 1 / 1;
     border-radius: 4px;
     font-family: var(--font-display);
-    font-size: 44px;
+    font-size: 96px;
     color: var(--accent);
     /* 用 accent 打底而不是 accent-soft：前四套的 soft 值都是浅粉/浅紫，
        四张卡摆一起等于没有区分。符号反白。 */
+    /* 饱和度收一档：三列并排时 78% 的原色太刺眼，压到 62%→88% 更沉一些，
+       仍能一眼分辨是哪一篇的色，但不抢正文。 */
     background: linear-gradient(
-      150deg,
-      color-mix(in srgb, var(--accent) 78%, var(--surface)),
-      var(--accent)
+      155deg,
+      color-mix(in srgb, var(--accent) 62%, var(--surface)),
+      color-mix(in srgb, var(--accent) 88%, var(--ink))
     );
     color: var(--surface);
     border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
