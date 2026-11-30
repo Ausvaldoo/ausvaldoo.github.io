@@ -92,7 +92,7 @@ const fmt = (d: string) => d.replace(/-/g, '.')
       {posts.map((p, i) => (
         <a
           href={p.url}
-          class={`hit ${p.palette}`}
+          class={`hit ${p.palette}${i % 5 === 4 ? ' plain' : ''}`}
           data-cat={p.category}
           data-type={p.type}
           data-growth={p.growth}
@@ -284,6 +284,26 @@ const fmt = (d: string) => d.replace(/-/g, '.')
     gap: 34px 26px;
     margin-bottom: clamp(56px, 8vw, 96px);
   }
+  /* 无封面卡：每 5 篇一篇，用来打断同尺寸色块的节奏 */
+  .hit.plain {
+    padding: 18px 16px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+  }
+  .hit.plain h2 {
+    margin-top: 0;
+    font-size: var(--fs-small);
+  }
+  .serie {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.06em;
+    color: var(--accent-text);
+  }
+
   .hit .cover {
     display: grid;
     place-items: center;

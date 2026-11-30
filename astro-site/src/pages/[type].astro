@@ -55,8 +55,9 @@ const fmt = (d: string) => d.replace(/-/g, '.')
     ) : (
       <div class="masonry">
         {items.map((p, i) => (
-          <a class={`card ${p.palette}`} href={p.url}>
-            <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>
+          <a class={`card ${p.palette}${i % 5 === 4 ? ' plain' : ''}`} href={p.url}>
+            {i % 5 !== 4 && <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>}
+            {p.series && <span class="serie">{p.series} · {p.seriesOrder || ''}</span>}
             <h2>{p.title}</h2>
             {p.excerpt && <p class="desc">{p.excerpt.slice(0, 76)}…</p>}
             <div class="meta">
@@ -133,6 +134,28 @@ const fmt = (d: string) => d.replace(/-/g, '.')
     break-inside: avoid;
     margin-bottom: 34px;
   }
+  /* 横版卡在瀑布流里行不通：单列 290px，扣掉封面和间距后文字区不足 180px，
+     标题一行只能放 5 个字。改用「无封面卡」打断节奏 —— 每 5 篇里 1 篇
+     只留标题和摘要，高度差自然出现，版面就有起伏了。 */
+  .card.plain {
+    padding: 18px 16px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+  }
+  .card.plain h2 {
+    margin-top: 0;
+    font-size: var(--fs-small);
+  }
+  .serie {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.06em;
+    color: var(--accent-text);
+  }
+
   .card .cover {
     display: grid;
     place-items: center;
