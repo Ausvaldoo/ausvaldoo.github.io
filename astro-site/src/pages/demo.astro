@@ -1,0 +1,12 @@
+---
+import { argumentDiagram } from '../lib/sketch'
+---
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600&display=swap" />
+  </head>
+  <body style="margin:0;background:#faf8f4;display:grid;place-items:center;min-height:100vh">
+    <div set:html={argumentDiagram()} style="width:min(720px,92vw)"></div>
+  </body>
+</html>
