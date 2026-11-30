@@ -14,13 +14,13 @@ const typeOf = (d: any) => String(d.type || 'essay').toLowerCase()
 const countBy = (t: string) => entries.filter((e) => typeOf(e.data) === t).length
 
 const MENU = [
-  { key: 'essay', href: '/#essays', icon: '✎', title: 'Essays · 长文', desc: '有主张的长篇叙事写作' },
-  { key: 'note', href: '/#notes', icon: '◌', title: 'Notes · 笔记', desc: '还没完全想清楚的东西' },
-  { key: 'pattern', href: '/#patterns', icon: '◇', title: 'Patterns · 模式', desc: '反复出现的思考骨架' },
-  { key: 'smidgeon', href: '/#smidgeons', icon: '⁘', title: 'Smidgeons · 碎片', desc: '有趣的链接、论文与小念头' },
-  { key: 'book', href: '/#library', icon: '▤', title: 'Library · 书库', desc: '读过并推荐的书' },
-  { key: 'wish', href: '/#antilibrary', icon: '◫', title: 'Antilibrary · 想读', desc: '想读、或假装读过的书' },
-  { key: 'now', href: '/#now', icon: '↗', title: 'Now · 近况', desc: '此刻正在做的事' }
+  { key: 'essay', href: '/essays', icon: '✎', title: 'Essays · 长文', desc: '有主张的长篇叙事写作' },
+  { key: 'note', href: '/notes', icon: '◌', title: 'Notes · 笔记', desc: '还没完全想清楚的东西' },
+  { key: 'pattern', href: '/patterns', icon: '◇', title: 'Patterns · 模式', desc: '反复出现的思考骨架' },
+  { key: 'smidgeon', href: '/smidgeons', icon: '⁘', title: 'Smidgeons · 碎片', desc: '有趣的链接、论文与小念头' },
+  { key: 'book', href: '/library', icon: '▤', title: 'Library · 书库', desc: '读过并推荐的书' },
+  { key: 'wish', href: '/antilibrary', icon: '◫', title: 'Antilibrary · 想读', desc: '想读、或假装读过的书' },
+  { key: 'now', href: '/now', icon: '↗', title: 'Now · 近况', desc: '此刻正在做的事' }
 ]
 // 不按「有没有内容」隐藏条目：原型就是七个入口，藏掉会让人以为菜单坏了。
 // 改为对空容器加 .is-empty（变淡 + 尾标「待播种」），诚实但结构完整。
@@ -41,7 +41,7 @@ const brandHref = Astro.url.pathname === '/' ? '/' : '/?skip=1'
 
     <div class="right" data-od-id="main-nav">
       <div class="popover">
-        <a class="garden-link" href="/#garden">The Garden</a>
+        <a class="garden-link" href="/garden">The Garden</a>
         <button
           class="popover-button"
           aria-expanded="false"

@@ -1,176 +1,350 @@
 ---
 import Garden from '../layouts/Garden.astro'
-import { getPosts } from '../lib/posts'
-
-const posts = await getPosts()
-const total = posts.length
-const seriesCount = new Set(posts.map((p) => p.series).filter(Boolean)).size
-const cats = new Set(posts.map((p) => p.category).filter(Boolean)).size
-
-// 叶芝《快乐牧人之歌》第一节 —— 原 about.md 里那首诗太长（12 节带中英对照），
-// 先取首节。完整版要单独移植（原文件是 Vue 组件，Astro 读不了）。
-const POEM = {
-  en: ['I went to the woods because I wished to live deliberately,'],
-  zh: ['我步入丛林，因为我希望活得深刻。']
-}
 ---
 
 <Garden title="关于 · 牧神的花园">
-  <main class="page">
-    <header class="ab-head">
-      <h1>关于</h1>
-      <p class="lede">一个人写东西的地方。</p>
+<main class="wrap">
+    <header class="about-head">
+      <span class="kicker">A Little Context</span>
+      <h1>关于这座花园</h1>
+      <p class="role">写制度、权力与历史。一座慢慢生长的文字花园——往下翻，时间会一条条浮现。</p>
     </header>
 
-    <section class="ab-sec">
-      <h2>这是什么</h2>
-      <p>
-        一座数字花园。文章、笔记、碎片和读书记录，按<strong>生长的程度</strong>而不是按发布时间组织——
-        有些已经写完，有些还只是种子。
-      </p>
-      <p>
-        现在有 {total} 篇长文、{seriesCount} 个系列、{cats} 个分类。
-        没有配图，没有广告，也没有评论区。版面由字号、留白和一条细线构成。
-      </p>
-    </section>
+    <div class="about-grid">
+      
+      <section class="timeline">
+        <div class="tl-item">
+          <span class="tl-marker" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-year">2026 · 至今</div>
+            <h2 class="tl-title">牧神的花园</h2>
+            <p class="tl-desc">把关于制度、权力与历史的写作收拢成一座花园。长文、笔记、模式、碎片、书库按内容形态分区，不再按时间堆成流水账。</p>
+            <a class="tl-link" href="/">→ 走进花园</a>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-marker" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-year">连载 · 7 篇</div>
+            <h2 class="tl-title">最后的审判</h2>
+            <p class="tl-desc">从判决、执行到约束力——一组关于"裁决作出之后，谁让它算数"的追问。</p>
+            <a class="tl-link" href="/series">→ 读这个系列</a>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-marker" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-year">连载 · 5 篇</div>
+            <h2 class="tl-title">名与数</h2>
+            <p class="tl-desc">论权力对命名与点名的双重垄断——谁有权给人、事、制度贴标签，谁就先赢了一半。</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-marker" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-year">连载 · 5 篇</div>
+            <h2 class="tl-title">改革的代价</h2>
+            <p class="tl-desc">伊朗五十年五论。改革从来不是一条直线，而是一串要还的账。</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-marker" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-year">连载 · 4 篇</div>
+            <h2 class="tl-title">语言即世界</h2>
+            <p class="tl-desc">语词如何塑造我们能看见的事实——认知的四道工序。</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-marker" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-year">此刻</div>
+            <h2 class="tl-title">正在写</h2>
+            <p class="tl-desc">一组关于"承诺与授权"的长文，从代议制一路写到代理失效的边界。在读《开放社会及其敌人》，同时重读联邦党人文集。</p>
+          </div>
+        </div>
+        <p class="timeline-note">共 <a href="/#essays">107 篇长文</a> · <a href="/series">13 个连载系列</a> · <a href="https://ausvaldoo.github.io/tags/">23 个受控标签</a></p>
+      </section>
 
-    <section class="ab-sec">
-      <h2>为什么写成花园</h2>
-      <p>
-        博客按时间排，读者只能从最新往前翻，翻到第三页就放弃了。
-        花园按<strong>主题和成熟度</strong>排，你从任意一株开始读，顺着系列和标签走下去。
-      </p>
-      <p>
-        这里的每一篇都在处理一个问题：把它的前提、机制和代价拆开，再给出可以检验的结论。
-        不追热点，也不做资讯。
-      </p>
-    </section>
-
-    <section class="ab-sec">
-      <h2>怎么读</h2>
-      <ul class="ab-list">
-        <li><a href="/garden">花园目录</a>　全部篇目，可按主题和类型筛</li>
-        <li><a href="/posts/">归档</a>　按年月倒序，适合"我记得是去年冬天写的"</li>
-        <li><a href="/series">系列</a>　连载性的，有阅读顺序</li>
-        <li><a href="/tags">标签</a>　纯主题词，没有顺序</li>
-      </ul>
-    </section>
-
-    <section class="ab-sec">
-      <h2>联系</h2>
-      <p>
-        在<a href="https://www.zhihu.com/people/Ausvaldoo" target="_blank" rel="noopener">知乎</a>、
-        <a href="https://github.com/Ausvaldoo" target="_blank" rel="noopener">GitHub</a> 都能找到我。
-      </p>
-    </section>
-
-    <blockquote class="ab-poem">
-      <p class="en">{POEM.en[0]}</p>
-      <p class="zh">{POEM.zh[0]}</p>
-      <cite>—— 亨利·戴维·梭罗《瓦尔登湖》</cite>
-    </blockquote>
+      
+      <aside class="poem-col">
+        <div class="poem-sticky">
+          <div class="poem-card" id="poem-card">
+            <p class="plabel">A Poem · 关于页的诗</p>
+            <p class="ptitle">The Happy Shepherd</p>
+            <p class="pby">W. B. Yeats · 叶芝《快乐牧人之歌》</p>
+            <div class="poem-body" id="poem-body">
+<div class="poem-stanza">
+<p class="stanza-no">I.</p>
+<p class="vline"><span class="en">The woods of Arcady are dead,</span><span class="zh">阿卡狄亚的树林已经死了，</span></p>
+<p class="vline"><span class="en">And over is their antique joy;</span><span class="zh">它古老的欢乐也随之消逝；</span></p>
+<p class="vline"><span class="en">Of old the world on dreaming fed;</span><span class="zh">从前，世界靠做梦为生。</span></p>
+<p class="vline"><span class="en">Grey Truth is now her painted toy.</span><span class="zh">灰白的真理如今是她的彩绘玩偶。</span></p>
+<p class="vline"><span class="en">Yet still she turns her restless head:</span><span class="zh">可她依旧不安地转动着脖颈：</span></p>
+<p class="vline"><span class="en">But O, sick children of the world,</span><span class="zh">可是啊，这世上病着的孩子们，</span></p>
+<p class="vline"><span class="en">Of all the many changing things</span><span class="zh">在所有那些变幻不定的东西里——</span></p>
+<p class="vline"><span class="en">In dreary dancing past us whirled,</span><span class="zh">在从我们身边旋转而过的阴郁舞蹈中，</span></p>
+<p class="vline"><span class="en">To the dreary tune that Chronos sings,</span><span class="zh">在和着克洛诺斯所唱的阴郁曲调里——</span></p>
+<p class="vline"><span class="en">Words alone are certain good.</span><span class="zh">唯有词语是确凿的好东西。</span></p>
+</div>
+<div class="poem-stanza">
+<p class="stanza-no">II.</p>
+<p class="vline"><span class="en">Where are now the warring kings,</span><span class="zh">那些交战的君王如今在哪里，</span></p>
+<p class="vline"><span class="en">Word be-mockers? — By the Rood</span><span class="zh">嘲弄词语的人？——凭着十字架起誓，</span></p>
+<p class="vline"><span class="en">Where are now the warring kings?</span><span class="zh">那些交战的君王如今在哪里？</span></p>
+<p class="vline"><span class="en">An idle word is now their glory,</span><span class="zh">如今他们的荣耀不过是一句空话，</span></p>
+<p class="vline"><span class="en">By the stammering schoolboy said,</span><span class="zh">由一个结结巴巴的学童说出，</span></p>
+<p class="vline"><span class="en">Reading some entangled story:</span><span class="zh">他正念着某个纠缠不清的故事：</span></p>
+<p class="vline"><span class="en">The kings of the old time are dead;</span><span class="zh">旧日的君王都已死去；</span></p>
+<p class="vline"><span class="en">The wandering earth herself may be</span><span class="zh">而这漫游的大地自身，也许不过</span></p>
+<p class="vline"><span class="en">Only a sudden flaming word,</span><span class="zh">是一个骤然燃烧起来的词，</span></p>
+<p class="vline"><span class="en">In clanging space a moment heard,</span><span class="zh">在铿锵作响的空间里被听见一瞬，</span></p>
+<p class="vline"><span class="en">Troubling the endless reverie.</span><span class="zh">惊扰了那无尽的遐思。</span></p>
+</div>
+<div class="poem-stanza">
+<p class="stanza-no">III.</p>
+<p class="vline"><span class="en">Then nowise worship dusty deeds,</span><span class="zh">那么，切莫去崇拜蒙尘的功业，</span></p>
+<p class="vline"><span class="en">Nor seek, for this is also sooth,</span><span class="zh">也不要——因为这同样是实情——</span></p>
+<p class="vline"><span class="en">To hunger fiercely after truth,</span><span class="zh">去狂热地渴求真理，</span></p>
+<p class="vline"><span class="en">Lest all thy toiling only breeds</span><span class="zh">免得你的一切辛劳只孕育出</span></p>
+<p class="vline"><span class="en">New dreams, new dreams; there is no truth</span><span class="zh">新的梦，新的梦；除了你自己的</span></p>
+<p class="vline"><span class="en">Saving in thine own heart. Seek, then,</span><span class="zh">内心，再没有真理。那么，去寻找吧，</span></p>
+<p class="vline"><span class="en">No learning from the starry men,</span><span class="zh">别向那些星光下的人求学问，</span></p>
+<p class="vline"><span class="en">Who follow with the optic glass</span><span class="zh">他们用望远镜追随着</span></p>
+<p class="vline"><span class="en">The whirling ways of stars that pass —</span><span class="zh">星辰旋转奔行的轨迹——</span></p>
+<p class="vline"><span class="en">Seek, then, for this is also sooth,</span><span class="zh">那么，去寻找吧，因为这同样是实情，</span></p>
+<p class="vline"><span class="en">No word of theirs — the cold star-bane</span><span class="zh">别听他们的话——那冰冷的星毒</span></p>
+<p class="vline"><span class="en">Has cloven and rent their hearts in twain,</span><span class="zh">早已把他们的心劈成两半，</span></p>
+<p class="vline"><span class="en">And dead is all their human truth.</span><span class="zh">他们那属人的真理已经死了。</span></p>
+</div>
+<div class="poem-stanza">
+<p class="stanza-no">IV.</p>
+<p class="vline"><span class="en">Go gather by the humming sea</span><span class="zh">去那嗡嗡作响的海边，</span></p>
+<p class="vline"><span class="en">Some twisted, echo-harbouring shell,</span><span class="zh">捡一只扭曲的、充满回声的贝壳，</span></p>
+<p class="vline"><span class="en">And to its lips thy story tell,</span><span class="zh">把你的故事说给它听，</span></p>
+<p class="vline"><span class="en">And they thy comforters will be,</span><span class="zh">而它们会成为你的安慰者，</span></p>
+<p class="vline"><span class="en">Rewarding in melodious guile</span><span class="zh">以悦耳的狡黠在片刻之间</span></p>
+<p class="vline"><span class="en">Thy fretful words a little while,</span><span class="zh">报偿你那些烦躁的话语，</span></p>
+<p class="vline"><span class="en">Till they shall singing fade in ruth</span><span class="zh">直到它们在悲悯中歌唱着消逝，</span></p>
+<p class="vline"><span class="en">And die a pearly brotherhood;</span><span class="zh">化作珍珠般的兄弟情谊；</span></p>
+<p class="vline"><span class="en">For words alone are certain good:</span><span class="zh">因为唯有词语是确凿的好东西：</span></p>
+<p class="vline"><span class="en">Sing, then, for this is also sooth.</span><span class="zh">那么，歌唱吧，因为这同样是实情。</span></p>
+</div>
+<div class="poem-stanza">
+<p class="stanza-no">V.</p>
+<p class="vline"><span class="en">I must be gone: there is a grave</span><span class="zh">我必须走了：那里有一座坟，</span></p>
+<p class="vline"><span class="en">Where daffodil and lily wave,</span><span class="zh">水仙与百合在那里摇曳，</span></p>
+<p class="vline"><span class="en">And I would please the hapless faun,</span><span class="zh">我要去取悦那不幸的牧神，</span></p>
+<p class="vline"><span class="en">Buried under the sleepy ground,</span><span class="zh">他长眠在这沉睡的土地之下，</span></p>
+<p class="vline"><span class="en">With mirthful songs before the dawn.</span><span class="zh">我要在黎明前献上欢快的歌。</span></p>
+<p class="vline"><span class="en">His shouting days with mirth were crowned;</span><span class="zh">他那呐喊的岁月曾以欢笑加冕；</span></p>
+<p class="vline"><span class="en">And still I dream he treads the lawn,</span><span class="zh">我仍梦见他在草坪上行走，</span></p>
+<p class="vline"><span class="en">Walking ghostly in the dew,</span><span class="zh">在露水中如幽灵般踱步，</span></p>
+<p class="vline"><span class="en">Pierced by my glad singing through,</span><span class="zh">被我的欢歌穿透，</span></p>
+<p class="vline"><span class="en">My songs of old earth’s dreamy youth:</span><span class="zh">我歌唱古老大地如梦的青春：</span></p>
+<p class="vline"><span class="en">But ah! she dreams not now; dream thou!</span><span class="zh">可是啊！她如今不再做梦了；你来做梦吧！</span></p>
+<p class="vline"><span class="en">For fair are poppies on the brow:</span><span class="zh">因为额上的罂粟是美丽的：</span></p>
+<p class="vline"><span class="en">Dream, dream, for this is also sooth.</span><span class="zh">做梦吧，做梦吧，因为这同样是实情。</span></p>
+</div>
+            </div>
+            <p class="poem-tip">鼠标靠近时，行会隆起</p>
+            <div class="poem-facts">
+              <div><span>长文</span><b>107</b></div>
+              <div><span>系列</span><b>13</b></div>
+              <div><span>分类</span><b>9</b></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
   </main>
 </Garden>
 
-<style>
-  .page {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding-inline: clamp(24px, 6vw, 72px);
-  }
+<style is:global>
 
-  .ab-head {
-    margin: clamp(44px, 7vw, 88px) 0 clamp(36px, 5vw, 56px);
-  }
-  .ab-head h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--fs-h2);
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-  .ab-head .lede {
-    margin: 12px 0 0;
-    font-family: var(--font-display);
-    font-size: var(--fs-lead);
-    font-style: italic;
-    color: var(--ink-soft);
-  }
+    :root {
+      --bg:#f6f5f1; --surface:#fcfbf7; --surface-warm:#e6e3e1;
+      --ink:#353534; --ink-soft:#4a4a46; --ink-faint:#73706d;
+      --accent:#960462; --accent-2:#04a5bb; --accent-text:#960462; --accent-soft:#f4dced; --border:#e3e3e0;
+      --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --fs-micro:11px; --fs-label:12px; --fs-small:14px; --fs-body:17px;
+      --fs-lead:20px; --fs-h3:24px; --fs-h2:32px; --fs-title:clamp(40px,6vw,68px);
+      --pad: clamp(24px, 6vw, 80px); --max: 1160px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.8; }
+    a { color: var(--accent-text); text-decoration-color: var(--accent-soft); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--pad); }
+    .brand-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--surface); flex: none; }
 
-  .ab-sec {
-    max-width: 42em;
-    margin-bottom: clamp(36px, 5vw, 52px);
-  }
-  .ab-sec h2 {
-    margin: 0 0 14px;
-    padding-top: 22px;
-    border-top: 1px solid var(--border);
-    font-family: var(--font-display);
-    font-size: var(--fs-lead);
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-  .ab-sec p {
-    margin: 0 0 16px;
-    font-size: var(--fs-body);
-    line-height: 1.78;
-    color: var(--ink-soft);
-    text-autospace: normal;
-  }
-  .ab-sec strong {
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .ab-sec a {
-    color: var(--accent-text);
-  }
+    /* 页头 */
+    .about-head { padding: clamp(88px, 13vw, 150px) 0 clamp(40px, 6vw, 72px); }
+    .about-head .kicker { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+    .about-head h1 { font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.08; letter-spacing: -.03em; font-weight: 600; margin-top: 18px; }
+    .about-head .role { margin-top: 20px; font-family: var(--font-serif); font-style: italic; font-size: var(--fs-lead); color: var(--ink-soft); max-width: 40ch; }
 
-  .ab-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ab-list li {
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: var(--fs-small);
-    color: var(--ink-faint);
-    line-height: 1.7;
-  }
-  .ab-list a {
-    font-family: var(--font-display);
-    font-size: var(--fs-body);
-    color: var(--ink);
-  }
-  .ab-list a:hover {
-    color: var(--accent-text);
-  }
+    /* 两栏：左时间线 / 右诗 */
+    .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: clamp(48px, 8vw, 120px); padding: clamp(40px, 6vw, 80px) 0 clamp(72px, 10vw, 130px); border-top: 1px solid var(--border); align-items: start; }
+    /* 较短的一栏由 JS 加此类：滚到顶就固定，等长栏滚完再一起离开（grid 容器结束 = 自然解除） */
+    .about-grid > .stick-col { position: sticky; top: clamp(32px, 6vh, 64px); }
 
-  .ab-poem {
-    max-width: 42em;
-    margin: clamp(48px, 7vw, 80px) 0 clamp(60px, 9vw, 100px);
-    padding-left: 20px;
-    border-left: 2px solid var(--accent);
-  }
-  .ab-poem .en {
-    margin: 0 0 8px;
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-size: var(--fs-body);
-    color: var(--ink-faint);
-    letter-spacing: 0;
-  }
-  .ab-poem .zh {
-    margin: 0 0 10px;
-    font-family: var(--font-display);
-    font-size: var(--fs-lead);
-    line-height: 1.7;
-    color: var(--ink);
-  }
-  .ab-poem cite {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    font-style: normal;
-    color: var(--ink-faint);
-  }
+    /* —— 左：时间线（照 Maggie Timeline：竖线 + marker） —— */
+    .timeline { position: relative; max-width: 62ch; }
+    .timeline::before { content: ''; position: absolute; left: 7px; top: 14px; bottom: -40px; width: 2px; background: linear-gradient(to bottom, var(--border) 0%, var(--border) 78%, transparent 100%); }
+    .tl-item { position: relative; padding: 0 0 clamp(46px, 6vw, 76px) 44px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-marker { position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink-faint); z-index: 1; transition: border-color .4s, background .4s, transform .4s cubic-bezier(.34,1.36,.64,1); }
+    .tl-item.in .tl-marker { border-color: var(--accent); background: var(--accent); transform: scale(1.15); }
+    .tl-year { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .08em; color: var(--ink-faint); margin-bottom: 8px; }
+    .tl-title { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
+    .tl-desc { font-size: var(--fs-body); color: var(--ink-soft); margin-top: 10px; line-height: 1.75; }
+    .tl-link { font-family: var(--font-ui); font-size: var(--fs-small); display: inline-block; margin-top: 12px; }
+    /* 滚动逐条浮现：opacity + translateY，进入视口才播 */
+    .tl-body { opacity: 0; transform: translateY(18px); transition: opacity .55s cubic-bezier(.23,1,.32,1), transform .55s cubic-bezier(.23,1,.32,1); }
+    .tl-item.in .tl-body { opacity: 1; transform: translateY(0); }
+    .tl-item:nth-child(2) .tl-body { transition-delay: .06s; }
+    .tl-item:nth-child(3) .tl-body { transition-delay: .1s; }
+
+    .timeline-note { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); font-size: var(--fs-small); color: var(--ink-soft); }
+    .timeline-note a { font-family: var(--font-ui); }
+
+    /* —— 右：诗（自然铺开、不设滚动条、随滚动逐行揭示） —— */
+    .poem-col { position: relative; }
+    .poem-sticky { position: static; }
+    .poem-card { background: transparent; border: 0; border-left: 1px solid var(--border); border-radius: 0; padding: 0 0 0 clamp(24px, 3vw, 40px); }
+    .poem-card .plabel { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
+    .poem-card .ptitle { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; margin-bottom: 4px; }
+    .poem-card .pby { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-small); color: var(--ink-soft); margin-bottom: 36px; }
+    .poem-stanza { margin-bottom: 54px; }
+    .stanza-no { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .1em; color: var(--accent-text); margin-bottom: 18px; }
+    .vline { margin-bottom: 16px; transform-origin: left center; }
+    /* 揭示写在子元素上，放大镜写在 .vline 上——两者分层，不冲突 */
+    .vline .en, .vline .zh { display: block; opacity: 0; transform: translateY(14px); transition: opacity .65s cubic-bezier(.23,1,.32,1), transform .65s cubic-bezier(.23,1,.32,1); }
+    .vline.in .en, .vline.in .zh { opacity: 1; transform: translateY(0); }
+    .vline .en { font-family: var(--font-display); font-size: 16px; line-height: 1.45; color: var(--ink); }
+    .vline .zh { font-family: var(--font-body); font-size: var(--fs-small); line-height: 1.6; color: var(--ink-soft); margin-top: 3px; }
+    .poem-tip { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); margin-top: 18px; opacity: .75; }
+    .poem-facts { margin-top: 36px; display: grid; gap: 10px; }
+    .poem-facts div { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 10px; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-soft); }
+    .poem-facts b { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; color: var(--ink); }
+
+    @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } .about-grid > .stick-col { position: static; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .tl-body, .vline .en, .vline .zh { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  
 </style>
+
+<script is:inline>
+(function () {
+      // 两栏中较短的一栏：滚到顶就固定，等长栏滚完再一起离开。
+      // 用 JS 测量（CSS 做不到自适应）；resize / 字体加载后重算。
+      const grid = document.querySelector('.about-grid')
+      const left = document.querySelector('.about-grid > .timeline')
+      const right = document.querySelector('.about-grid > .poem-col')
+      function stickShorter() {
+        if (!grid || !left || !right || window.matchMedia('(max-width: 860px)').matches) {
+          left && left.classList.remove('stick-col')
+          right && right.classList.remove('stick-col')
+          return
+        }
+        const lh = left.getBoundingClientRect().height
+        const rh = right.getBoundingClientRect().height
+        left.classList.toggle('stick-col', lh < rh)
+        right.classList.toggle('stick-col', rh < lh)
+      }
+      stickShorter()
+      window.addEventListener('resize', stickShorter)
+      window.addEventListener('load', stickShorter)
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(stickShorter)
+
+      // 时间线：滚动进入视口逐条浮现（照真博客 setupReveal 的 IntersectionObserver 手法）
+      const items = document.querySelectorAll('.tl-item')
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' })
+        items.forEach(i => io.observe(i))
+      } else {
+        items.forEach(i => i.classList.add('in'))
+      }
+
+      // 诗：每行随滚动逐行揭示（放大镜写 .vline 的 transform，揭示写子元素的 opacity/translateY，分层不冲突）
+      const vlines = document.querySelectorAll('.vline')
+      if ('IntersectionObserver' in window) {
+        const vo = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); vo.unobserve(e.target) } })
+        }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' })
+        vlines.forEach(v => vo.observe(v))
+      } else {
+        vlines.forEach(v => v.classList.add('in'))
+      }
+
+      // 诗的放大镜：照搬原 about.md 的 Dock 算法
+      // 升余弦弧度衰减（AMP .55 / RADIUS 130）+ 推开相邻行 + 快速甩动冻结 + lerp .22
+      const box = document.getElementById('poem-body')
+      const canFish = box && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!canFish) return
+      const AMP = 0.55, RADIUS = 130
+      let rows = [], rafId = 0, lastY = 0, lastT = 0
+
+      function measure() {
+        // 放大镜作用于「诗行」(.vline)，不是「节」容器；坐标统一到 poem-body 顶部
+        const kids = box.querySelectorAll('.vline')
+        const boxTop = box.getBoundingClientRect().top + window.scrollY
+        rows = Array.from(kids).map(k => ({
+          el: k,
+          top: k.getBoundingClientRect().top + window.scrollY - boxTop,
+          h: k.offsetHeight, s: 1, o: 0, ts: 1, to: 0, t: ''
+        }))
+      }
+      function updateTargets(my) {
+        const n = rows.length, extra = new Array(n)
+        for (let i = 0; i < n; i++) {
+          const r = rows[i]
+          const d = Math.abs(r.top + r.h / 2 - my)
+          const a = d < RADIUS ? (Math.cos((d / RADIUS) * Math.PI) + 1) / 2 : 0
+          r.ts = 1 + AMP * a
+          extra[i] = (r.ts - 1) * r.h
+        }
+        let total = 0
+        const pre = new Array(n)
+        for (let i = 0; i < n; i++) { pre[i] = total; total += extra[i] }
+        for (let i = 0; i < n; i++) rows[i].to = (pre[i] - (total - pre[i] - extra[i])) / 2
+      }
+      function resetTargets() { rows.forEach(r => { r.ts = 1; r.to = 0 }) }
+      function onMove(e) {
+        const now = e.timeStamp || performance.now()
+        if (lastT) {
+          const dt = Math.max(8, now - lastT)
+          if (Math.abs(e.clientY - lastY) / dt > 1.5) { lastT = now; lastY = e.clientY; return }
+        }
+        lastT = now; lastY = e.clientY
+        // rows[].top 是行相对 box 顶部的偏移；这里算鼠标相对 box 顶部的偏移，两者同坐标系
+        updateTargets(e.clientY - box.getBoundingClientRect().top)
+      }
+      function onLeave() { lastT = 0; resetTargets() }
+      function tick() {
+        rafId = requestAnimationFrame(tick)
+        for (const r of rows) {
+          const ds = r.ts - r.s, dO = r.to - r.o
+          if (Math.abs(ds) < 0.0015 && Math.abs(dO) < 0.15) { r.s = r.ts; r.o = r.to }
+          else { r.s += ds * 0.22; r.o += dO * 0.22 }
+          const t = r.s === 1 && r.o === 0 ? '' : 'translateY(' + r.o.toFixed(1) + 'px) scale(' + r.s.toFixed(3) + ')'
+          if (t !== r.t) { r.el.style.transform = t; r.t = t }
+        }
+      }
+      measure()
+      window.addEventListener('resize', measure)
+      box.addEventListener('pointermove', onMove)
+      box.addEventListener('pointerleave', onLeave)
+      tick()
+    })()
+</script>
