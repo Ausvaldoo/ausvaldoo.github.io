@@ -73,11 +73,22 @@ export async function getPosts(): Promise<Post[]> {
 
   rows.sort((a, b) => b.date.localeCompare(a.date))
 
-  // 每篇一个强调色：默认按日期序轮转（相邻不同色），frontmatter 写了 palette 就用它
-  rows.forEach((p, i) => {
-    const raw = (entries.find((e) => e.id === p.id)?.data as any)?.palette
-    const n = Number.isFinite(Number(raw)) ? Number(raw) : i % 8
-    p.palette = 'pal-' + String(n).padStart(2, '0')
+  // 颜色跟着「分类」走，不跟着「篇」走：
+  // 同主题的文章同色，读者能靠颜色认类别，页面也有秩序。
+  // 105 篇 33 色的结果是每屏 6 种颜色同时出现 —— 那是噪音，不是丰富。
+  const CAT_CLASS: Record<string, string> = {
+    权力与制度: 'cat-power',
+    宪法与法治: 'cat-law',
+    政治思想史: 'cat-thought',
+    历史与文化: 'cat-thought',
+    社会观察: 'cat-society',
+    信息与认知: 'cat-society',
+    威权与转型: 'cat-other',
+    投资笔记: 'cat-other',
+    工业自动化: 'cat-other'
+  }
+  rows.forEach((p) => {
+    p.palette = CAT_CLASS[p.category] || 'cat-none'
   })
 
   return rows

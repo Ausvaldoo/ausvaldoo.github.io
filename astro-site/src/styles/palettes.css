@@ -1,37 +1,11 @@
-/* 全站强调色板 · 纸张固定 · 覆盖全部 15 站 + 192 调色板 */
-/* 原色作装饰（线/徽章），文字色自动加深至 ≥4.5 */
-/* 低对比度荧光色保留色相，文字色加深后仍可读 */
+/* 色板：一个分类一个色
+   同主题的文章同色，读者能靠颜色认类别，页面也有秩序。
+   色值取自原有 33 套，只挑明度低、饱和度中等的 —— 高饱和的那几支
+   （#ffe600 / #ff2936 / #67fcf1）是 UI 强调色，大面积铺开会晃眼。 */
 
-.pal-00 { --accent-2:#04a5bb; --accent:#B4552D; --accent-text:#a7522e; --accent-soft:#eee2d9; } /* Festival 赭红 · 装饰4.50 */
-.pal-01 { --accent-2:#fd8370; --accent:#705992; --accent-text:#705992; --accent-soft:#e6e2e6; } /* Festival 紫 · 装饰5.45 */
-.pal-02 { --accent-2:#960462; --accent:#26A449; --accent-text:#2c7841; --accent-soft:#ddebdd; } /* Festival 绿 · 装饰2.97 */
-.pal-03 { --accent-2:#04a5bb; --accent:#DD3C30; --accent-text:#cc3b30; --accent-soft:#f3dfda; } /* Festival 朱红 · 装饰4.04 */
-.pal-04 { --accent-2:#04a5bb; --accent:#DC176F; --accent-text:#cb1a69; --accent-soft:#f3dae1; } /* Festival 洋红 · 装饰4.38 */
-.pal-05 { --accent-2:#fd8370; --accent:#35A0D5; --accent-text:#357595; --accent-soft:#dfebee; } /* Festival 蓝 · 装饰2.70 */
-.pal-06 { --accent-2:#04a5bb; --accent:#e01616; --accent-text:#cf1919; --accent-soft:#f3dad7; } /* setstudio 红 · 装饰4.48 */
-.pal-07 { --accent-2:#fd8370; --accent:#0173fc; --accent-text:#0b67d4; --accent-soft:#d9e5f2; } /* ggdesign 亮蓝 · 装饰3.96 */
-.pal-08 { --accent-2:#960462; --accent:#67fcf1; --accent-text:#44716d; --accent-soft:#e5f6f1; } /* trilo 青 · 装饰1.15 */
-.pal-09 { --accent-2:#7558b2; --accent:#ebfc72; --accent-text:#6c7147; --accent-soft:#f5f6e2; } /* inversa 荧光黄绿 · 装饰1.03 */
-.pal-10 { --accent-2:#04a5bb; --accent:#f1664d; --accent-text:#a65243; --accent-soft:#f5e4dd; } /* inversa 珊瑚 · 装饰2.85 */
-.pal-11 { --accent-2:#04a5bb; --accent:#fa3600; --accent-text:#bf3610; --accent-soft:#f6ded4; } /* heronai 橙红 · 装饰3.44 */
-.pal-12 { --accent-2:#04a5bb; --accent:#ff2936; --accent-text:#c22d35; --accent-soft:#f7dddb; } /* freshman 红 · 装饰3.42 */
-.pal-13 { --accent-2:#fd8370; --accent:#1d1ae5; --accent-text:#1d1ae5; --accent-soft:#dcdbf0; } /* mcsaatchi 电蓝 · 装饰8.26 */
-.pal-14 { --accent-2:#7558b2; --accent:#ffe600; --accent-text:#726a24; --accent-soft:#f7f3d4; } /* mcsaatchi 黄 · 装饰1.16 */
-.pal-15 { --accent-2:#04a5bb; --accent:#e46ba1; --accent-text:#9e5575; --accent-soft:#f4e4e7; } /* mcsaatchi 粉 · 装饰2.78 */
-.pal-16 { --accent-2:#7558b2; --accent:#fccf00; --accent-text:#716324; --accent-soft:#f7f0d4; } /* wearecheck 黄 · 装饰1.37 */
-.pal-17 { --accent-2:#04a5bb; --accent:#deaaff; --accent-text:#796485; --accent-soft:#f3ecf3; } /* wearecheck 紫 · 装饰1.70 */
-.pal-18 { --accent-2:#fd8370; --accent:#499779; --accent-text:#437a64; --accent-soft:#e1eae3; } /* wearecheck 绿 · 装饰3.22 */
-.pal-19 { --accent-2:#04a5bb; --accent:#ffcbb0; --accent-text:#726259; --accent-soft:#f7f0e9; } /* wearecheck 橙 · 装饰1.33 */
-.pal-20 { --accent-2:#960462; --accent:#bfe25f; --accent-text:#5e6941; --accent-soft:#eff3df; } /* wetheivy 荧光绿 · 装饰1.35 */
-.pal-21 { --accent-2:#7558b2; --accent:#d6ff62; --accent-text:#657242; --accent-soft:#f2f6e0; } /* soundethics 柠檬绿 · 装饰1.05 */
-.pal-22 { --accent-2:#04a5bb; --accent:#d9432b; --accent-text:#b8402d; --accent-soft:#f3e0d9; } /* trionn 砖红 · 装饰4.02 */
-.pal-23 { --accent-2:#960462; --accent:#242424; --accent-text:#242424; --accent-soft:#dddcd8; } /* footerdesign 深灰 · 装饰14.23 */
-.pal-24 { --accent-2:#04a5bb; --accent:#EA580C; --accent-text:#b44e18; --accent-soft:#f5e2d6; } /* 192 橙 · 装饰3.26 */
-.pal-25 { --accent-2:#960462; --accent:#059669; --accent-text:#137959; --accent-soft:#d9eae1; } /* 192 翠绿 · 装饰3.45 */
-.pal-26 { --accent-2:#fd8370; --accent:#2563EB; --accent-text:#2563eb; --accent-soft:#dde3f0; } /* 192 靛蓝 · 装饰4.74 */
-.pal-27 { --accent-2:#fd8370; --accent:#0891B2; --accent-text:#16758c; --accent-soft:#d9e9e9; } /* 192 青 · 装饰3.38 */
-.pal-28 { --accent-2:#04a5bb; --accent:#F43F5E; --accent-text:#bb3c51; --accent-soft:#f6dfdf; } /* 192 玫红 · 装饰3.37 */
-.pal-29 { --accent-2:#7558b2; --accent:#A16207; --accent-text:#a16207; --accent-soft:#ece3d5; } /* 192 金黄 · 装饰4.51 */
-.pal-30 { --accent-2:#fd8370; --accent:#0369A1; --accent-text:#0369a1; --accent-soft:#d9e4e7; } /* 192 深蓝 · 装饰5.44 */
-.pal-31 { --accent-2:#fd8370; --accent:#8B5CF6; --accent-text:#7a54cf; --accent-soft:#e9e3f2; } /* 192 紫罗兰 · 装饰3.88 */
-.pal-32 { --accent-2:#960462; --accent:#16A34A; --accent-text:#227741; --accent-soft:#dbebdd; } /* 192 亮绿 · 装饰3.02 */
+.cat-power { --accent: #B4552D; --accent-text: #9c4a27; --accent-soft: #f0e2d8; --accent-2: #8CB585; }
+.cat-law { --accent: #0369A1; --accent-text: #045f92; --accent-soft: #dbe6ee; --accent-2: #B4552D; }
+.cat-thought { --accent: #705992; --accent-text: #634e83; --accent-soft: #e6e0ec; --accent-2: #B4552D; }
+.cat-society { --accent: #059669; --accent-text: #0a7a57; --accent-soft: #dbebe2; --accent-2: #0369A1; }
+.cat-other { --accent: #A16207; --accent-text: #8a5406; --accent-soft: #efe7d5; --accent-2: #705992; }
+.cat-none { --accent: #4a4a46; --accent-text: #353534; --accent-soft: #e6e3e1; --accent-2: #B4552D; }
