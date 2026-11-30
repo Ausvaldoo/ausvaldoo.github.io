@@ -26,11 +26,13 @@ const MENU = [
 // 改为对空容器加 .is-empty（变淡 + 尾标「待播种」），诚实但结构完整。
 
 const BRAND = '牧神的花园'
+// 从内页点 brand 回首页时带 skip=1 跳入场门；首页自己不带，否则一刷新就没有诗了
+const brandHref = Astro.url.pathname === '/' ? '/' : '/?skip=1'
 ---
 
 <header class="nav" data-od-id="nav">
   <div class="wrap">
-    <a class="brand" href="/" data-od-id="brand" style="view-transition-name: site-title">
+    <a class="brand" href={brandHref} data-od-id="brand" style="view-transition-name: site-title">
       <img class="brand-logo" src="/garden/mouse-logo.jpg" alt="小老鼠 logo" />
       <span class="brand-word" aria-label={BRAND}>
         {[...BRAND].map((c, i) => <span style={`--i:${i}`}>{c}</span>)}

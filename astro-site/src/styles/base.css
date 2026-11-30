@@ -246,3 +246,8 @@
   font-style: normal; font-family: var(--font-mono); font-size: 11px;
   color: var(--ink-faint); white-space: nowrap;
 }
+
+/* 遮罩期间顶栏整体隐去（原型只藏了 brand，右边三个链接压在花图上几乎读不清）。
+   揭起后 0.4s 淡入，与 logo 落位同步。 */
+.nav { transition: opacity .4s ease .35s; }
+body.revealing .nav { opacity: 0; pointer-events: none; transition: none; }
