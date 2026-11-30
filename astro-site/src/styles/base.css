@@ -10,16 +10,24 @@
       /* A 方案：Maggie Appleton 原站真实令牌（src/global.css 实测）
          cream #f6f5f1 / black #353534 / bright-crimson #960462
          字体 Canela 是商业字库，用系统衬线回退 */
-      --bg: #f6f5f1;           /* --color-cream */
-      --surface: #fcfbf7;      /* --color-light-cream */
-      --surface-warm: #e6e3e1; /* --color-tinted-cream */
-      --ink: #353534;          /* --color-black */
-      --ink-soft: #4a4a46;     /* --color-gray-800 */
-      --ink-faint: #73706d;    /* --color-gray-600 */
-      --accent: #960462;       /* --color-bright-crimson（洋红） */
-      --accent-2: #04a5bb;     /* --color-sea-blue（海蓝）：第二强调色，管 UI 交互态 */
-      --accent-text: #960462;  /* 作文字的强调色，palette 会覆盖 */
-      --accent-soft: #f4dced;  /* crimson-10 派生 */
+      /* 纸与墨：回到「长时间阅读」的取值。
+         wetheivy 那套（荧光绿整屏 + 无衬线）是海报语汇，一屏抓住注意力；
+         博客要的是同一屏待十分钟 —— 荧光绿在纸底上刺眼，衬线字也不搭。
+         配色该服从阅读时长，不服从第一眼冲击。 */
+      /* 纸与墨：回到「长时间阅读」的取值。
+         wetheivy 那套（荧光绿整屏 + 无衬线）是海报语汇，一屏抓住注意力；
+         博客要的是同一屏待十分钟 —— 荧光绿在纸底上刺眼，衬线字也不搭。
+         配色该服从阅读时长，不服从第一眼冲击。 */
+      --bg: #f6f5f1;
+      --surface: #fcfbf7;
+      --surface-warm: #e6e3e1;
+      --ink: #353534;
+      --ink-soft: #4a4a46;
+      --ink-faint: #73706d;
+      --accent: #960462;
+      --accent-2: #04a5bb;
+      --accent-text: #960462;
+      --accent-soft: #f4dced;
       --border: #e3e3e0;       /* --color-gray-200 */
       /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
       --font-display: "Noto Serif SC", Georgia, "Songti SC", serif;
@@ -69,7 +77,7 @@
     .hero { padding: clamp(72px, 11vw, 140px) 0 clamp(56px, 8vw, 100px); }
     .hero-grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 48px; align-items: center; }
     .hero h1 { font-family: var(--font-display); font-size: var(--fs-display); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; }
-    .hero h1 em { font-style: italic; color: var(--accent-text); font-weight: 400; }
+    .hero h1 em {  color: var(--accent-text); font-weight: 400; }
     .hero .lede { margin-top: 28px; font-size: var(--fs-lead); line-height: 1.6; color: var(--ink-soft); max-width: 46ch; }
     .hero .role { margin-top: 20px; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); }
     /* 图片位：手绘插画预留 */
@@ -225,10 +233,10 @@
       font-size: var(--fs-h2); font-weight: 600; line-height: 1.12;
       letter-spacing: -.02em; color: var(--ink); transform: translateY(110%);
     }
-    .reveal-poem .line em { font-style: italic; color: var(--accent-text); font-weight: 400; }
+    .reveal-poem .line em {  color: var(--accent-text); font-weight: 400; }
     /* 元信息：与主站 .role 一致的等宽小标签 */
     .reveal-meta { margin-top: clamp(20px, 3vh, 32px); opacity: 0; }
-    .reveal-meta .when { margin: 0; font-family: var(--font-display); font-size: var(--fs-lead); font-style: italic; color: var(--ink-soft); }
+    .reveal-meta .when { margin: 0; font-family: var(--font-display); font-size: var(--fs-lead);  color: var(--ink-soft); }
     .reveal-meta .where { margin: 8px 0 0; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--ink-faint); letter-spacing: .04em; }
 
     /* 起始态（有 JS 才隐藏） */

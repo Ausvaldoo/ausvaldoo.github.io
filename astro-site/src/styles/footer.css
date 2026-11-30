@@ -21,7 +21,7 @@
 .footer .social a.pending { opacity: .45; }
 .footer .social a.pending::after { content: ''; position: absolute; }
 .footer .copyright, .footer .colophon { font-family: var(--font-ui); font-size: var(--fs-label); color: var(--ink-faint); display: block; margin-top: 8px; }
-.footer .colophon { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-body); color: var(--ink-soft); margin-top: 14px; }
+.footer .colophon { font-family: var(--font-serif);  font-size: var(--fs-body); color: var(--ink-soft); margin-top: 14px; }
 
 /* 右栏 sitemap：两列网格 */
 .footer .sitemap { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; padding: 0; margin: 0; }

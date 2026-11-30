@@ -76,7 +76,7 @@ export async function getPosts(): Promise<Post[]> {
   // 每篇一个强调色：默认按日期序轮转（相邻不同色），frontmatter 写了 palette 就用它
   rows.forEach((p, i) => {
     const raw = (entries.find((e) => e.id === p.id)?.data as any)?.palette
-    const n = Number.isFinite(Number(raw)) ? Number(raw) : i % 33
+    const n = Number.isFinite(Number(raw)) ? Number(raw) : i % 8
     p.palette = 'pal-' + String(n).padStart(2, '0')
   })
 

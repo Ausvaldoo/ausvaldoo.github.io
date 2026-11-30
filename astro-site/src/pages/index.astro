@@ -208,9 +208,20 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
     max-width: 1100px;
   }
   .main-title em {
-    font-style: italic;
-    font-weight: 400;
-    color: var(--accent-text);
+    /* 中文没有 italic 字形，浏览器只会机械倾斜 → 歪宋体。
+       改用「荧光笔划过去」：亮色只覆盖下半部，字仍是墨绿。
+       这也是 wetheivy 的做法 —— 亮色做块面，深色做字。 */
+    font-style: normal;
+    color: var(--ink);
+    font-weight: 600;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--accent) 16%, transparent) 0 34%,
+      transparent 34%
+    );
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0 2px;
   }
   .sub-title {
     margin: 24px 0 0;
