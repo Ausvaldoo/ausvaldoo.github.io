@@ -8,6 +8,10 @@ import Garden from '../layouts/Garden.astro'
       <span class="kicker">A Little Context</span>
       <h1>关于这座花园</h1>
       <p class="role">写制度、权力与历史。一座慢慢生长的文字花园——往下翻，时间会一条条浮现。</p>
+      <p class="intro">
+        白天做工业自动化，晚上读宪法与政治思想史。这里放的是后者——写得慢，因为每个问题都要先把它的前提弄清楚。
+        不追热点，也不做资讯；每篇只处理一个问题，把它的机制和代价拆开，再给出可以检验的结论。
+      </p>
     </header>
 
     <div class="about-grid">
@@ -157,6 +161,15 @@ import Garden from '../layouts/Garden.astro'
         </div>
       </aside>
     </div>
+    <section class="elsewhere">
+      <span class="ew-label">ELSEWHERE · 在别处</span>
+      <div class="ew-links">
+        <a href="https://www.zhihu.com/people/Ausvaldoo" target="_blank" rel="noopener">知乎</a>
+        <a href="https://github.com/Ausvaldoo" target="_blank" rel="noopener">GitHub</a>
+        <a href="/garden">花园目录</a>
+        <a href="/posts/">归档</a>
+      </div>
+    </section>
   </main>
 </Garden>
 
@@ -186,6 +199,35 @@ import Garden from '../layouts/Garden.astro'
     .about-head { padding: clamp(88px, 13vw, 150px) 0 clamp(40px, 6vw, 72px); }
     .about-head .kicker { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
     .about-head h1 { font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.08; letter-spacing: -.03em; font-weight: 600; margin-top: 18px; }
+    .intro {
+      margin: 22px 0 0;
+      max-width: 44em;
+      font-family: var(--font-body);
+      font-size: var(--fs-body);
+      line-height: 1.8;
+      color: var(--ink-soft);
+    }
+    .elsewhere {
+      margin: clamp(48px, 7vw, 80px) 0 clamp(60px, 8vw, 96px);
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+    }
+    .ew-label {
+      display: block;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: var(--fs-label);
+      letter-spacing: .12em;
+      color: var(--ink-faint);
+    }
+    .ew-links { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+    .ew-links a {
+      font-family: var(--font-display);
+      font-size: var(--fs-body);
+      color: var(--ink);
+      transition: color .2s ease;
+    }
+    .ew-links a:hover { color: var(--accent-text); }
     .about-head .role { margin-top: 20px; font-family: var(--font-serif); font-style: italic; font-size: var(--fs-lead); color: var(--ink-soft); max-width: 40ch; }
 
     /* 两栏：左时间线 / 右诗 */
