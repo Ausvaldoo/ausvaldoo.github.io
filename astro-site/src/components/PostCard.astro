@@ -7,7 +7,7 @@
 //   · 标题字重 400，靠字号和留白撑，不靠加粗
 //   · 卡片之间只留 8~12px —— 她一列里卡片是紧挨着的，留白在卡内，不在卡间
 import { relativeDate } from '../lib/posts'
-import { coverSvg } from '../lib/cover'
+import { coverSvg, relationSvg } from '../lib/cover'
 
 interface Props {
   url: string
@@ -20,6 +20,8 @@ interface Props {
   growth?: string
   series?: string
   seriesOrder?: number
+  /** 关联文章（同系列 / 共享标签 / 同分类），用来画知识网络关系图 */
+  neighbors?: { strength: number }[]
   /** large: 1:1 封面 / medium: 4:3 / compact: 无封面 / row: 横排 */
   variant?: 'large' | 'medium' | 'compact' | 'row'
 }
@@ -27,7 +29,8 @@ interface Props {
 const {
   url, title, excerpt = '', date, category, palette,
   type = 'essay', series = '', seriesOrder = 0,
-  variant = 'medium'
+  variant = 'medium',
+  neighbors = []
 } = Astro.props
 
 const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
@@ -42,7 +45,7 @@ const isRow = variant === 'row'
 <a class={`pc ${palette} ${variant}`} href={url}>
   {variant !== 'compact' && !isRow && (
     <div class={`poster ${variant}`}>
-      <span class="p-art" set:html={coverSvg(title, category)}></span>
+      <span class="p-art" set:html={neighbors.length ? relationSvg(title, neighbors) : coverSvg(title, category)}></span>
       <span class="p-date">{fmt(date)}</span>
       <span class="p-foot">{category}</span>
     </div>

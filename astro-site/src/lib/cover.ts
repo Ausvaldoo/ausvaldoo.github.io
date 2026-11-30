@@ -102,3 +102,53 @@ export function coverSvg(title: string, category: string): string {
 
 export const motifOf = (category: string) =>
   MOTIF[category] || 'grid'
+
+/**
+ * 关系图封面：每篇文章在知识网络里的局部结构。
+ *
+ * 为什么用这个而不是抽象几何：中心是这篇，周边是与它共享标签 / 同系列 /
+ * 同分类的文章，连线粗细表示关联强度。图是真的（来自数据），不是装饰。
+ * 读者看到的是"这篇和哪几篇连着"，这也正是数字花园想表达的东西。
+ *
+ * @param strength 每个邻居的关联强度 0~1，决定节点半径与连线浓度
+ */
+export function relationSvg(
+  seed: string,
+  neighbors: { strength: number; angle?: number }[]
+): string {
+  const W = 400
+  const H = 300
+  const cx = W / 2
+  const cy = H / 2
+  const h = hash(seed)
+
+  // 邻居按角度均匀铺开，起点由 hash 决定 —— 每篇的构图方向都不同
+  const base = ((h % 360) / 180) * Math.PI
+  const n = Math.max(0, Math.min(6, neighbors.length))
+
+  let edges = ''
+  let nodes = ''
+  let rings = ''
+
+  // 两层同心参考环（很淡），给构图一个骨架
+  rings += `<circle cx="${cx}" cy="${cy}" r="96" fill="none" stroke="currentColor" stroke-width="1" opacity="0.12"/>`
+  rings += `<circle cx="${cx}" cy="${cy}" r="132" fill="none" stroke="currentColor" stroke-width="1" opacity="0.08"/>`
+
+  for (let i = 0; i < n; i++) {
+    const a = base + (i / n) * Math.PI * 2
+    const r = 96 + (neighbors[i].strength > 0.6 ? 34 : 0)
+    const x = cx + Math.cos(a) * r
+    const y = cy + Math.sin(a) * r * 0.78 // 压扁一点，符合封面的横宽比
+    const s = 0.35 + neighbors[i].strength * 0.65
+
+    edges += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="${(0.8 + neighbors[i].strength * 1.6).toFixed(2)}" opacity="${(0.18 + neighbors[i].strength * 0.3).toFixed(2)}"/>`
+    nodes += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(6 + s * 7).toFixed(1)}" fill="currentColor" opacity="${(0.24 + neighbors[i].strength * 0.34).toFixed(2)}"/>`
+  }
+
+  // 中心节点：空心圈 + 实心点，像论文里的 focal node
+  const center =
+    `<circle cx="${cx}" cy="${cy}" r="26" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="9" fill="currentColor" opacity="0.62"/>`
+
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${rings}${edges}${nodes}${center}</svg>`
+}

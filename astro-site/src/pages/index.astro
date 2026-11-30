@@ -4,6 +4,23 @@ import Reveal from '../components/Reveal.astro'
 import { getPosts, relativeDate, GROWTH_MARK } from '../lib/posts'
 import PostCard from '../components/PostCard.astro'
 
+// 计算每篇的关联邻居：同系列 +5 / 共享标签 +1.5 / 同分类 +1，
+// 归一化成 0~1 的强度，供封面画关系图。
+const neighborsOf = (cur: any, all: any[]) =>
+  all
+    .filter((p) => p.url !== cur.url)
+    .map((p) => {
+      let sc = 0
+      if (cur.series && p.series === cur.series) sc += 5
+      if (cur.category && p.category === cur.category) sc += 1
+      sc += p.tags.filter((t: string) => cur.tags.includes(t)).length * 1.5
+      return { p, sc }
+    })
+    .filter((x) => x.sc > 0)
+    .sort((a, b) => b.sc - a.sc)
+    .slice(0, 5)
+    .map((x) => ({ strength: Math.min(1, x.sc / 7) }))
+
 const posts = await getPosts()
 const total = posts.length
 
@@ -73,6 +90,7 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
                 series={p.series}
                 seriesOrder={p.seriesOrder}
                 variant="large"
+                neighbors={neighborsOf(p, posts)}
               />
             </div>
           ))}
