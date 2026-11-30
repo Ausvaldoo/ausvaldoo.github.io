@@ -22,8 +22,8 @@
       --accent-soft: #f4dced;  /* crimson-10 派生 */
       --border: #e3e3e0;       /* --color-gray-200 */
       /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
-      --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
-      --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-display: "Noto Serif SC", Georgia, "Songti SC", serif;
+      --font-body: "Noto Serif SC", Georgia, "Songti SC", serif;
       --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 

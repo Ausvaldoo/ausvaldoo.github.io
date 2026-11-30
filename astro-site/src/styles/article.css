@@ -8,8 +8,8 @@
       --ink: #353534; --ink-soft: #4a4a46; --ink-faint: #73706d;
       --accent: #960462; --accent-2: #04a5bb; --accent-text: #960462; --accent-soft: #f4dced; --border: #e3e3e0;
       /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
-      --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
-      --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
+      --font-display: "Noto Serif SC", Georgia, "Songti SC", serif;
+      --font-body: "Noto Serif SC", Georgia, "Songti SC", serif;
       --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
       --fs-micro: 11px; --fs-label: 12px; --fs-small: 14px; --fs-body: 17px;

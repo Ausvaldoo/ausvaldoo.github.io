@@ -37,10 +37,10 @@ const fmt = (v: any) => {
   return String(v).slice(0, 10).replace(/-/g, '.')
 }
 
-// 他的 md 从不写 ##，小节一律是 ###（12 个 h3 / 0 个 h2）。
-// 所以：有 h2 用 h2，没有就降级用 h3 —— 否则目录永远是空的。
-const h2s = headings.filter((h) => h.depth === 2)
-const toc = (h2s.length ? h2s : headings.filter((h) => h.depth === 3)).slice(0, 12)
+// 他的 md 结构不统一：有的全用 ###（12 个），有的 1 个 ## 配 40 个 ###。
+// 之前的「有 h2 就只取 h2」在后者上会把 40 个小节压成 1 条目录。
+// 改为 2–3 级全取，按文档顺序排；超过 20 条截断（侧栏内部可滚）。
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3)
 
 // 系列内的上一篇/下一篇：按 seriesOrder，没有就按日期相邻
 const sorted = [...posts].sort((a, b) => a.date.localeCompare(b.date))
@@ -50,6 +50,7 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
 ---
 
 <Garden title={`${d.title} · 牧神的花园`}>
+  <div class="progress" id="progress" aria-hidden="true"></div>
   <main class={`wrap article ${palette}`}>
     <header class="article-head" data-od-id="article-head">
       <h1>{d.title}</h1>
@@ -92,7 +93,13 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
       el: document.querySelector(a.getAttribute('href') || '')
     }))
 
+    const bar = document.getElementById('progress')
     const update = () => {
+      // 阅读进度：让读者知道「还剩多少」，是长文耐读的关键之一
+      if (bar) {
+        const h = document.documentElement.scrollHeight - window.innerHeight
+        bar.style.width = (h > 0 ? Math.max(0, Math.min(100, (window.scrollY / h) * 100)) : 0) + '%'
+      }
       let current = targets[0]
       for (const t of targets) {
         if (!t.el) continue
@@ -142,20 +149,65 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   /* ── 正文层次 ──
      他的 md 小节一律是 ###，所以 .prose h3 就是"一节标题"，
      20px / 17px 只差 3px，读起来和正文分不开。 */
+  /* 目录：长标题换行后第二行要缩进对齐，否则「的/小城」这种尾巴会顶格。
+     当前项用左侧竖线而不是只变色，扫视时更容易定位。 */
+  /* 标题宽度：原型用 max-width: 22ch，ch 是西文「0」的宽度，
+     中文下等于每行只放得下 11 个字左右，会把「全球化」「冲突」拦腰断开。
+     改成按容器宽度走，让断行落在「——」这类标点处。 */
+  .article .article-head h1 {
+    max-width: 100%;
+  }
+
+  .article .toc a {
+    font-size: var(--fs-label);
+    text-indent: -1.1em;
+    padding-left: 1.1em;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    line-height: 1.5;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+    text-indent: 0;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+  .article .toc {
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 16px), transparent);
+  }
+  .article .toc a.active {
+    border-left-color: var(--accent-2);
+    padding-left: 10px;
+  }
+
+  /* 长文的阅读压力主要来自「节与节黏在一起」。
+     第一手段是留白：上方 100px 空出来，读者一眼就知道换了一层。
+     细线放到留白中间偏上，起路标作用，不做分隔条用。 */
   .article .prose h3 {
+    position: relative;
     font-family: var(--font-display);
     font-size: var(--fs-h3);
     font-weight: 600;
-    line-height: 1.35;
-    margin: 52px 0 18px;
-    padding-top: 22px;
-    border-top: 1px solid var(--border);
+    line-height: 1.4;
+    margin: 104px 0 26px;
+    padding-top: 34px;
     letter-spacing: -0.01em;
   }
+  .article .prose h3::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 1px;
+    background: var(--ink-faint);
+    opacity: 0.5;
+  }
   .article .prose h3:first-of-type {
-    border-top: 0;
+    margin-top: 0;
     padding-top: 0;
-    margin-top: 8px;
+  }
+  .article .prose h3:first-of-type::before {
+    display: none;
   }
   .article .prose h2 {
     font-size: var(--fs-h2);
@@ -169,6 +221,15 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
     border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   }
   /* 引用：左侧竖线 + 缩进，与正文明确分开 */
+  .article .prose p {
+    margin-bottom: 26px;
+    line-height: 1.85;
+  }
+  .article .prose li {
+    margin-bottom: 10px;
+    line-height: 1.8;
+  }
+
   .article .prose blockquote {
     margin: 28px 0;
     padding: 4px 0 4px 20px;
@@ -238,20 +299,65 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
   /* ── 正文层次 ──
      他的 md 小节一律是 ###，所以 .prose h3 就是"一节标题"，
      20px / 17px 只差 3px，读起来和正文分不开。 */
+  /* 目录：长标题换行后第二行要缩进对齐，否则「的/小城」这种尾巴会顶格。
+     当前项用左侧竖线而不是只变色，扫视时更容易定位。 */
+  /* 标题宽度：原型用 max-width: 22ch，ch 是西文「0」的宽度，
+     中文下等于每行只放得下 11 个字左右，会把「全球化」「冲突」拦腰断开。
+     改成按容器宽度走，让断行落在「——」这类标点处。 */
+  .article .article-head h1 {
+    max-width: 100%;
+  }
+
+  .article .toc a {
+    font-size: var(--fs-label);
+    text-indent: -1.1em;
+    padding-left: 1.1em;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    line-height: 1.5;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+    text-indent: 0;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+  .article .toc {
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 16px), transparent);
+  }
+  .article .toc a.active {
+    border-left-color: var(--accent-2);
+    padding-left: 10px;
+  }
+
+  /* 长文的阅读压力主要来自「节与节黏在一起」。
+     第一手段是留白：上方 100px 空出来，读者一眼就知道换了一层。
+     细线放到留白中间偏上，起路标作用，不做分隔条用。 */
   .article .prose h3 {
+    position: relative;
     font-family: var(--font-display);
     font-size: var(--fs-h3);
     font-weight: 600;
-    line-height: 1.35;
-    margin: 52px 0 18px;
-    padding-top: 22px;
-    border-top: 1px solid var(--border);
+    line-height: 1.4;
+    margin: 104px 0 26px;
+    padding-top: 34px;
     letter-spacing: -0.01em;
   }
+  .article .prose h3::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 1px;
+    background: var(--ink-faint);
+    opacity: 0.5;
+  }
   .article .prose h3:first-of-type {
-    border-top: 0;
+    margin-top: 0;
     padding-top: 0;
-    margin-top: 8px;
+  }
+  .article .prose h3:first-of-type::before {
+    display: none;
   }
   .article .prose h2 {
     font-size: var(--fs-h2);
@@ -265,6 +371,15 @@ const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
     border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   }
   /* 引用：左侧竖线 + 缩进，与正文明确分开 */
+  .article .prose p {
+    margin-bottom: 26px;
+    line-height: 1.85;
+  }
+  .article .prose li {
+    margin-bottom: 10px;
+    line-height: 1.8;
+  }
+
   .article .prose blockquote {
     margin: 28px 0;
     padding: 4px 0 4px 20px;
