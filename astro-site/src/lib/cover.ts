@@ -56,10 +56,10 @@ export function coverSvg(title: string, category: string): string {
 
     let lines = ''
     for (let i = 1; i < n; i++) {
-      lines += `<line x1="${(cell * i).toFixed(1)}" y1="0" x2="${(cell * i).toFixed(1)}" y2="${H}" stroke="currentColor" stroke-width="1" opacity="0.34"/>`
+      lines += `<line x1="${(cell * i).toFixed(1)}" y1="0" x2="${(cell * i).toFixed(1)}" y2="${H}" stroke="currentColor" stroke-width="1.2" opacity="0.9"/>`
     }
     for (let j = 1; j < rows; j++) {
-      lines += `<line x1="0" y1="${(cell * j).toFixed(1)}" x2="${W}" y2="${(cell * j).toFixed(1)}" stroke="currentColor" stroke-width="1" opacity="0.34"/>`
+      lines += `<line x1="0" y1="${(cell * j).toFixed(1)}" x2="${W}" y2="${(cell * j).toFixed(1)}" stroke="currentColor" stroke-width="1.2" opacity="0.9"/>`
     }
 
     let blocks = ''
@@ -67,7 +67,7 @@ export function coverSvg(title: string, category: string): string {
       const x = idx % n
       const y = Math.floor(idx / n)
       if (y >= rows) return
-      blocks += `<rect x="${(x * cell).toFixed(1)}" y="${(y * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="currentColor" opacity="0.16"/>`
+      blocks += `<rect x="${(x * cell).toFixed(1)}" y="${(y * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="currentColor" opacity="0.22"/>`
     })
 
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${lines}${blocks}</svg>`
@@ -80,7 +80,7 @@ export function coverSvg(title: string, category: string): string {
     let arcs = ''
     for (let i = 0; i < 7; i++) {
       const r = 40 + i * (26 + (h % 6))
-      const op = 0.5 - i * 0.05
+      const op = 0.85 - i * 0.09
       arcs += `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${r}" fill="none" stroke="currentColor" stroke-width="${(2.2 - i * 0.18).toFixed(2)}" opacity="${Math.max(0.06, op).toFixed(2)}"/>`
     }
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${arcs}</svg>`
@@ -94,7 +94,7 @@ export function coverSvg(title: string, category: string): string {
   for (let i = 0; i < n; i++) {
     const t = (hash(title + i) % 100) / 100
     const bh = 40 + t * (H - 90)
-    const op = 0.22 + t * 0.26
+    const op = 0.5 + t * 0.45
     bars += `<rect x="${(gap + (bw + gap) * i).toFixed(1)}" y="${(H - gap - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="currentColor" opacity="${op.toFixed(2)}"/>`
   }
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bars}</svg>`
@@ -131,18 +131,20 @@ export function relationSvg(
   let rings = ''
 
   // 两层同心参考环（很淡），给构图一个骨架
-  rings += `<circle cx="${cx}" cy="${cy}" r="96" fill="none" stroke="currentColor" stroke-width="1" opacity="0.12"/>`
-  rings += `<circle cx="${cx}" cy="${cy}" r="132" fill="none" stroke="currentColor" stroke-width="1" opacity="0.08"/>`
+  rings += `<circle cx="${cx}" cy="${cy}" r="96" fill="none" stroke="currentColor" stroke-width="1" opacity="0.22"/>`
+  rings += `<circle cx="${cx}" cy="${cy}" r="132" fill="none" stroke="currentColor" stroke-width="1" opacity="0.14"/>`
 
   for (let i = 0; i < n; i++) {
-    const a = base + (i / n) * Math.PI * 2
+    // 角度加一点扰动，否则每张都是均匀的 5 芒星，一眼看出是同一套模板
+    const wobble = ((hash(seed + i) % 100) / 100 - 0.5) * 0.55
+    const a = base + (i / n) * Math.PI * 2 + wobble
     const r = 96 + (neighbors[i].strength > 0.6 ? 34 : 0)
     const x = cx + Math.cos(a) * r
     const y = cy + Math.sin(a) * r * 0.78 // 压扁一点，符合封面的横宽比
     const s = 0.35 + neighbors[i].strength * 0.65
 
-    edges += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="${(0.8 + neighbors[i].strength * 1.6).toFixed(2)}" opacity="${(0.18 + neighbors[i].strength * 0.3).toFixed(2)}"/>`
-    nodes += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(6 + s * 7).toFixed(1)}" fill="currentColor" opacity="${(0.24 + neighbors[i].strength * 0.34).toFixed(2)}"/>`
+    edges += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="${(0.8 + neighbors[i].strength * 1.6).toFixed(2)}" opacity="${(0.5 + neighbors[i].strength * 0.45).toFixed(2)}"/>`
+    nodes += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(6 + s * 7).toFixed(1)}" fill="currentColor" opacity="${(0.45 + neighbors[i].strength * 0.5).toFixed(2)}"/>`
   }
 
   // 中心节点：空心圈 + 实心点，像论文里的 focal node

@@ -54,7 +54,7 @@ const isRow = variant === 'row'
   <div class="body">
     {series && <span class="serie">{series}{seriesOrder ? ` · ${seriesOrder}` : ''}</span>}
     <h3>{title}</h3>
-    {variant === 'compact' && excerpt && <p class="desc">{excerpt.slice(0, 72)}…</p>}
+    {excerpt && <p class="desc">{excerpt.slice(0, variant === 'compact' ? 72 : 58)}…</p>}
     <div class="meta">
       <span>{TYPE_ZH[type] || type}</span>
       <span class="dot">·</span>
@@ -69,7 +69,7 @@ const isRow = variant === 'row'
     display: block;
     padding: 12px;
     border: 1px solid var(--border);
-    border-color: var(--surface-warm);
+    border-color: var(--border);
     border-radius: var(--radius-base, 0.4rem);
     background: var(--surface);
     /* 她的 6 层叠加阴影，直接写值：变量版在 Astro 里被压坏了（读出来是空串） */
@@ -114,12 +114,11 @@ const isRow = variant === 'row'
     aspect-ratio: 3 / 2;
     margin: 3px 3px 0;
     border-radius: 3px;
-    background: linear-gradient(
-      162deg,
-      color-mix(in srgb, var(--accent) 78%, var(--ink)),
-      color-mix(in srgb, var(--accent) 52%, var(--ink))
-    );
-    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--ink));
+    /* 她的封面上是插画，容器本身是纸色的。
+       我们没有插画，那就让封面保持纸色，线稿只做极淡的铅笔痕 ——
+       一块饱和色铺满 1/3 屏，三列并排必然成色卡。 */
+    background: var(--bg);
+    border: 1px solid var(--border);
     overflow: hidden;
   }
   .poster.large {
@@ -130,9 +129,9 @@ const isRow = variant === 'row'
     position: absolute;
     inset: 0;
     display: block;
-    color: color-mix(in srgb, var(--surface) 92%, transparent);
+    color: var(--accent);
     pointer-events: none;
-    opacity: 0.55;
+    opacity: 0.58;
   }
   .p-art :global(svg) {
     width: 100%;
@@ -145,7 +144,7 @@ const isRow = variant === 'row'
     right: 10px;
     font-family: var(--font-ui);
     font-size: 10px;
-    color: color-mix(in srgb, var(--surface) 78%, transparent);
+    color: var(--ink-faint);
     letter-spacing: 0.04em;
   }
   .p-mark {
@@ -169,7 +168,7 @@ const isRow = variant === 'row'
     bottom: 10px;
     font-family: var(--font-mono);
     font-size: 10px;
-    color: color-mix(in srgb, var(--surface) 82%, transparent);
+    color: var(--ink-faint);
   }
 
   /* ── 文字区：标题 400 字重（她的做法，靠字号不靠加粗） ── */
