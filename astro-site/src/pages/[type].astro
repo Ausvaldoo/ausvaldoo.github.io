@@ -38,11 +38,17 @@ const { meta, items } = Astro.props
 const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
 const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖', '⌑', '◐']
 const fmt = (d: string) => d.replace(/-/g, '.')
-// 同上：按字数分位分三种形态
+// 形态由「内容类型」决定，不是由字数 —— 她的 NoteCard 本来就没有封面，
+// Note 不该因为文字长就长出封面来。
 const byWords = [...items].sort((a: any, b: any) => b.words - a.words)
 const longSet = new Set(byWords.slice(0, Math.max(2, Math.round(items.length * 0.2))).map((p: any) => p.url))
 const shortSet = new Set(byWords.slice(-Math.max(2, Math.round(items.length * 0.15))).map((p: any) => p.url))
-const variantOf = (p: any) => longSet.has(p.url) ? 'large' : shortSet.has(p.url) ? 'compact' : 'medium'
+
+const variantOf = (p: any, i: number) => {
+  if (meta.type === 'note' || meta.type === 'smidgeon' || meta.type === 'now') return 'compact'
+  if (meta.type === 'pattern' || meta.type === 'book' || meta.type === 'wish') return 'medium'
+  return longSet.has(p.url) ? 'large' : shortSet.has(p.url) ? 'compact' : 'medium'
+}
 ---
 
 <Garden title={`${meta.title} · 牧神的花园`}>
@@ -65,13 +71,14 @@ const variantOf = (p: any) => longSet.has(p.url) ? 'large' : shortSet.has(p.url)
             <PostCard
               url={p.url}
               title={p.title}
+              excerpt={p.excerpt}
               date={p.date}
               category={p.category}
               palette={p.palette}
               type={p.type}
               series={p.series}
               seriesOrder={p.seriesOrder}
-              variant={variantOf(p)}
+              variant={variantOf(p, i)}
             />
           </div>
         ))}

@@ -64,12 +64,15 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
               <PostCard
                 url={p.url}
                 title={p.title}
+              excerpt={p.excerpt}
+                excerpt={p.excerpt}
                 date={p.date}
                 category={p.category}
                 palette={p.palette}
                 type={p.type}
                 series={p.series}
                 seriesOrder={p.seriesOrder}
+                variant="large"
               />
             </div>
           ))}
