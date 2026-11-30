@@ -65,19 +65,32 @@ const isRow = variant === 'row'
     display: block;
     padding: 12px;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-color: var(--surface-warm);
+    border-radius: var(--radius-base, 0.4rem);
     background: var(--surface);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
-    transition: transform 0.28s cubic-bezier(0.34, 1.36, 0.64, 1),
-      box-shadow 0.2s ease;
+    /* 她的 6 层叠加阴影，直接写值：变量版在 Astro 里被压坏了（读出来是空串） */
+    box-shadow:
+      0.2px 0.2px 0.8px -10px rgba(40, 10, 0, 0.014),
+      0.4px 0.4px 2px -10px rgba(40, 10, 0, 0.02),
+      0.8px 0.8px 3.8px -10px rgba(40, 10, 0, 0.025),
+      1.3px 1.3px 6.7px -10px rgba(40, 10, 0, 0.03),
+      2.5px 2.5px 12.5px -10px rgba(40, 10, 0, 0.036),
+      6px 6px 30px -10px rgba(40, 10, 0, 0.05);
+    transition: transform 240ms cubic-bezier(0.34, 1.36, 0.64, 1), box-shadow 180ms ease;
     will-change: transform;
     color: inherit;
   }
   /* 只有能 hover 的设备才做位移：触屏上别留一个永不消退的悬浮态 */
   @media (hover: hover) and (pointer: fine) {
     .pc:hover {
-      transform: scale(1.02);
-      box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.28);
+      transform: scale3d(1.02, 1.02, 1.02);
+      box-shadow:
+        0.2px 0.4px 0.8px -10px rgba(0, 0, 0, 0.03),
+        0.4px 0.9px 2px -10px rgba(0, 0, 0, 0.03),
+        0.8px 1.8px 3.8px -10px rgba(0, 0, 0, 0.038),
+        1.3px 3.1px 6.7px -10px rgba(0, 0, 0, 0.045),
+        2.5px 5.8px 12.5px -10px rgba(0, 0, 0, 0.06),
+        6px 14px 30px -10px rgba(0, 0, 0, 0.08);
     }
     .pc:hover h3 {
       color: var(--accent-text);

@@ -241,7 +241,9 @@ import Garden from '../layouts/Garden.astro'
     .tl-item { position: relative; padding: 0 0 clamp(46px, 6vw, 76px) 44px; }
     .tl-item:last-child { padding-bottom: 0; }
     .tl-marker { position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink-faint); z-index: 1; transition: border-color .4s, background .4s, transform .4s cubic-bezier(.34,1.36,.64,1); }
-    .tl-item.in .tl-marker { border-color: var(--accent); background: var(--accent); transform: scale(1.15); }
+    /* 圆点始终是空心的：只用边框色标记「读到了这里」，不要把整个点填实。
+       填成实心洋红会变成一排红点，抢掉时间线本身。 */
+    .tl-item.in .tl-marker { border-color: var(--accent); background: var(--bg); transform: scale(1.15); }
     .tl-year { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .08em; color: var(--ink-faint); margin-bottom: 8px; }
     .tl-title { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
     .tl-desc { font-size: var(--fs-body); color: var(--ink-soft); margin-top: 10px; line-height: 1.75; }

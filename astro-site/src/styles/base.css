@@ -29,6 +29,26 @@
 
       --fs-micro: 11px; --fs-label: 12px; --fs-small: 15px; --fs-body: 19px;
       --fs-lead: 22px; --fs-h3: 26px; --fs-h2: 32px; --fs-display: clamp(40px, 6vw, 72px);
+      /* 她的阴影是 6 层极淡叠加（rgba 从 .014 到 .05），单层投影会显得硬。
+         这几个值照抄 global.css。 */
+      --radius-base: 0.4rem;
+      --dur-base: 240ms;
+      --dur-quick: 180ms;
+      --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+      --shadow-sm:
+        0.2px 0.2px 0.8px -10px rgba(40, 10, 0, 0.014),
+        0.4px 0.4px 2px -10px rgba(40, 10, 0, 0.02),
+        0.8px 0.8px 3.8px -10px rgba(40, 10, 0, 0.025),
+        1.3px 1.3px 6.7px -10px rgba(40, 10, 0, 0.03),
+        2.5px 2.5px 12.5px -10px rgba(40, 10, 0, 0.036),
+        6px 6px 30px -10px rgba(40, 10, 0, 0.05);
+      --shadow-md:
+        0.2px 0.4px 0.8px -10px rgba(0, 0, 0, 0.03),
+        0.4px 0.9px 2px -10px rgba(0, 0, 0, 0.03),
+        0.8px 1.8px 3.8px -10px rgba(0, 0, 0, 0.038),
+        1.3px 3.1px 6.7px -10px rgba(0, 0, 0, 0.045),
+        2.5px 5.8px 12.5px -10px rgba(0, 0, 0, 0.06),
+        6px 14px 30px -10px rgba(0, 0, 0, 0.08);
       --pad: clamp(24px, 6vw, 80px);
       --max: 1080px;
     }
