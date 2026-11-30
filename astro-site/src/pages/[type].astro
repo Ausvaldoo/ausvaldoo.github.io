@@ -82,7 +82,7 @@ const variantOf = (p: any, i: number) => {
         它就会长在这里。
       </p>
     ) : (
-      <div class="masonry">
+      <div class:list={["masonry", { "single": ["note","smidgeon","now"].includes(meta.type) }]}>
         {items.map((p, i) => (
           <div class="cell">
             <PostCard
@@ -157,6 +157,16 @@ const variantOf = (p: any, i: number) => {
 
   /* 瀑布流：她的 MasonryGrid 用 JS 算列高，卡片都是 1:1 封面 + 长短不一的描述，
      固定网格会留大片空白。CSS columns 足够，且不需要 JS。 */
+  /* 笔记 / 碎片是短条目：三列排出来每条只有两行高，整页空得厉害。
+     她的 Notes 页就是单列长列表。 */
+  .masonry.single {
+    columns: 1;
+    max-width: 760px;
+  }
+  .masonry.single .card {
+    margin-bottom: 14px;
+  }
+
   .masonry {
     columns: 3;
     column-gap: 26px;

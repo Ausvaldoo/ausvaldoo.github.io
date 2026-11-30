@@ -8,6 +8,7 @@
 //   · 卡片之间只留 8~12px —— 她一列里卡片是紧挨着的，留白在卡内，不在卡间
 import { relativeDate } from '../lib/posts'
 import { coverSvg, relationSvg } from '../lib/cover'
+import GrowthIcon from './GrowthIcon.astro'
 
 interface Props {
   url: string
@@ -30,6 +31,7 @@ const {
   url, title, excerpt = '', date, category, palette,
   type = 'essay', series = '', seriesOrder = 0,
   variant = 'medium',
+  growth = 'evergreen',
   neighbors = []
 } = Astro.props
 
@@ -42,8 +44,11 @@ const TYPE_ZH: Record<string, string> = {
 const isRow = variant === 'row'
 ---
 
-<a class={`pc ${palette} ${variant}`} href={url}>
-  {variant !== 'compact' && !isRow && (
+<a class={`pc ${palette} ${variant} ${type}`} href={url}>
+  {(variant === 'compact' || type === 'note' || type === 'pattern') && (
+    <span class="lead-icon"><GrowthIcon stage={growth} size={24} /></span>
+  )}
+  {variant !== 'compact' && !isRow && type !== 'note' && type !== 'pattern' && (
     <div class={`poster ${variant}`}>
       <span class="p-art" set:html={neighbors.length ? relationSvg(title, neighbors) : coverSvg(title, category)}></span>
       <span class="p-date">{fmt(date)}</span>
@@ -210,9 +215,25 @@ const isRow = variant === 'row'
   }
 
   /* ── compact：无封面，仍是一张卡，只是里面只有字 ── */
-  .pc.compact {
-    padding: 16px;
-    border-left: 2px solid var(--accent);
+  /* 她的 NoteCard / PatternCard 是横向：图标在左，文字在右，没有封面。
+     我原来是"无封面的纯文字块"，缺了那个图标 —— 那是它唯一的视觉锚点。 */
+  .pc.compact,
+  .pc.note,
+  .pc.pattern {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 18px 20px;
+  }
+  .lead-icon {
+    display: block;
+    padding-top: 2px;
+  }
+  .pc.compact .body,
+  .pc.note .body,
+  .pc.pattern .body {
+    padding-top: 0;
   }
   .pc.compact h3 {
     line-height: 1.5;
