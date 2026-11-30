@@ -35,6 +35,16 @@ const TYPE_ZH: Record<string, string> = {
 const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
 const fmt = (d: string) => d.replace(/-/g, '.')
 const recent = posts.slice(0, 4)
+
+// 她的花园里卡片不是一种复制到底：Talk 是大封面、Note 无封面、Podcast 方形 logo。
+// 我这里只有长文一种类型，用「位置交错 + 字数」分出三种形态。
+// 注意不能纯按字数分 —— 他的长文集中在最新，结果会变成「上面全大卡、下面全小卡」，
+// 那是分区不是混排。改成按位置取模，保证任何一屏都有高低起伏。
+const variantOf = (p: any, i: number) => {
+  if (p.words > 18000 || i % 11 === 0) return 'large'
+  if (p.words < 6000 || i % 7 === 0) return 'compact'
+  return 'medium'
+}
 ---
 
 <Garden title="The Garden · 牧神的花园">
@@ -84,7 +94,7 @@ const recent = posts.slice(0, 4)
     <!-- 左 3 列卡片 + 右侧 Now 栏（她的 /garden 右侧就是时间线） -->
     <div class="wrap grid-wrap">
       <div class="hits" id="hits">
-        {posts.map((p) => (
+        {posts.map((p, i) => (
           <div
             class={`hit ${p.palette}`}
             data-cat={p.category}
@@ -100,6 +110,7 @@ const recent = posts.slice(0, 4)
               type={p.type}
               series={p.series}
               seriesOrder={p.seriesOrder}
+              variant={variantOf(p, i)}
             />
           </div>
         ))}

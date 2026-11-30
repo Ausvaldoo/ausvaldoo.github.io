@@ -38,6 +38,11 @@ const { meta, items } = Astro.props
 const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
 const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖', '⌑', '◐']
 const fmt = (d: string) => d.replace(/-/g, '.')
+// 同上：按字数分位分三种形态
+const byWords = [...items].sort((a: any, b: any) => b.words - a.words)
+const longSet = new Set(byWords.slice(0, Math.max(2, Math.round(items.length * 0.2))).map((p: any) => p.url))
+const shortSet = new Set(byWords.slice(-Math.max(2, Math.round(items.length * 0.15))).map((p: any) => p.url))
+const variantOf = (p: any) => longSet.has(p.url) ? 'large' : shortSet.has(p.url) ? 'compact' : 'medium'
 ---
 
 <Garden title={`${meta.title} · 牧神的花园`}>
@@ -66,6 +71,7 @@ const fmt = (d: string) => d.replace(/-/g, '.')
               type={p.type}
               series={p.series}
               seriesOrder={p.seriesOrder}
+              variant={variantOf(p)}
             />
           </div>
         ))}

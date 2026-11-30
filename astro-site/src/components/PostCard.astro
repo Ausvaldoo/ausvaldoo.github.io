@@ -16,14 +16,14 @@ interface Props {
   series?: string
   seriesOrder?: number
   /** cover: 大卡（首页/花园）；row: 横排小卡（类型页的次级列表） */
-  variant?: 'cover' | 'row'
+  variant?: 'large' | 'medium' | 'compact' | 'row'
   showExcerpt?: boolean
 }
 
 const {
   url, title, excerpt = '', date, category, palette,
   type = 'essay', series = '', seriesOrder = 0,
-  variant = 'cover', showExcerpt = true
+  variant = 'medium', showExcerpt = true
 } = Astro.props
 
 const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
@@ -35,8 +35,8 @@ const TYPE_ZH: Record<string, string> = {
 ---
 
 <a class={`pc ${palette} ${variant}`} href={url}>
-  {variant === 'cover' && (
-    <div class="poster">
+  {variant !== 'compact' && variant !== 'row' && (
+    <div class={`poster ${variant}`}>
       <span class="p-date">{fmt(date)}</span>
       <span class="p-mark" aria-hidden="true">{firstChar(title)}</span>
       <span class="p-foot">{category}</span>
@@ -61,7 +61,7 @@ const TYPE_ZH: Record<string, string> = {
     display: block;
   }
 
-  /* ── 海报式封面 ── */
+  /* ── 海报式封面：三种尺寸，瀑布流里混排才有起伏 ── */
   .poster {
     position: relative;
     aspect-ratio: 4 / 3;
@@ -77,6 +77,12 @@ const TYPE_ZH: Record<string, string> = {
   }
   .pc:hover .poster {
     transform: translateY(-3px);
+  }
+  .poster.large {
+    aspect-ratio: 1 / 1;
+  }
+  .poster.large .p-mark {
+    font-size: 128px;
   }
   .p-date {
     position: absolute;
@@ -149,6 +155,28 @@ const TYPE_ZH: Record<string, string> = {
   }
 
   /* ── 横排变体（类型页里做次级列表，不做封面） ── */
+  /* compact：无封面。她的 Notes 就是这样 —— 只剩图标、标题、摘要。 */
+  .pc.compact {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+  }
+  .pc.compact .body {
+    padding-top: 0;
+  }
+  .pc.compact h3 {
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .pc.compact .desc {
+    font-size: var(--fs-small);
+    line-height: 1.65;
+    color: var(--ink-faint);
+  }
+
   .pc.row {
     display: grid;
     grid-template-columns: 1fr auto;
