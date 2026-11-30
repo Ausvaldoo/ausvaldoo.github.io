@@ -133,7 +133,7 @@ const variantOf = (p: any, i: number) => {
         (!state.cat || el.dataset.cat === state.cat) &&
         (!state.type || el.dataset.type === state.type) &&
         (!state.growth || el.dataset.growth === state.growth)
-      el.hidden = !ok
+      el.classList.toggle('out', !ok)
       if (ok) n++
     }
     const c = document.querySelector('.gh-count')
@@ -234,6 +234,15 @@ const variantOf = (p: any, i: number) => {
   }
   .topics-scroll::-webkit-scrollbar {
     display: none;
+  }
+  .topic + .topic::before {
+    content: '';
+    display: inline-block;
+    width: 1px;
+    height: 11px;
+    margin-right: 14px;
+    background: var(--border);
+    vertical-align: -1px;
   }
   .topic {
     flex: none;
@@ -376,6 +385,24 @@ const variantOf = (p: any, i: number) => {
     margin: 0 5px;
   }
 
+
+  /* 筛选过渡：照她的 .grid-item.filtered-out —— 淡出 + 缩小 + 移出文档流，
+     0.3s。直接 display:none 会让整片卡片"跳"一下。 */
+  .hit {
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    transform-origin: top center;
+  }
+  .hit.out {
+    opacity: 0;
+    transform: scale(0.8);
+    position: absolute;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
 
   .no-hit {
     margin: 0 0 80px;
