@@ -2,6 +2,7 @@
 import Garden from '../layouts/Garden.astro'
 import Reveal from '../components/Reveal.astro'
 import { getPosts, relativeDate, GROWTH_MARK } from '../lib/posts'
+import PostCard from '../components/PostCard.astro'
 
 const posts = await getPosts()
 const total = posts.length
@@ -59,19 +60,18 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
         <div class="subheader">有主张的长篇叙事写作 · {total} 篇</div>
         <div class="essays-grid">
           {essays.map((p, i) => (
-            <a href={p.url} class="essay-link">
-              <div class={`essay-card ${p.palette}`}>
-                <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>
-                <h3>{p.title}</h3>
-                <p class="description">{p.excerpt.slice(0, 56)}…</p>
-                <div class="meta-box">
-                  <span class="growth" title={GROWTH_MARK[p.growth]?.label}>{GROWTH_MARK[p.growth]?.mark}</span>
-                  <span>Essay</span>
-                  <span class="dot">·</span>
-                  <span title={fmt(p.date)}>{relativeDate(p.date)}</span>
-                </div>
-              </div>
-            </a>
+            <div class="cell">
+              <PostCard
+                url={p.url}
+                title={p.title}
+                date={p.date}
+                category={p.category}
+                palette={p.palette}
+                type={p.type}
+                series={p.series}
+                seriesOrder={p.seriesOrder}
+              />
+            </div>
           ))}
         </div>
       </section>

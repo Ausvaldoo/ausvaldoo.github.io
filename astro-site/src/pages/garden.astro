@@ -1,11 +1,11 @@
 ---
 import Garden from '../layouts/Garden.astro'
-import { getPosts } from '../lib/posts'
+import { getPosts, relativeDate } from '../lib/posts'
+import PostCard from '../components/PostCard.astro'
 
 const posts = await getPosts()
 const total = posts.length
 
-// Topics 用现有分类（9 个），Growth 用 growth 字段，Type 用 type 字段
 const topics = Object.entries(
   posts.reduce<Record<string, number>>((m, p) => {
     if (p.category) m[p.category] = (m[p.category] || 0) + 1
@@ -21,109 +21,110 @@ const types = Object.entries(
 ).sort((a, b) => b[1] - a[1])
 
 const GROWTH = [
-  { v: 'seedling', t: 'Seedling', zh: '种子' },
-  { v: 'budding', t: 'Budding', zh: '抽芽' },
-  { v: 'evergreen', t: 'Evergreen', zh: '常青' }
+  { v: 'seedling', t: 'Seedling' },
+  { v: 'budding', t: 'Budding' },
+  { v: 'evergreen', t: 'Evergreen' }
 ]
 const growthCount = (v: string) => posts.filter((p) => p.growth === v).length
 
 const TYPE_ZH: Record<string, string> = {
-  essay: 'Essays',
-  note: 'Notes',
-  pattern: 'Patterns',
-  smidgeon: 'Smidgeons',
-  book: 'Library',
-  wish: 'Antilibrary',
-  now: 'Now'
+  essay: 'Essays', note: 'Notes', pattern: 'Patterns', smidgeon: 'Smidgeons',
+  book: 'Library', wish: 'Antilibrary', now: 'Now'
 }
 
 const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
-const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖', '⌑', '◐']
-const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
 const fmt = (d: string) => d.replace(/-/g, '.')
+const recent = posts.slice(0, 4)
 ---
 
 <Garden title="The Garden · 牧神的花园">
-  <main class="page">
-    <header class="g-head">
-      <h1>The Garden <span class="g-count" id="live-count">{total}</span></h1>
-      <p class="g-desc">
-        一座数字花园：文章、笔记、模式与碎片，我一直在打理的那些半成品。
-      </p>
+  <main>
+    <!-- 页头量级照她的：计数洋红小字在上，主标题 clamp(52,7vw,88)，描述 32px -->
+    <header class="gh">
+      <div class="wrap">
+        <span class="gh-count">{total}</span>
+        <h1 class="gh-title">The Garden</h1>
+        <p class="gh-desc">
+          一座数字花园：文章、笔记、模式与碎片。<br />我一直在打理的那些半成品。
+        </p>
+      </div>
     </header>
 
-    <!-- 筛选栏：Topics / Type / Growth 三维 -->
-    <div class="filters">
-      <div class="f-row">
-        <span class="f-label">Topics</span>
-        <div class="f-items" id="topics">
-          <button class="chip on" data-cat="">全部</button>
-          {topics.map(([c, n]) => (
-            <button class="chip" data-cat={c}>{c}<b>{n}</b></button>
-          ))}
-        </div>
-      </div>
-
-      <div class="f-row">
-        <span class="f-label">Type</span>
-        <div class="f-items" id="types">
-          <button class="chip on" data-type="">全部</button>
-          {types.map(([t, n]) => (
-            <button class="chip" data-type={t}>{TYPE_ZH[t] || t}<b>{n}</b></button>
-          ))}
-        </div>
-      </div>
-
-      <div class="f-row">
-        <span class="f-label">Growth</span>
-        <div class="f-items" id="growth">
-          <button class="chip on" data-growth="">全部</button>
-          {GROWTH.map((g) => (
-            <button class="chip" data-growth={g.v} disabled={growthCount(g.v) === 0}>
-              {g.t}<i>{g.zh}</i><b>{growthCount(g.v)}</b>
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-
-    <!-- 结果网格 -->
-    <div class="hits" id="hits">
-      {posts.map((p, i) => (
-        <a
-          href={p.url}
-          class={`hit ${p.palette}${i % 5 === 4 ? ' plain' : ''}`}
-          data-cat={p.category}
-          data-type={p.type}
-          data-growth={p.growth}
-        >
-          <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>
-          <h2>{p.title}</h2>
-          <p class="desc">{p.excerpt.slice(0, 70)}…</p>
-          <div class="meta">
-            <span>{TYPE_ZH[p.type] || p.type}</span>
-            <span class="dot">·</span>
-            <span>{fmt(p.date)}</span>
-            {p.category && <><span class="dot">·</span><span>{p.category}</span></>}
+    <!-- 筛选收成一行：左 TOPICS + 词条横排，右两个下拉 -->
+    <div class="wrap">
+      <div class="fbar">
+        <div class="fbar-topics">
+          <span class="fbar-label">TOPICS</span>
+          <div class="topics-scroll" id="topics">
+            <button class="topic on" data-cat="">全部</button>
+            {topics.map(([c]) => (
+              <button class="topic" data-cat={c}>{c}</button>
+            ))}
           </div>
-        </a>
-      ))}
+        </div>
+        <div class="fbar-selects">
+          <select id="sel-growth" aria-label="按生长阶段筛选">
+            <option value="">All Growth Stages</option>
+            {GROWTH.map((g) => (
+              <option value={g.v} disabled={growthCount(g.v) === 0}>
+                {g.t} · {growthCount(g.v)}
+              </option>
+            ))}
+          </select>
+          <select id="sel-type" aria-label="按类型筛选">
+            <option value="">All Types</option>
+            {types.map(([t, n]) => (
+              <option value={t}>{TYPE_ZH[t] || t} · {n}</option>
+            ))}
+          </select>
+        </div>
+      </div>
     </div>
 
-    <p class="no-hit" id="no-hit" hidden>没有符合条件的篇目。清掉筛选试试。</p>
+    <!-- 左 3 列卡片 + 右侧 Now 栏（她的 /garden 右侧就是时间线） -->
+    <div class="wrap grid-wrap">
+      <div class="hits" id="hits">
+        {posts.map((p) => (
+          <div
+            class={`hit ${p.palette}`}
+            data-cat={p.category}
+            data-type={p.type}
+            data-growth={p.growth}
+          >
+            <PostCard
+              url={p.url}
+              title={p.title}
+              date={p.date}
+              category={p.category}
+              palette={p.palette}
+              type={p.type}
+              series={p.series}
+              seriesOrder={p.seriesOrder}
+            />
+          </div>
+        ))}
+      </div>
+
+      <aside class="nowcol">
+        <h2 class="now-title">Now</h2>
+        {recent.map((p) => (
+          <a class="now-item" href={p.url}>
+            <span class="now-when">{fmt(p.date).slice(0, 7)}</span>
+            <span class="now-text">{p.excerpt.slice(0, 52)}…</span>
+            <span class="now-kind">Essay · {relativeDate(p.date)}</span>
+          </a>
+        ))}
+      </aside>
+    </div>
+
+    <p class="no-hit wrap" id="no-hit" hidden>没有符合条件的篇目。清掉筛选试试。</p>
   </main>
 </Garden>
 
 <script>
-  /* 三维筛选：分类 / 类型 / 生长阶段，纯客户端过滤。
-     三个维度各自独立（不像她那样单选互斥），可以叠加。
-     计数实时更新 —— 页面上那个大数字不是静态的。 */
-  const chips = document.querySelectorAll<HTMLButtonElement>('.chip')
-  const hits = Array.from(document.querySelectorAll<HTMLElement>('.hit'))
-  const countEl = document.getElementById('live-count')
-  const noHit = document.getElementById('no-hit')
-
   const state = { cat: '', type: '', growth: '' }
+  const hits = Array.from(document.querySelectorAll<HTMLElement>('.hit'))
+  const noHit = document.getElementById('no-hit')
 
   const apply = () => {
     let n = 0
@@ -135,230 +136,306 @@ const fmt = (d: string) => d.replace(/-/g, '.')
       el.hidden = !ok
       if (ok) n++
     }
-    if (countEl) countEl.textContent = String(n)
+    const c = document.querySelector('.gh-count')
+    if (c) c.textContent = String(n)
     if (noHit) noHit.hidden = n > 0
   }
 
-  const bind = (group: string, key: 'cat' | 'type' | 'growth') => {
-    const wrap = document.getElementById(group)
-    if (!wrap) return
-    wrap.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip')
-      if (!btn || btn.disabled) return
-      wrap.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'))
-      btn.classList.add('on')
-      state[key] = btn.dataset[key] || ''
-      apply()
-    })
-  }
-  bind('topics', 'cat')
-  bind('types', 'type')
-  bind('growth', 'growth')
+  document.getElementById('topics')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.topic')
+    if (!btn) return
+    document.querySelectorAll('.topic').forEach((b) => b.classList.remove('on'))
+    btn.classList.add('on')
+    state.cat = btn.dataset.cat || ''
+    apply()
+  })
+  document.getElementById('sel-type')?.addEventListener('change', (e) => {
+    state.type = (e.target as HTMLSelectElement).value
+    apply()
+  })
+  document.getElementById('sel-growth')?.addEventListener('change', (e) => {
+    state.growth = (e.target as HTMLSelectElement).value
+    apply()
+  })
 
-  // 支持从首页带参数进来：/garden?cat=权力与制度
-  const q = new URLSearchParams(location.search)
-  const preCat = q.get('cat')
-  if (preCat) {
-    const btn = document.querySelector<HTMLButtonElement>(`#topics .chip[data-cat="${CSS.escape(preCat)}"]`)
-    if (btn) {
-      document.querySelectorAll('#topics .chip').forEach((c) => c.classList.remove('on'))
-      btn.classList.add('on')
-      state.cat = preCat
-      apply()
-    }
+  const q = new URLSearchParams(location.search).get('cat')
+  if (q) {
+    const btn = document.querySelector<HTMLButtonElement>(`.topic[data-cat="${CSS.escape(q)}"]`)
+    btn?.click()
   }
 </script>
 
 <style>
-  .page {
-    max-width: 1180px;
+  .wrap {
+    max-width: 1240px;
     margin: 0 auto;
-    padding-inline: clamp(24px, 6vw, 72px);
+    padding-inline: clamp(24px, 5vw, 56px);
   }
 
-  .g-head {
-    margin: clamp(44px, 7vw, 88px) 0 clamp(28px, 4vw, 44px);
+  /* ── 页头 ── */
+  .gh {
+    padding: clamp(40px, 6vw, 76px) 0 clamp(24px, 3vw, 36px);
   }
-  .g-head h1 {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
+  .gh-count {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    color: var(--accent-text);
+    margin-bottom: 4px;
+  }
+  .gh-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--fs-h2);
+    font-size: clamp(52px, 7vw, 88px);
     font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
   }
-  .g-count {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    font-weight: 400;
-    color: var(--ink-faint);
-  }
-  .g-desc {
-    margin: 12px 0 0;
-    font-size: var(--fs-body);
+  .gh-desc {
+    margin: clamp(18px, 2.4vw, 28px) 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.6vw, 32px);
+    line-height: 1.45;
     color: var(--ink-soft);
-    max-width: 56ch;
+    max-width: 30em;
   }
 
-  /* ── 筛选 ── */
-  .filters {
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 0;
-    margin-bottom: clamp(28px, 4vw, 44px);
-  }
-  .f-row {
-    display: grid;
-    grid-template-columns: 76px 1fr;
-    gap: 12px;
-    align-items: baseline;
-    padding: 5px 0;
-  }
-  .f-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.1em;
-    color: var(--ink-faint);
-    position: relative;
-    padding-left: 10px;
-  }
-  /* 海蓝竖线：照她的 topic-label 处理 */
-  .f-label::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 2px;
-    width: 2px;
-    height: 12px;
-    background: var(--accent-2);
-  }
-  .f-items {
+  /* ── 筛选条 ── */
+  .fbar {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 6px;
-  }
-  .chip {
-    display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 0 16px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .fbar-topics {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .fbar-label {
+    flex: none;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+  .topics-scroll {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .topics-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .topic {
+    flex: none;
+    padding: 0;
     background: none;
-    border: 1px solid transparent;
-    border-radius: 999px;
+    border: 0;
     font-family: var(--font-ui);
     font-size: var(--fs-small);
     color: var(--ink-soft);
     cursor: pointer;
-    transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    white-space: nowrap;
+    transition: color 0.18s ease;
   }
-  .chip:hover:not(:disabled) {
+  .topic:hover {
     color: var(--accent-text);
-    border-color: var(--border);
   }
-  .chip.on {
+  .topic.on {
     color: var(--accent-text);
-    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-    background: color-mix(in srgb, var(--accent) 7%, transparent);
-  }
-  .chip b {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 400;
-    color: var(--ink-faint);
-  }
-  .chip i {
-    font-style: normal;
-    font-size: 10px;
-    color: var(--ink-faint);
-  }
-  .chip:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
+    font-weight: 600;
   }
 
-  /* ── 结果网格 ── */
+  .fbar-selects {
+    display: flex;
+    gap: 8px;
+    flex: none;
+  }
+  .fbar-selects select {
+    appearance: none;
+    padding: 7px 30px 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%2373706d' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")
+      no-repeat right 11px center;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  /* ── 结果区 ── */
+  .grid-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 256px;
+    gap: 44px;
+    padding-top: clamp(24px, 3vw, 36px);
+    padding-bottom: clamp(64px, 9vw, 110px);
+  }
   .hits {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 34px 26px;
-    margin-bottom: clamp(56px, 8vw, 96px);
-  }
-  /* 无封面卡：每 5 篇一篇，用来打断同尺寸色块的节奏 */
-  .hit.plain {
-    padding: 18px 16px;
-    border: 1px solid var(--border);
-    border-left: 2px solid var(--accent);
-    background: var(--surface);
-  }
-  .hit.plain h2 {
-    margin-top: 0;
-    font-size: var(--fs-small);
-  }
-  .serie {
-    display: inline-block;
-    margin-top: 8px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.06em;
-    color: var(--accent-text);
+    gap: 34px 24px;
+    align-content: start;
   }
 
-  .hit .cover {
+  /* 海报式封面：她的卡片是插画 + 卡内排版，没有图就把标题排进封面 */
+  .poster {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: 4 / 3;
+    padding: 14px;
+    border-radius: 3px;
+    background: linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--accent) 14%, var(--surface)),
+      color-mix(in srgb, var(--accent) 30%, var(--surface))
+    );
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+    transition: transform 0.3s cubic-bezier(0.34, 1.36, 0.64, 1);
+    overflow: hidden;
+  }
+  .hit:hover .poster {
+    transform: translateY(-3px);
+  }
+  .p-date {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+  .p-mark {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 4px;
     font-family: var(--font-display);
-    font-size: 88px;
-    color: var(--surface);
-    /* 饱和度收一档：三列并排时 78% 的原色太刺眼，压到 62%→88% 更沉一些，
-       仍能一眼分辨是哪一篇的色，但不抢正文。 */
-    background: linear-gradient(
-      155deg,
-      color-mix(in srgb, var(--accent) 62%, var(--surface)),
-      color-mix(in srgb, var(--accent) 88%, var(--ink))
-    );
-    transition: transform 0.35s cubic-bezier(0.34, 1.36, 0.64, 1);
+    font-size: 92px;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--accent) 30%, transparent);
+    pointer-events: none;
   }
-  .hit:hover .cover {
-    transform: scale(1.03);
+  .p-title {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--accent) 50%, var(--ink));
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
-  .hit h2 {
-    margin: 11px 0 0;
+  .p-foot {
+    position: relative;
+    margin-top: 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+
+  .hit-body {
+    padding-top: 10px;
+  }
+  .hit-body h2 {
+    margin: 0;
     font-family: var(--font-display);
     font-size: var(--fs-body);
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--ink);
-    transition: color 0.3s ease;
+    transition: color 0.25s ease;
   }
   .hit:hover h2 {
     color: var(--accent-text);
   }
-  .hit .desc {
-    margin: 5px 0 0;
+  .hit-meta {
+    margin-top: 6px;
     font-family: var(--font-ui);
-    font-size: var(--fs-small);
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-  .hit .meta {
-    margin-top: 7px;
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
     color: var(--ink-faint);
   }
-  .hit .dot {
+  .hit-meta .dot {
     margin: 0 5px;
   }
+
+  /* ── 右侧 Now ── */
+  .nowcol {
+    border-left: 1px solid var(--border);
+    padding-left: 26px;
+    align-self: start;
+    position: sticky;
+    top: 88px;
+  }
+  .now-title {
+    margin: 0 0 16px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+  .now-item {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .now-when {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .now-text {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    line-height: 1.7;
+    color: var(--ink-faint);
+  }
+  .now-kind {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+  .now-item:hover .now-when {
+    color: var(--accent-text);
+  }
+
   .no-hit {
     margin: 0 0 80px;
     color: var(--ink-faint);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1100px) {
+    .grid-wrap {
+      grid-template-columns: 1fr;
+    }
+    .nowcol {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
     .hits {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -366,10 +443,6 @@ const fmt = (d: string) => d.replace(/-/g, '.')
   @media (max-width: 560px) {
     .hits {
       grid-template-columns: 1fr;
-    }
-    .f-row {
-      grid-template-columns: 1fr;
-      gap: 6px;
     }
   }
 </style>

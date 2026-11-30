@@ -1,0 +1,171 @@
+---
+// 全站唯一的文章卡片。首页 / 类型页 / 花园页共用一套。
+// 封面是「海报式」：没有插画，就把首字做成水印，配上日期与分类——
+// 比一块纯色 + 一个字的信息密度高得多。
+import { relativeDate } from '../lib/posts'
+
+interface Props {
+  url: string
+  title: string
+  excerpt?: string
+  date: string
+  category: string
+  palette: string
+  type?: string
+  growth?: string
+  series?: string
+  seriesOrder?: number
+  /** cover: 大卡（首页/花园）；row: 横排小卡（类型页的次级列表） */
+  variant?: 'cover' | 'row'
+  showExcerpt?: boolean
+}
+
+const {
+  url, title, excerpt = '', date, category, palette,
+  type = 'essay', series = '', seriesOrder = 0,
+  variant = 'cover', showExcerpt = true
+} = Astro.props
+
+const firstChar = (t: string) => (t || '').replace(/^[《「“（【\s]+/, '').charAt(0) || '·'
+const fmt = (d: string) => (d || '').replace(/-/g, '.')
+const TYPE_ZH: Record<string, string> = {
+  essay: 'Essay', note: 'Note', pattern: 'Pattern', smidgeon: 'Smidgeon',
+  book: 'Book', wish: 'Wish', now: 'Now'
+}
+---
+
+<a class={`pc ${palette} ${variant}`} href={url}>
+  {variant === 'cover' && (
+    <div class="poster">
+      <span class="p-date">{fmt(date)}</span>
+      <span class="p-mark" aria-hidden="true">{firstChar(title)}</span>
+      <span class="p-foot">{category}</span>
+    </div>
+  )}
+
+  <div class="body">
+    {series && <span class="serie">{series}{seriesOrder ? ` · ${seriesOrder}` : ''}</span>}
+    <h3>{title}</h3>
+    {showExcerpt && excerpt && <p class="desc">{excerpt.slice(0, variant === 'cover' ? 0 : 60)}</p>}
+    <div class="meta">
+      <span>{TYPE_ZH[type] || type}</span>
+      <span class="dot">·</span>
+      <span>{relativeDate(date)}</span>
+      {category && variant === 'row' && <><span class="dot">·</span><span>{category}</span></>}
+    </div>
+  </div>
+</a>
+
+<style>
+  .pc {
+    display: block;
+  }
+
+  /* ── 海报式封面 ── */
+  .poster {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 3px;
+    background: linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--accent) 14%, var(--surface)),
+      color-mix(in srgb, var(--accent) 30%, var(--surface))
+    );
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+    transition: transform 0.3s cubic-bezier(0.34, 1.36, 0.64, 1);
+    overflow: hidden;
+  }
+  .pc:hover .poster {
+    transform: translateY(-3px);
+  }
+  .p-date {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+  .p-mark {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 92px;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--accent) 30%, transparent);
+    pointer-events: none;
+  }
+  .p-foot {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+
+  /* ── 文字区 ── */
+  .body {
+    padding-top: 10px;
+  }
+  .serie {
+    display: inline-block;
+    margin-bottom: 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--accent-text);
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+    transition: color 0.25s ease;
+  }
+  .pc:hover h3 {
+    color: var(--accent-text);
+  }
+  .desc {
+    margin: 6px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .meta {
+    margin-top: 6px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+  }
+  .meta .dot {
+    margin: 0 5px;
+  }
+
+  /* ── 横排变体（类型页里做次级列表，不做封面） ── */
+  .pc.row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 12px 0 12px 12px;
+    border-bottom: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+  }
+  .pc.row .body {
+    padding-top: 0;
+  }
+  .pc.row h3 {
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .pc.row .meta {
+    margin-top: 4px;
+  }
+</style>

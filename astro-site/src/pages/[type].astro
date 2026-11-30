@@ -1,6 +1,7 @@
 ---
 import Garden from '../layouts/Garden.astro'
 import { getPosts, relativeDate, GROWTH_MARK } from '../lib/posts'
+import PostCard from '../components/PostCard.astro'
 
 // 她的站每个类型都是一个独立页（/essays /notes /patterns…），
 // 首页只放精选。这里照做：URL 用复数，内容按 type 单数过滤。
@@ -55,17 +56,18 @@ const fmt = (d: string) => d.replace(/-/g, '.')
     ) : (
       <div class="masonry">
         {items.map((p, i) => (
-          <a class={`card ${p.palette}${i % 5 === 4 ? ' plain' : ''}`} href={p.url}>
-            {i % 5 !== 4 && <div class="cover" aria-hidden="true">{firstChar(p.title)}</div>}
-            {p.series && <span class="serie">{p.series} · {p.seriesOrder || ''}</span>}
-            <h2>{p.title}</h2>
-            {p.excerpt && <p class="desc">{p.excerpt.slice(0, 76)}…</p>}
-            <div class="meta">
-              <span class="growth" title={GROWTH_MARK[p.growth]?.label}>{GROWTH_MARK[p.growth]?.mark}</span>
-              <span title={fmt(p.date)}>{relativeDate(p.date)}</span>
-              {p.category && <><span class="dot">·</span><span>{p.category}</span></>}
-            </div>
-          </a>
+          <div class="cell">
+            <PostCard
+              url={p.url}
+              title={p.title}
+              date={p.date}
+              category={p.category}
+              palette={p.palette}
+              type={p.type}
+              series={p.series}
+              seriesOrder={p.seriesOrder}
+            />
+          </div>
         ))}
       </div>
     )}
