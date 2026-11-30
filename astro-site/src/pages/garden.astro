@@ -1,0 +1,352 @@
+---
+import Garden from '../layouts/Garden.astro'
+import { getPosts } from '../lib/posts'
+
+const posts = await getPosts()
+const total = posts.length
+
+// Topics 用现有分类（9 个），Growth 用 growth 字段，Type 用 type 字段
+const topics = Object.entries(
+  posts.reduce<Record<string, number>>((m, p) => {
+    if (p.category) m[p.category] = (m[p.category] || 0) + 1
+    return m
+  }, {})
+).sort((a, b) => b[1] - a[1])
+
+const types = Object.entries(
+  posts.reduce<Record<string, number>>((m, p) => {
+    m[p.type] = (m[p.type] || 0) + 1
+    return m
+  }, {})
+).sort((a, b) => b[1] - a[1])
+
+const GROWTH = [
+  { v: 'seedling', t: 'Seedling', zh: '种子' },
+  { v: 'budding', t: 'Budding', zh: '抽芽' },
+  { v: 'evergreen', t: 'Evergreen', zh: '常青' }
+]
+const growthCount = (v: string) => posts.filter((p) => p.growth === v).length
+
+const TYPE_ZH: Record<string, string> = {
+  essay: 'Essays',
+  note: 'Notes',
+  pattern: 'Patterns',
+  smidgeon: 'Smidgeons',
+  book: 'Library',
+  wish: 'Antilibrary',
+  now: 'Now'
+}
+
+const GLYPHS = ['◈', '⌁', '△', '✎', '◇', '⁘', '▤', '◫', '⌘', '❖', '⌑', '◐']
+const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
+const fmt = (d: string) => d.replace(/-/g, '.')
+---
+
+<Garden title="The Garden · 牧神的花园">
+  <main class="page">
+    <header class="g-head">
+      <h1>The Garden <span class="g-count" id="live-count">{total}</span></h1>
+      <p class="g-desc">
+        一座数字花园：文章、笔记、模式与碎片，我一直在打理的那些半成品。
+      </p>
+    </header>
+
+    <!-- 筛选栏：Topics / Type / Growth 三维 -->
+    <div class="filters">
+      <div class="f-row">
+        <span class="f-label">Topics</span>
+        <div class="f-items" id="topics">
+          <button class="chip on" data-cat="">全部</button>
+          {topics.map(([c, n]) => (
+            <button class="chip" data-cat={c}>{c}<b>{n}</b></button>
+          ))}
+        </div>
+      </div>
+
+      <div class="f-row">
+        <span class="f-label">Type</span>
+        <div class="f-items" id="types">
+          <button class="chip on" data-type="">全部</button>
+          {types.map(([t, n]) => (
+            <button class="chip" data-type={t}>{TYPE_ZH[t] || t}<b>{n}</b></button>
+          ))}
+        </div>
+      </div>
+
+      <div class="f-row">
+        <span class="f-label">Growth</span>
+        <div class="f-items" id="growth">
+          <button class="chip on" data-growth="">全部</button>
+          {GROWTH.map((g) => (
+            <button class="chip" data-growth={g.v} disabled={growthCount(g.v) === 0}>
+              {g.t}<i>{g.zh}</i><b>{growthCount(g.v)}</b>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 结果网格 -->
+    <div class="hits" id="hits">
+      {posts.map((p, i) => (
+        <a
+          href={p.url}
+          class={`hit ${p.palette}`}
+          data-cat={p.category}
+          data-type={p.type}
+          data-growth={p.growth}
+        >
+          <div class="cover" aria-hidden="true">{glyph(i)}</div>
+          <h2>{p.title}</h2>
+          <p class="desc">{p.excerpt.slice(0, 70)}…</p>
+          <div class="meta">
+            <span>{TYPE_ZH[p.type] || p.type}</span>
+            <span class="dot">·</span>
+            <span>{fmt(p.date)}</span>
+            {p.category && <><span class="dot">·</span><span>{p.category}</span></>}
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <p class="no-hit" id="no-hit" hidden>没有符合条件的篇目。清掉筛选试试。</p>
+  </main>
+</Garden>
+
+<script>
+  /* 三维筛选：分类 / 类型 / 生长阶段，纯客户端过滤。
+     三个维度各自独立（不像她那样单选互斥），可以叠加。
+     计数实时更新 —— 页面上那个大数字不是静态的。 */
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip')
+  const hits = Array.from(document.querySelectorAll<HTMLElement>('.hit'))
+  const countEl = document.getElementById('live-count')
+  const noHit = document.getElementById('no-hit')
+
+  const state = { cat: '', type: '', growth: '' }
+
+  const apply = () => {
+    let n = 0
+    for (const el of hits) {
+      const ok =
+        (!state.cat || el.dataset.cat === state.cat) &&
+        (!state.type || el.dataset.type === state.type) &&
+        (!state.growth || el.dataset.growth === state.growth)
+      el.hidden = !ok
+      if (ok) n++
+    }
+    if (countEl) countEl.textContent = String(n)
+    if (noHit) noHit.hidden = n > 0
+  }
+
+  const bind = (group: string, key: 'cat' | 'type' | 'growth') => {
+    const wrap = document.getElementById(group)
+    if (!wrap) return
+    wrap.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip')
+      if (!btn || btn.disabled) return
+      wrap.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'))
+      btn.classList.add('on')
+      state[key] = btn.dataset[key] || ''
+      apply()
+    })
+  }
+  bind('topics', 'cat')
+  bind('types', 'type')
+  bind('growth', 'growth')
+
+  // 支持从首页带参数进来：/garden?cat=权力与制度
+  const q = new URLSearchParams(location.search)
+  const preCat = q.get('cat')
+  if (preCat) {
+    const btn = document.querySelector<HTMLButtonElement>(`#topics .chip[data-cat="${CSS.escape(preCat)}"]`)
+    if (btn) {
+      document.querySelectorAll('#topics .chip').forEach((c) => c.classList.remove('on'))
+      btn.classList.add('on')
+      state.cat = preCat
+      apply()
+    }
+  }
+</script>
+
+<style>
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-inline: clamp(24px, 6vw, 72px);
+  }
+
+  .g-head {
+    margin: clamp(44px, 7vw, 88px) 0 clamp(28px, 4vw, 44px);
+  }
+  .g-head h1 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 600;
+  }
+  .g-count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 400;
+    color: var(--ink-faint);
+  }
+  .g-desc {
+    margin: 12px 0 0;
+    font-size: var(--fs-body);
+    color: var(--ink-soft);
+    max-width: 56ch;
+  }
+
+  /* ── 筛选 ── */
+  .filters {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+  .f-row {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 5px 0;
+  }
+  .f-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    position: relative;
+    padding-left: 10px;
+  }
+  /* 海蓝竖线：照她的 topic-label 处理 */
+  .f-label::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 2px;
+    height: 12px;
+    background: var(--accent-2);
+  }
+  .f-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .chip:hover:not(:disabled) {
+    color: var(--accent-text);
+    border-color: var(--border);
+  }
+  .chip.on {
+    color: var(--accent-text);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+  .chip b {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--ink-faint);
+  }
+  .chip i {
+    font-style: normal;
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+  .chip:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* ── 结果网格 ── */
+  .hits {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 34px 26px;
+    margin-bottom: clamp(56px, 8vw, 96px);
+  }
+  .hit .cover {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 40px;
+    color: var(--surface);
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--accent) 78%, var(--surface)),
+      var(--accent)
+    );
+    transition: transform 0.35s cubic-bezier(0.34, 1.36, 0.64, 1);
+  }
+  .hit:hover .cover {
+    transform: scale(1.03);
+  }
+  .hit h2 {
+    margin: 11px 0 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    transition: color 0.3s ease;
+  }
+  .hit:hover h2 {
+    color: var(--accent-text);
+  }
+  .hit .desc {
+    margin: 5px 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .hit .meta {
+    margin-top: 7px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--ink-faint);
+  }
+  .hit .dot {
+    margin: 0 5px;
+  }
+  .no-hit {
+    margin: 0 0 80px;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 900px) {
+    .hits {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .hits {
+      grid-template-columns: 1fr;
+    }
+    .f-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>

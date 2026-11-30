@@ -1,0 +1,154 @@
+---
+import { getCollection, render } from 'astro:content'
+import Garden from '../../layouts/Garden.astro'
+import Footer from '../../components/Footer.astro'
+import '../../styles/article.css'
+import { getPosts } from '../../lib/posts'
+
+export async function getStaticPaths() {
+  const entries = await getCollection('posts')
+  return entries.map((entry) => ({
+    // URL 去掉日期前缀：/posts/noise-and-bias/
+    params: { slug: entry.id.replace(/^\d{4}-\d{2}-\d{2}-/, '') },
+    props: { entry }
+  }))
+}
+
+const { entry } = Astro.props
+const { Content, headings } = await render(entry)
+const d = entry.data as any
+
+const posts = await getPosts()
+const cur = posts.find((p) => p.id === entry.id)
+const palette = cur?.palette || 'pal-00'
+
+const fmt = (v: any) => {
+  if (!v) return ''
+  if (v instanceof Date) {
+    const p = (n: number) => String(n).padStart(2, '0')
+    return `${v.getFullYear()}.${p(v.getMonth() + 1)}.${p(v.getDate())}`
+  }
+  return String(v).slice(0, 10).replace(/-/g, '.')
+}
+
+// 他的 md 从不写 ##，小节一律是 ###（12 个 h3 / 0 个 h2）。
+// 所以：有 h2 用 h2，没有就降级用 h3 —— 否则目录永远是空的。
+const h2s = headings.filter((h) => h.depth === 2)
+const toc = (h2s.length ? h2s : headings.filter((h) => h.depth === 3)).slice(0, 12)
+
+// 系列内的上一篇/下一篇：按 seriesOrder，没有就按日期相邻
+const sorted = [...posts].sort((a, b) => a.date.localeCompare(b.date))
+const idx = sorted.findIndex((p) => p.id === entry.id)
+const prev = idx > 0 ? sorted[idx - 1] : null
+const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null
+---
+
+<Garden title={`${d.title} · 牧神的花园`}>
+  <main class={`wrap article ${palette}`}>
+    <header class="article-head" data-od-id="article-head">
+      <h1>{d.title}</h1>
+      {d.description && <p class="sub">{d.description}</p>}
+      <div class="meta">
+        <span>Planted {fmt(d.date)}</span>
+        <span>{String(d.type || 'essay').replace(/^\w/, (c: string) => c.toUpperCase())} · {String(d.categories || '未分类')}</span>
+      </div>
+    </header>
+
+    <div class:list={['reading', { 'no-toc': toc.length === 0 }]}>
+      {toc.length > 0 && (
+        <aside class="toc" aria-label="本文目录" data-od-id="table-of-contents">
+          <p class="toc-title">目录 / Contents</p>
+          {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+        </aside>
+      )}
+
+      <article class="prose" data-od-id="article-body">
+        <Content />
+      </article>
+    </div>
+
+    <nav class="post-nav" aria-label="上一篇与下一篇">
+      {prev ? <a href={prev.url} class="pn prev"><span>上一篇</span>{prev.title}</a> : <span />}
+      {next ? <a href={next.url} class="pn next"><span>下一篇</span>{next.title}</a> : <span />}
+    </nav>
+  </main>
+
+  <Footer />
+</Garden>
+
+<style>
+  /* article.css 是从原型 article.html 抽出来的，里面 .wrap 的宽度是给它自己用的；
+     这里补一条与全站一致的收口。 */
+  .article {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-inline: clamp(24px, 6vw, 80px);
+  }
+
+  /* md 正文首行是一个重复的 # 标题（文章标题已在 frontmatter 里）。
+     build_posts.py 时代是在 Python 里剥掉的，Astro 直接渲染就重复了。
+     用 CSS 藏掉，不动内容。 */
+  .prose > h1:first-child {
+    display: none;
+  }
+
+  /* article.css 的 .reading 是三列（200 / 660 / 200）；
+     没有目录时正文会掉进第一列那 200px 里。有目录才用三列。 */
+  .reading.no-toc {
+    grid-template-columns: minmax(0, 660px);
+    justify-content: center;
+  }
+
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 72px 0 96px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-ui);
+  }
+  .post-nav .pn {
+    display: block;
+    font-size: var(--fs-body);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .post-nav .pn:hover {
+    color: var(--accent-text);
+  }
+  .post-nav .pn span {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+  }
+  .post-nav .next {
+    text-align: right;
+  }
+
+  @media (max-width: 720px) {
+    /* md 正文首行是一个重复的 # 标题（文章标题已在 frontmatter 里）。
+     build_posts.py 时代是在 Python 里剥掉的，Astro 直接渲染就重复了。
+     用 CSS 藏掉，不动内容。 */
+  .prose > h1:first-child {
+    display: none;
+  }
+
+  /* article.css 的 .reading 是三列（200 / 660 / 200）；
+     没有目录时正文会掉进第一列那 200px 里。有目录才用三列。 */
+  .reading.no-toc {
+    grid-template-columns: minmax(0, 660px);
+    justify-content: center;
+  }
+
+  .post-nav {
+      grid-template-columns: 1fr;
+    }
+    .post-nav .next {
+      text-align: left;
+    }
+  }
+</style>
