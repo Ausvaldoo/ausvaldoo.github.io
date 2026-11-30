@@ -148,6 +148,11 @@ const index = posts.map((p) => ({
 </script>
 
 <style is:global>
+  /* display: flex 的优先级高于 UA 的 [hidden]{display:none}，
+     结果就是面板一直挂在页面上（实测：截图里搜索层根本没关）。 */
+  .sm-root[hidden] {
+    display: none;
+  }
   .sm-root {
     position: fixed;
     inset: 0;
