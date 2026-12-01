@@ -1,11 +1,20 @@
-/* 色板：一个分类一个色
-   同主题的文章同色，读者能靠颜色认类别，页面也有秩序。
-   色值取自原有 33 套，只挑明度低、饱和度中等的 —— 高饱和的那几支
-   （#ffe600 / #ff2936 / #67fcf1）是 UI 强调色，大面积铺开会晃眼。 */
+/* 单强调色 · 深赭红
+   延续旧站「赭红点睛」的色脉，只把明度压到 WCAG AA 达标：
+   旧站浅赭红 #e08560 对纸底只有 2.50:1（正文链接不合格），
+   加深后的 #a7522e 是 4.95:1，明度差 0.768。
 
-.cat-power { --accent: #B4552D; --accent-text: #9c4a27; --accent-soft: #f0e2d8; --accent-2: #8CB585; }
-.cat-law { --accent: #0369A1; --accent-text: #045f92; --accent-soft: #dbe6ee; --accent-2: #B4552D; }
-.cat-thought { --accent: #705992; --accent-text: #634e83; --accent-soft: #e6e0ec; --accent-2: #B4552D; }
-.cat-society { --accent: #059669; --accent-text: #0a7a57; --accent-soft: #dbebe2; --accent-2: #0369A1; }
-.cat-other { --accent: #A16207; --accent-text: #8a5406; --accent-soft: #efe7d5; --accent-2: #705992; }
-.cat-none { --accent: #4a4a46; --accent-text: #353534; --accent-soft: #e6e3e1; --accent-2: #B4552D; }
+   分类不再靠颜色区分 —— 靠文字、系列标记和留白。
+   这跟旧站的主体逻辑一致（全局一色），区别留在排版、结构与功能上。 */
+
+:root,
+.cat-power,
+.cat-law,
+.cat-thought,
+.cat-society,
+.cat-other,
+.cat-none {
+  --accent: #a7522e;
+  --accent-text: #a7522e;
+  --accent-soft: #f0e3dc;
+  --accent-2: #8a421f;
+}

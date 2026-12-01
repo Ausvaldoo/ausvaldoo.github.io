@@ -24,10 +24,10 @@
       --ink: #353534;
       --ink-soft: #4a4a46;
       --ink-faint: #73706d;
-      --accent: #960462;
-      --accent-2: #04a5bb;
-      --accent-text: #960462;
-      --accent-soft: #f4dced;
+      --accent: #a7522e;
+      --accent-2: #8a421f;
+      --accent-text: #a7522e;
+      --accent-soft: #f0e3dc;
       --border: #e3e3e0;       /* --color-gray-200 */
       /* 三字体分工（照 Maggie）：衬线标题/正文 · 无衬线 UI · 等宽元信息 */
       --font-display: "Noto Serif SC", Georgia, "Songti SC", serif;
