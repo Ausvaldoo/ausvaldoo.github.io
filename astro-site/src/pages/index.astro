@@ -216,7 +216,7 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
     font-weight: 600;
     background: linear-gradient(
       to top,
-      color-mix(in srgb, var(--accent) 16%, transparent) 0 34%,
+      color-mix(in srgb, var(--accent) var(--hl-strength, 16%), transparent) 0 34%,
       transparent 34%
     );
     box-decoration-break: clone;
@@ -544,6 +544,12 @@ const glyph = (i: number) => GLYPHS[i % GLYPHS.length]
     .essays-grid,
     .books-grid {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .main-title em {
+      /* 亮色下 16% 赭红是淡笔迹；暗底上同样比例几乎看不见，提到 34% */
+      --hl-strength: 34%;
     }
   }
 </style>

@@ -178,7 +178,7 @@ import Garden from '../layouts/Garden.astro'
     :root {
       --bg:#f6f5f1; --surface:#fcfbf7; --surface-warm:#e6e3e1;
       --ink:#353534; --ink-soft:#4a4a46; --ink-faint:#73706d;
-      --accent:#960462; --accent-2:#04a5bb; --accent-text:#960462; --accent-soft:#f4dced; --border:#e3e3e0;
+      --accent:#a7522e; --accent-2:#00758f; --accent-text:#a7522e; --accent-soft:#f0e3dc; --border:#e3e3e0;
       --font-display: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
       --font-body: Georgia, 'Songti SC', 'Source Han Serif SC', serif;
       --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
@@ -392,3 +392,36 @@ import Garden from '../layouts/Garden.astro'
       tick()
     })()
 </script>
+
+<style is:global>
+
+    /* ── 暗色模式：暖灰深底，不是纯黑 ──
+       照 Maggie 的做法（global.css:301）：用 prefers-color-scheme 纯系统跟随，
+       不提供手动切换 —— 站长不用记、不用点。
+       强调色跟着提亮：主赭 #a7522e → #d98a63（6.37:1），
+       交互青 #00758f → 她的 #2bc4da（8.21:1）。
+       注意：article.css 与 about.astro 各有自己的 :root，要一并覆盖。 */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #1c1b18;
+        --surface: #252420;
+        --surface-warm: #3a3835;
+        --ink: #c2bfba;
+        --ink-soft: #a8a5a0;
+        --ink-faint: #8e8b85;
+        --accent: #d98a63;
+        --accent-text: #e8a078;
+        --accent-soft: #3a2a22;
+        --accent-2: #2bc4da;
+        --border: #3a3835;
+        --shadow-sm:
+          0 2px 8px rgb(0 0 0 / 0.3),
+          0 8px 24px rgb(0 0 0 / 0.22);
+        --shadow-md:
+          0 4px 16px rgb(0 0 0 / 0.4),
+          0 12px 32px rgb(0 0 0 / 0.3);
+      }
+    }
+
+</style>

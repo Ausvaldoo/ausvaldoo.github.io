@@ -180,6 +180,36 @@
        文字靠底、左对齐（demo 是 justify-end，不是居中）。
        @keyframes 而非 transition —— 无头浏览器下 transition 时好时坏。
        ============================================================ */
+
+    /* ── 暗色模式：暖灰深底，不是纯黑 ──
+       照 Maggie 的做法（global.css:301）：用 prefers-color-scheme 纯系统跟随，
+       不提供手动切换 —— 站长不用记、不用点。
+       强调色跟着提亮：主赭 #a7522e → #d98a63（6.37:1），
+       交互青 #00758f → 她的 #2bc4da（8.21:1）。
+       注意：article.css 与 about.astro 各有自己的 :root，要一并覆盖。 */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #1c1b18;
+        --surface: #252420;
+        --surface-warm: #3a3835;
+        --ink: #c2bfba;
+        --ink-soft: #a8a5a0;
+        --ink-faint: #8e8b85;
+        --accent: #d98a63;
+        --accent-text: #e8a078;
+        --accent-soft: #3a2a22;
+        --accent-2: #2bc4da;
+        --border: #3a3835;
+        --shadow-sm:
+          0 2px 8px rgb(0 0 0 / 0.3),
+          0 8px 24px rgb(0 0 0 / 0.22);
+        --shadow-md:
+          0 4px 16px rgb(0 0 0 / 0.4),
+          0 12px 32px rgb(0 0 0 / 0.3);
+      }
+    }
+
     :root {
       --pw3inout: cubic-bezier(.645,.045,.355,1); /* power3.inOut */
       --pw4out: cubic-bezier(.19,1,.22,1);        /* power4.out */
