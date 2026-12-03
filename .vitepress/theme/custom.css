@@ -54,13 +54,7 @@
 
 /* ---------- ① 调色板：墨水经典纸墨底 + 赭红强调 ---------- */
 :root {
-  --paper: #f1efea;
-  --paper-raise: #e8e5de;
-  --paper-elv: #f8f6f0;
-  --ink: #0a0a0b;
-  --ink-soft: #55524b;
-
-  /* ── 刊头黑线飞行：导航栏分隔线的「交接阈值」 ────────────────────────
+/* ── 刊头黑线飞行：导航栏分隔线的「交接阈值」 ────────────────────────
      这是**唯一真源**，被两处读：
        · index.mjs 的 setupNavState —— 决定 `.is-scrolled` 何时加
          （它触发导航栏那条 border-bottom 分隔线）
@@ -177,6 +171,54 @@
   --vp-font-family-base: 'Segoe UI', -apple-system, 'PingFang SC',
     'Microsoft YaHei', 'Noto Sans SC', sans-serif;
 }
+
+/* ── 5 套纸墨主题（照 guizang-ppt-skill 的「电子杂志 × 电子墨水」预设）──
+   博客当前默认就是第 1 套墨水经典（paper #f1efea / ink #0a0a0b）——
+   这不是新配色，是把原有值命名，再加另外 4 套供切换。
+
+   ⚠️ 只换 paper/ink 三档，强调色 --rust 保持博客自己的赭红：
+   归藏预设用 #111111 做强调，那是 PPT 的规范；博客的赭红点睛是站长早先定的，
+   换掉会推翻「纸墨底 + 赭红点睛」的既定调性。
+
+   切换方式：给 <html> 加 data-theme="indigo-porcelain" 等。
+   默认不加 = 墨水经典，所以现有访客观感零变化。 */
+:root,
+:root[data-theme="ink-classic"] {
+  --paper: #f1efea;
+  --paper-raise: #e8e5de;
+  --paper-elv: #f8f6f0;
+  --ink: #0a0a0b;
+  --ink-soft: #55524b;
+}
+:root[data-theme="indigo-porcelain"] {
+  --paper: #f1f3f5;
+  --paper-raise: #e4e8ec;
+  --paper-elv: #f7f9fa;
+  --ink: #0a1f3d;
+  --ink-soft: #415775;
+}
+:root[data-theme="forest-ink"] {
+  --paper: #f5f1e8;
+  --paper-raise: #ece7da;
+  --paper-elv: #faf8f1;
+  --ink: #1a2e1f;
+  --ink-soft: #4a5b4c;
+}
+:root[data-theme="kraft-paper"] {
+  --paper: #eedfc7;
+  --paper-raise: #e0d0b6;
+  --paper-elv: #f5ead3;
+  --ink: #2a1e13;
+  --ink-soft: #5b4837;
+}
+:root[data-theme="dune"] {
+  --paper: #f0e6d2;
+  --paper-raise: #e3d7bf;
+  --paper-elv: #f7efdd;
+  --ink: #1f1a14;
+  --ink-soft: #54493b;
+}
+
 
 /* 墨水夜：整组基础变量反转，所有派生变量（--vp-c-*、标题、按钮）自动跟随 */
 .dark {

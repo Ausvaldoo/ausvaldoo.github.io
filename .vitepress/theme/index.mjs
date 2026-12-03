@@ -2629,6 +2629,24 @@ export default {
   extends: DefaultTheme,
   Layout: MyLayout,
   enhanceApp({ router }) {
+    /* ── 纸墨主题切换（照 guizang-ppt-skill 的 5 套电子杂志预设）──
+       不接 UI 按钮：右上角已有 VitePress 自带的明暗开关，再加一个会冲突。
+       暴露函数供控制台/脚本调用：window.setPaperTheme('forest-ink')
+       传 '' 回默认墨水经典。localStorage 持久化，刷新不丢。 */
+    if (typeof window !== 'undefined') {
+      window.setPaperTheme = (name) => {
+        const allowed = ['', 'ink-classic', 'indigo-porcelain', 'forest-ink', 'kraft-paper', 'dune']
+        if (!allowed.includes(name)) return false
+        if (name) document.documentElement.setAttribute('data-theme', name)
+        else document.documentElement.removeAttribute('data-theme')
+        try { localStorage.setItem('paper-theme', name) } catch {}
+        return true
+      }
+      try {
+        const saved = localStorage.getItem('paper-theme')
+        if (saved) window.setPaperTheme(saved)
+      } catch {}
+    }
     const resetHeroFly = setupHeroFly()
     setupReveal()
     const playPoemRise = setupPoemRise()
