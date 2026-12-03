@@ -2635,7 +2635,7 @@ export default {
        传 '' 回默认墨水经典。localStorage 持久化，刷新不丢。 */
     if (typeof window !== 'undefined') {
       window.setPaperTheme = (name) => {
-        const allowed = ['', 'ink-classic', 'indigo-porcelain', 'forest-ink', 'kraft-paper', 'dune']
+        const allowed = ['', 'ink-classic', 'indigo-porcelain', 'forest-ink', 'kraft-paper', 'dune', 'ikb', 'lemon', 'lemon-green', 'safety-orange']
         if (!allowed.includes(name)) return false
         if (name) document.documentElement.setAttribute('data-theme', name)
         else document.documentElement.removeAttribute('data-theme')

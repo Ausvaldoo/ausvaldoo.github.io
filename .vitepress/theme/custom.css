@@ -151,6 +151,9 @@
      要按「折损 ×0.85 后仍 ≥4.5」反推。 */
   --rust: #943820;
   --rust-deep: #7d2f1a;
+  /* 装饰专用（边框/渐变/进度条）。默认跟 --rust 一致；
+     瑞士风 4 套会把它设成高饱和锚点色，而 --rust 仍是可读的文字色。 */
+  --rust-accent: var(--rust);
 
   --font-serif: 'Playfair Display', 'Noto Serif SC', 'Source Han Serif SC',
     'STZhongsong', 'SimSun', serif;
@@ -179,16 +182,21 @@
 }
 
 /* ── 5 套纸墨主题（照 guizang-ppt-skill 的「电子杂志 × 电子墨水」预设）──
-   博客当前默认就是第 1 套墨水经典（paper #f1efea / ink #0a0a0b）——
-   这不是新配色，是把原有值命名，再加另外 4 套供切换。
+   2026-12-03 起**默认改为靛蓝瓷**（学术期刊感，与「制度、权力与历史」的题材同源）。
+   另外 4 套通过导航栏的主题菜单切换，选择存 localStorage。
 
    ⚠️ 只换 paper/ink 三档，强调色 --rust 保持博客自己的赭红：
-   归藏预设用 #111111 做强调，那是 PPT 的规范；博客的赭红点睛是站长早先定的，
-   换掉会推翻「纸墨底 + 赭红点睛」的既定调性。
+   归藏预设用 #111111 做强调，那是 PPT 的规范；博客的赭红点睛是站长早先定的。
 
-   切换方式：给 <html> 加 data-theme="indigo-porcelain" 等。
-   默认不加 = 墨水经典，所以现有访客观感零变化。 */
-:root,
+   ⚠️ 默认值必须写在裸 :root 上（不是 :root[data-theme=...]）——
+   访客第一次来没有 data-theme 属性，否则会闪一下白底再变色。 */
+:root {
+  --paper: #f1f3f5;
+  --paper-raise: #e4e8ec;
+  --paper-elv: #f7f9fa;
+  --ink: #0a1f3d;
+  --ink-soft: #415775;
+}
 :root[data-theme="ink-classic"] {
   --paper: #f1efea;
   --paper-raise: #e8e5de;
@@ -225,9 +233,58 @@
   --ink-soft: #54493b;
 }
 
+/* ── 瑞士风 4 套（guizang Style B）──
+   机制和上面 5 套不同：paper/ink 固定为同一组「高级灰」（#fafaf8 / #0a0a0a），
+   **只换强调色**。这是瑞士国际主义的硬规则 —— 灰阶跨主题统一，只让锚点色跳出来。
+
+   所以这里 --rust 取的是 accent-ink（可读的文字版），--rust-accent 取高饱和的 accent：
+     柠檬黄 #FFD500 在纸底上只有 1.36:1，当链接色完全读不了，
+     必须用 accent-ink #7a5f00（折损后 4.93）做文字，装饰才用亮黄。
+   安全橙的 accent-ink 原值 #c2410c 折损后 4.21 不达标，压深到 #b03a0a（4.94）。 */
+:root[data-theme="ikb"] {
+  --paper: #fafaf8;
+  --paper-raise: #f0f0ec;
+  --paper-elv: #ffffff;
+  --ink: #0a0a0a;
+  --ink-soft: #55524b;
+  --rust: #002fa7;
+  --rust-deep: #00237d;
+  --rust-accent: #002fa7;
+}
+:root[data-theme="lemon"] {
+  --paper: #fafaf8;
+  --paper-raise: #f0f0ec;
+  --paper-elv: #ffffff;
+  --ink: #0a0a0a;
+  --ink-soft: #55524b;
+  --rust: #7a5f00;
+  --rust-deep: #5c4700;
+  --rust-accent: #ffd500;
+}
+:root[data-theme="lemon-green"] {
+  --paper: #fafaf8;
+  --paper-raise: #f0f0ec;
+  --paper-elv: #ffffff;
+  --ink: #0a0a0a;
+  --ink-soft: #55524b;
+  --rust: #4a6400;
+  --rust-deep: #384c00;
+  --rust-accent: #c5e803;
+}
+:root[data-theme="safety-orange"] {
+  --paper: #fafaf8;
+  --paper-raise: #f0f0ec;
+  --paper-elv: #ffffff;
+  --ink: #0a0a0a;
+  --ink-soft: #55524b;
+  --rust: #b03a0a;
+  --rust-deep: #8f2f08;
+  --rust-accent: #ff6b35;
+}
+
 
 /* 墨水夜：整组基础变量反转，所有派生变量（--vp-c-*、标题、按钮）自动跟随 */
-.dark {
+:root.dark {
   --paper: #161616;
   --paper-raise: #1f1f20;
   --paper-elv: #242426;
@@ -267,11 +324,21 @@
     rgba(10, 10, 11, 0) 100%
   );
 
-  --rust: #cf6b4a;
-  --rust-deep: #e08560;
+  /* 强调色不在这里定 —— 见下方 :root.dark:not([data-theme])。
+     选了纸墨主题时，暗色只接管纸墨，主题的强调色保留。 */
   --vp-c-divider: #2e2e30;
   --vp-c-border: #3a3a3c;
   --vp-c-brand-soft: rgba(207, 107, 74, 0.16);
+}
+
+/* 无主题时的暗色赭红。用 :not([data-theme]) 是为了让「选了纸墨主题」的情况
+   保留主题自己的强调色 —— 否则暗色会把克莱因蓝也盖成赭红。
+   ⚠️ 特异性 (0,3,0) 高于 :root[data-theme] (0,2,0)，但只在无主题时匹配，
+   所以不冲突。 */
+:root.dark:not([data-theme]) {
+  --rust: #e08a6a;
+  --rust-deep: #e89b7e;
+  /* ⚠️ 原值 #cf6b4a 在 #161616 上折损后只有 4.29，不达 4.5 —— 一并修正。 */
 }
 
 /* ---------- ② 全局基底 ---------- */
@@ -391,7 +458,7 @@ html.dark body::after {
 
 /* 引文 = 杂志拉引：赭红竖线 + 衬线 */
 .vp-doc blockquote {
-  border-left: 3px solid var(--rust);
+  border-left: 3px solid var(--rust-accent);
   background: var(--vp-c-bg-soft);
   margin: 20px 0;
   padding: 12px 20px;
@@ -533,7 +600,7 @@ html.has-reveal .fm-toc-item.revealed .fm-excerpt {
   height: 2px;
   z-index: 100;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--rust), var(--rust-deep));
+  background: linear-gradient(90deg, var(--rust-accent), var(--rust-deep));
   transform-origin: 0 50%;
   transform: scaleX(0);
 }
@@ -609,7 +676,7 @@ html.fm-rule-flying .VPNav.is-scrolled .VPNavBar.has-sidebar {
   box-shadow: 0 10px 28px rgba(10, 10, 11, 0.06);
 }
 .post-title {
-  background-image: linear-gradient(var(--rust), var(--rust));
+  background-image: linear-gradient(var(--rust-accent), var(--rust-accent));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0 1.5px;
@@ -992,7 +1059,7 @@ body:has(> .VPLocalSearchBox) {
   line-height: 1.55;
   margin: 2.1em 0;
   padding: 2px 0 2px 24px;
-  border-left: 2px solid var(--rust);
+  border-left: 2px solid var(--rust-accent);
   background: transparent;
   color: var(--ink);
 }
@@ -1004,4 +1071,40 @@ body:has(> .VPLocalSearchBox) {
 .vp-doc blockquote:has(> p > strong:only-child) strong {
   font-weight: 400;
   color: var(--ink);
+}
+
+/* ── 暗色下的强调色提亮（9 套主题）──
+   亮色档的强调色是深色（为浅底设计），直接放到 #161616 上全部不可读：
+   赭红 2.08 / 克莱因蓝 1.44 / 柠檬黄 2.54 / 柠檬绿 2.28 / 安全橙 2.53。
+   所以每个主题在暗色下需要自己的提亮版，目标折损后 ≥4.5。
+
+   5 套电子杂志共用同一个提亮赭红（它们的强调色本来就是同一个）。 */
+:root.dark[data-theme="ink-classic"],
+:root.dark[data-theme="indigo-porcelain"],
+:root.dark[data-theme="forest-ink"],
+:root.dark[data-theme="kraft-paper"],
+:root.dark[data-theme="dune"] {
+  --rust: #e08a6a;
+  --rust-deep: #e89b7e;
+  --rust-accent: #e08a6a;
+}
+:root.dark[data-theme="ikb"] {
+  --rust: #6b8cff;
+  --rust-deep: #8aa4ff;
+  --rust-accent: #6b8cff;
+}
+:root.dark[data-theme="lemon"] {
+  --rust: #d4b13a;
+  --rust-deep: #e8c547;
+  --rust-accent: #ffd500;
+}
+:root.dark[data-theme="lemon-green"] {
+  --rust: #8fb32e;
+  --rust-deep: #a3c93a;
+  --rust-accent: #c5e803;
+}
+:root.dark[data-theme="safety-orange"] {
+  --rust: #ff7d4d;
+  --rust-deep: #ff9166;
+  --rust-accent: #ff6b35;
 }
