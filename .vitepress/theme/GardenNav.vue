@@ -50,6 +50,17 @@ const open = ref(false)
 const drawer = ref(false)
 const rootEl = ref(null)
 
+/* ⚠️ 2026-12-03 修：GardenNav 依赖 posts.data.js，而 data loader 在客户端
+   首次渲染时还没就绪 —— 服务端渲染出完整 <header>，客户端却渲染成
+   Comment 占位，hydration 不匹配，**生产构建会把整个导航栏静默丢弃**
+   （dev 模式容忍，所以开发时看不出来；基线版同样有此问题）。
+
+   修法：header 本身无条件渲染（两端口径一致），只有依赖数据的
+   下拉菜单内容延后到 mounted 之后。这样 hydration 时结构对齐，
+   数据到位后再填充菜单。 */
+const postsReady = ref(false)
+onMounted(() => { postsReady.value = true })
+
 const toggle = () => {
   open.value = !open.value
 }
@@ -109,7 +120,7 @@ const pickRandom = (e) => {
               <path d="M6 9l6 6 6-6" />
             </svg>
           </button>
-          <div class="g-mega" :class="{ open }" id="g-mega">
+          <div v-if="postsReady" class="g-mega" :class="{ open }" id="g-mega">
             <p v-if="liveTypes.length > 1" class="g-mega-group">内容类型</p>
             <a v-for="t in liveTypes" :key="t.key" :href="t.href">
               <span class="ic">{{ t.ic }}</span>
@@ -151,7 +162,7 @@ const pickRandom = (e) => {
       </div>
     </div>
 
-    <nav class="g-drawer" :class="{ open: drawer }">
+    <nav v-if="postsReady" class="g-drawer" :class="{ open: drawer }">
       <a v-for="t in liveTypes" :key="t.key" :href="t.href">{{ t.label }}</a>
       <a v-for="[c, n] in catCount" :key="c" :href="`/garden?cat=${encodeURIComponent(c)}`">
         {{ c }} <span class="g-mono">{{ n }}</span>

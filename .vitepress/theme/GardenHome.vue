@@ -253,7 +253,7 @@ const social = [
 /* 强调用衬线斜体 + 细字重（原型就是这个处理） */
 .hero h1 em {
   font-style: italic;
-  color: var(--accent-text);
+  color: var(--rust);
   font-weight: 400;
 }
 .hero .lede {
@@ -314,7 +314,7 @@ const social = [
   color: var(--ink-soft);
 }
 .garden a {
-  color: var(--accent-text);
+  color: var(--rust);
 }
 .meta-list {
   display: grid;
@@ -359,7 +359,7 @@ const social = [
   margin: 0 0 36px;
 }
 .section-desc a {
-  color: var(--accent-text);
+  color: var(--rust);
 }
 
 /* ── Essays：2 列卡片 ── */
@@ -427,7 +427,7 @@ const social = [
   margin-top: 34px;
   font-family: var(--font-ui);
   font-size: var(--fs-small);
-  color: var(--accent-text);
+  color: var(--rust);
 }
 
 /* ── Notes / Smidgeons ── */
@@ -474,7 +474,7 @@ const social = [
 .pattern .p-no {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  color: var(--accent-text);
+  color: var(--rust);
   letter-spacing: 0.1em;
 }
 .pattern h3 {
@@ -523,7 +523,7 @@ const social = [
 }
 .cats a:hover,
 .series a:hover {
-  color: var(--accent-text);
+  color: var(--rust);
   padding-left: 6px;
 }
 .cats b,
@@ -580,7 +580,7 @@ const social = [
   transition: color 0.24s ease, border-color 0.24s ease;
 }
 .social a:hover {
-  color: var(--accent-text);
+  color: var(--rust);
   border-bottom-color: var(--accent);
 }
 .copyright {
@@ -612,7 +612,7 @@ const social = [
   transition: color 0.18s ease, padding-left 0.2s var(--ease-out);
 }
 .sitemap a:hover {
-  color: var(--accent-text);
+  color: var(--rust);
   padding-left: 4px;
 }
 

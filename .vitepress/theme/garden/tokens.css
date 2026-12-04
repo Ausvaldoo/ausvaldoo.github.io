@@ -418,7 +418,9 @@ html.dark .g-root {
    不会像 :has() 失效那样两层叠在一起互相遮挡。
    ============================================================ */
 body.garden-on {
-  background: #f6f5f1;
+  /* ⚠️ 2026-12-03：原为硬编码 #f6f5f1，导致首页不跟纸墨主题走
+     （选了克莱因蓝仍是旧底色）。改用 --paper，由 data-theme 决定。 */
+  background: var(--paper, #f6f5f1);
   margin: 0;
   overflow-x: hidden;
 }

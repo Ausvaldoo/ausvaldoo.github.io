@@ -100,7 +100,12 @@ defineExpose({ show })
     </svg>
   </button>
 
-  <Teleport to=".g-root" defer>
+  <!-- ⚠️ 2026-12-03：原目标是 ".g-root"，而本组件本身就渲染在 .g-root 内部 ——
+       传送到自己所在的祖先容器，SSR 时目标尚未就绪，客户端 hydration 解析失败，
+       连带整个父组件 GardenNav 渲染成空注释，生产构建下首页导航栏整个消失
+       （dev 模式容忍，所以开发时看不出来）。
+       .gs-root 是 position:fixed 全屏覆盖，传送到 body 完全等价。 -->
+  <Teleport to="body" defer>
     <Transition name="gs">
       <div v-if="open" class="gs-root" role="dialog" aria-modal="true" aria-label="搜索文章">
         <div class="gs-mask" @click="close"></div>

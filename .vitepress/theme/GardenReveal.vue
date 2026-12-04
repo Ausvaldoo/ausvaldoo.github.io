@@ -71,8 +71,14 @@ const lines = [
 </script>
 
 <template>
+  <!-- ⚠️ 2026-12-03：这里原本是 v-if。
+       v-if 会让 Vue 把「本组件 + 紧跟其后的第一个兄弟节点」编译成一个条件块，
+       客户端 show 状态一变，那个兄弟节点就被整体丢弃 ——
+       生产构建下首页导航栏/正文随机少一个，dev 模式容忍所以开发时看不出来。
+       改成 v-show 后 DOM 结构恒定，hydration 不再错位。
+       .rvg 是 position:fixed，隐藏时不占文档流，观感无差异。 -->
   <div
-    v-if="show"
+    v-show="show"
     class="rvg"
     :class="{ play, armed, out }"
     role="img"
