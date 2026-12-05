@@ -71,3 +71,10 @@ Thumbs.db
 astro-site/node_modules/
 astro-site/dist/
 astro-site/.astro/
+
+# ⚠️ 2026-12-05：Astro 新版 + garden/ 静态版 —— 站长明确「为未来准备的，
+# 不要污染我现有的博客」。这两个目录**不参与 VitePress 部署**，但曾误入公开仓库
+# （commit 17115ba 之前）。现在只从 git 索引移除，本机文件（约 192MB）原样保留。
+# 以后要单独做 Astro 项目，另建私有仓库，不要放进这个公开仓库。
+/astro-site/
+/garden/
